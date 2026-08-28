@@ -1,13 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { MapPin, Phone, Mail, Send, CheckCircle, Loader2 } from "lucide-react";
+import { MapPin, Phone, Mail, Send, CheckCircle, Loader2, Home } from "lucide-react";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
+import { useRouter } from "@/lib/context";
 
 const WHATSAPP_NUMBER = "2290163904000";
 
 export default function ContactPage() {
+  const { navigate } = useRouter();
   const [form, setForm] = useState({ name: "", email: "", message: "" });
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -69,15 +71,33 @@ export default function ContactPage() {
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
-            className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold mb-3 tracking-tight"
+            className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold mb-3 sm:mb-4 tracking-tight"
           >
             Contact
           </motion.h1>
+
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.3 }}
+            className="flex items-center justify-center gap-3 text-base sm:text-lg font-medium text-white mb-3 sm:mb-4 drop-shadow-sm"
+          >
+            <button
+              onClick={() => navigate("home")}
+              className="hover:opacity-85 transition-opacity cursor-pointer flex items-center"
+              aria-label="Accueil"
+            >
+              <Home size={20} className="fill-current text-white" />
+            </button>
+            <span className="text-white/80 font-normal">/</span>
+            <span className="text-white font-semibold">Contact</span>
+          </motion.div>
+
           <motion.p
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.4 }}
-            className="text-accent text-sm sm:text-base md:text-lg font-medium max-w-xl mx-auto opacity-90"
+            className="text-white/85 text-xs sm:text-sm md:text-base font-medium max-w-xl mx-auto opacity-95 tracking-wide"
           >
             Parlons de vos projets
           </motion.p>

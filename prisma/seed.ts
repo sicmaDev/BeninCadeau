@@ -224,18 +224,96 @@ async function main() {
     },
   }));
 
-  // Panier Premium
+  // Gourde Isotherme Gravée
   products.push(await prisma.product.create({
     data: {
-      name: 'Panier Ravitaillement Premium',
-      slug: 'panier-ravitaillement-premium',
-      description: 'Le panier de ravitaillement le plus complet. Comprend tout le panier essentiel avec en plus : chocolat, café, jus de fruits pressés, purée de tomate et détergents.',
-      price: 60000,
-      stock: 40,
+      name: 'Gourde Isotherme Gravée',
+      slug: 'gourde-isotherme-gravee',
+      description: 'Gourde écologique en acier inoxydable gardant vos boissons au chaud (12h) ou au frais (24h). Gravure du prénom offerte.',
+      price: 8500,
+      stock: 30,
       estimatedDelivery: '24h à 48h',
-      images: JSON.stringify(['https://images.unsplash.com/photo-1578916171728-46686eac8d58?auto=format&fit=crop&q=80&w=800']),
+      images: JSON.stringify(['https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&q=80&w=800']),
+      isCustomizable: true,
+      customFieldPlaceholder: 'Prénom ou message à graver',
+      categoryId: catPerso.id,
+    },
+  }));
+
+  // Peluche Ours Géant
+  products.push(await prisma.product.create({
+    data: {
+      name: 'Peluche Ours Douceur Géante',
+      slug: 'peluche-ours-douceur-geante',
+      description: 'Un ours en peluche géant de 1m20 d’une douceur incomparable. Le cadeau romantique ou d’anniversaire qui fait sensation à coup sûr.',
+      price: 28000,
+      stock: 8,
+      estimatedDelivery: '24h',
+      images: JSON.stringify(['https://images.unsplash.com/photo-1559454403-b8fb88521f11?auto=format&fit=crop&q=80&w=800']),
       isCustomizable: false,
-      categoryId: catPaniers.id,
+      categoryId: catOccasions.id,
+    },
+  }));
+
+  // Coffret Parfum Prestige
+  products.push(await prisma.product.create({
+    data: {
+      name: 'Coffret Parfum & Électronique Prestige',
+      slug: 'coffret-parfum-prestige',
+      description: 'Coffret cadeau de luxe comprenant eau de parfum raffinée et accessoires assortis dans une boîte cadeau satinée.',
+      price: 55000,
+      stock: 12,
+      estimatedDelivery: '24h à 48h',
+      images: JSON.stringify(['https://images.unsplash.com/photo-1523293182086-7651a899d37f?auto=format&fit=crop&q=80&w=800']),
+      isCustomizable: false,
+      categoryId: catOccasions.id,
+    },
+  }));
+
+  // Bracelet Argent Personnalisé
+  products.push(await prisma.product.create({
+    data: {
+      name: 'Bracelet Argent Gravé',
+      slug: 'bracelet-argent-grave',
+      description: 'Bracelet élégant en argent avec médaille gravée sur-mesure (initiale, prénom ou date).',
+      price: 18000,
+      stock: 25,
+      estimatedDelivery: '48h',
+      images: JSON.stringify(['https://images.unsplash.com/photo-1611591475281-6d987ad8c652?auto=format&fit=crop&q=80&w=800']),
+      isCustomizable: true,
+      customFieldPlaceholder: 'Initiales ou date à graver',
+      categoryId: catPerso.id,
+    },
+  }));
+
+  // Bouteille Vin Rouge Grand Cru
+  products.push(await prisma.product.create({
+    data: {
+      name: 'Bouteille Vin Rouge Grand Cru',
+      slug: 'bouteille-vin-rouge-grand-cru',
+      description: 'Bordeaux d’exception présenté dans un coffret en bois gravé Bénin Cadeau.',
+      price: 22000,
+      stock: 18,
+      estimatedDelivery: '24h',
+      images: JSON.stringify(['https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?auto=format&fit=crop&q=80&w=800']),
+      isCustomizable: false,
+      categoryId: catOccasions.id,
+    },
+  }));
+
+  // Ceinture Cuir Personnalisée
+  products.push(await prisma.product.create({
+    data: {
+      name: 'Ceinture en Cuir Véritable Gravée',
+      slug: 'ceinture-cuir-veritable-gravee',
+      description: 'Ceinture pour homme en cuir véritable avec initiales gravées discrètement sur la boucle.',
+      price: 12500,
+      stock: 15,
+      estimatedDelivery: '24h à 48h',
+      images: JSON.stringify(['https://images.unsplash.com/photo-1624222247344-550fb60583dc?auto=format&fit=crop&q=80&w=800']),
+      isCustomizable: true,
+      customFieldPlaceholder: 'Initiales sur la boucle',
+      categoryId: catPerso.id,
     },
   }));
 

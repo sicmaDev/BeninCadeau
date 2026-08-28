@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Search, Package, Truck, CheckCircle, Clock, XCircle, AlertCircle } from "lucide-react";
+import { Search, Package, Truck, CheckCircle, Clock, XCircle, AlertCircle, Home } from "lucide-react";
 import { motion } from "framer-motion";
+import { useRouter } from "@/lib/context";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -67,8 +68,8 @@ const STATUS_CONFIG: Record<
   },
   ANNULEE: {
     label: "Annulée",
-    color: "text-red-600",
-    bg: "bg-red-50 border-red-200",
+    color: "text-rose-600",
+    bg: "bg-rose-50 border-rose-200",
     icon: XCircle,
     step: 0,
   },
@@ -99,6 +100,7 @@ function formatDate(dateStr: string) {
 // ── Component ─────────────────────────────────────────────────────────────────
 
 export default function TrackOrderPageClient() {
+  const { navigate } = useRouter();
   const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [order, setOrder] = useState<TrackedOrder | null>(null);
@@ -154,15 +156,33 @@ export default function TrackOrderPageClient() {
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
-            className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold mb-3 tracking-tight"
+            className="font-display text-3xl sm:text-5xl lg:text-6xl font-bold mb-3 sm:mb-4 tracking-tight"
           >
             Suivre ma commande
           </motion.h1>
+
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.3 }}
+            className="flex items-center justify-center gap-3 text-base sm:text-lg font-medium text-white mb-3 sm:mb-4 drop-shadow-sm"
+          >
+            <button
+              onClick={() => navigate("home")}
+              className="hover:opacity-85 transition-opacity cursor-pointer flex items-center"
+              aria-label="Accueil"
+            >
+              <Home size={20} className="fill-current text-white" />
+            </button>
+            <span className="text-white/80 font-normal">/</span>
+            <span className="text-white font-semibold">Suivre ma commande</span>
+          </motion.div>
+
           <motion.p
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.4 }}
-            className="text-accent text-sm sm:text-base md:text-lg font-medium max-w-xl mx-auto opacity-90"
+            className="text-white/85 text-xs sm:text-sm md:text-base font-medium max-w-xl mx-auto opacity-95 tracking-wide"
           >
             Connaître l'état de votre livraison en temps réel
           </motion.p>
