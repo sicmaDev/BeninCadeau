@@ -123,26 +123,26 @@ function Hero({ categories, products, totalProducts }: Props) {
         </div>
 
         {/* Composition visuelle */}
-        <div className="relative mx-auto h-[360px] w-full max-w-[520px] animate-pop [animation-delay:200ms] sm:h-[440px] lg:h-[480px]">
+        <div className="relative mx-auto h-[280px] w-full max-w-[330px] animate-pop [animation-delay:200ms] sm:h-[440px] sm:max-w-[520px] lg:h-[480px]">
           <div className="absolute right-[4%] top-[4%] size-[78%] rounded-full bg-sun" />
           <div className="absolute right-[2%] top-0 size-[76%] overflow-hidden rounded-[58%_42%_47%_53%/48%_44%_56%_52%] border-[6px] border-white/20 shadow-2xl">
             <img src={HERO_IMAGE} alt="Coffrets cadeaux emballés" className="size-full object-cover" />
           </div>
-          <img src="/illustrations/hero-gift.svg" alt="Une personne émerveillée en recevant un cadeau" className="absolute -bottom-10 -left-10 w-[74%] drop-shadow-2xl" />
+          <img src="/illustrations/hero-gift.svg" alt="Une personne émerveillée en recevant un cadeau" className="absolute -bottom-4 -left-3 w-[58%] drop-shadow-2xl sm:-bottom-10 sm:-left-10 sm:w-[74%]" />
 
           {featured && (
             <button
               onClick={() => navigate("product", { slug: featured.slug })}
-              className="absolute left-0 top-[6%] flex w-64 animate-float items-center gap-3 rounded-xl bg-white p-2.5 text-left text-foreground shadow-xl"
+              className="absolute left-0 top-[4%] flex w-48 animate-float items-center gap-2 rounded-xl bg-white p-2 text-left text-foreground shadow-xl sm:w-64 sm:gap-3 sm:p-2.5"
             >
-              <img src={featured.images[0]} alt="" className="size-14 shrink-0 rounded-lg object-cover" />
+              <img src={featured.images[0]} alt="" className="size-10 shrink-0 rounded-lg object-cover sm:size-14" />
               <span className="min-w-0">
-                <span className="block truncate text-sm font-semibold">{featured.name}</span>
-                <span className="block text-sm font-bold text-primary">{formatPrice(featured.price)}</span>
+                <span className="block truncate text-xs font-semibold sm:text-sm">{featured.name}</span>
+                <span className="block text-xs font-bold text-primary sm:text-sm">{formatPrice(featured.price)}</span>
               </span>
             </button>
           )}
-          <div className="absolute bottom-[14%] right-0 flex animate-float-slow items-center gap-2.5 rounded-xl bg-white px-3.5 py-2.5 text-foreground shadow-xl">
+          <div className="absolute bottom-[14%] right-0 flex animate-float-slow items-center gap-2 rounded-xl bg-white px-2.5 py-2 text-foreground shadow-xl sm:gap-2.5 sm:px-3.5 sm:py-2.5">
             <span className="grid size-9 place-items-center rounded-full bg-secondary text-primary"><Truck className="size-4" /></span>
             <span>
               <span className="block text-sm font-semibold">Livré en 24h</span>
