@@ -14,11 +14,8 @@ import {
   DropdownMenuTrigger,
 } from "@/app/components/ui/dropdown-menu";
 import { cn } from "@/app/components/ui/utils";
-import { Avatar, AvatarFallback } from "@/app/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/app/components/ui/avatar";
 
-// Initiales affichées dans l'avatar du compte connecté (ex. « Client Test » → « CT »).
-const initials = (name: string) =>
-  name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? "").join("") || "?";
 import InstallAppButton from "./InstallApp";
 import { Container } from "./site";
 import { PHONE_DISPLAY } from "./brand";
@@ -116,13 +113,11 @@ export default function Navbar() {
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button
-                aria-label="Mon compte"
-                className="rounded-full outline-none ring-offset-2 ring-offset-background transition-shadow hover:ring-2 hover:ring-sun focus-visible:ring-2 focus-visible:ring-sun"
-              >
-                <Avatar className="size-9 ring-2 ring-primary/10">
-                  <AvatarFallback className={cn("font-bold", user ? "bg-primary text-sun" : "bg-muted text-primary")}>
-                    {user ? initials(user.name) : <User className="size-[18px]" />}
+              <button aria-label="Mon compte" className="rounded-full outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-primary/40">
+                <Avatar className="size-9">
+                  <AvatarImage src="/avatar.svg" alt="" />
+                  <AvatarFallback className="bg-muted text-primary">
+                    <User className="size-[18px]" />
                   </AvatarFallback>
                 </Avatar>
               </button>

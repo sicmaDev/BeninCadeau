@@ -45,7 +45,7 @@ export default function MobileBottomNav() {
   return (
     <nav
       aria-label="Navigation principale"
-      className="fixed inset-x-0 bottom-0 z-50 rounded-t-3xl border-2 border-b-0 border-white bg-primary pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_30px_-12px_rgba(10,15,53,0.45)] lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-50 rounded-t-3xl border-t-2 border-white bg-primary pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_30px_-12px_rgba(10,15,53,0.45)] lg:hidden"
     >
       <ul className="relative mx-auto flex h-16 max-w-xl items-stretch px-2">
         {LEFT.map(tab)}
