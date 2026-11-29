@@ -26,17 +26,32 @@ enum DiscountType {
   PERCENTAGE
 }
 
+enum ReviewStatus {
+  EN_ATTENTE
+  APPROUVE
+  REJETE
+}
+
+enum QuoteStatus {
+  NOUVEAU
+  EN_COURS
+  TRAITE
+}
+
 model User {
-  id           Int      @id @default(autoincrement())
+  id           Int            @id @default(autoincrement())
   name         String
-  email        String   @unique
+  email        String         @unique
   passwordHash String
   phone        String?
   address      String?
-  role         UserRole @default(CUSTOMER)
+  role         UserRole       @default(CUSTOMER)
   orders       Order[]
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  reviews      Review[]
+  wishlist     WishlistItem[]
+  addresses    Address[]
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
 }
 
 model Category {
@@ -52,31 +67,40 @@ model Category {
 }
 
 model Product {
-  id                      Int         @id @default(autoincrement())
-  name                    String
-  slug                    String      @unique
-  description             String      @db.Text
-  price                   Int
-  stock                   Int         @default(0)
-  estimatedDelivery       String
-  images                  Json // Stocke un tableau d'URLs d'images
-  isCustomizable          Boolean     @default(false)
+  id                     Int            @id @default(autoincrement())
+  name                   String
+  slug                   String         @unique
+  description            String         @db.Text
+  price                  Int
+  stock                  Int            @default(0)
+  estimatedDelivery      String
+  images                 Json // Stocke un tableau d'URLs d'images
+  isCustomizable         Boolean        @default(false)
   customFieldPlaceholder String?
-  active                  Boolean     @default(true)
-  categoryId              Int
-  category                Category    @relation(fields: [categoryId], references: [id])
-  orderItems              OrderItem[]
-  createdAt               DateTime    @default(now())
-  updatedAt               DateTime    @updatedAt
+  allowPhoto             Boolean        @default(false) // le client peut joindre une photo (produits personnalisables)
+  colors                 Json? // couleurs proposées au client, ex. ["Rouge", "Noir"]
+  occasions              Json? // occasions ciblées (slugs de OCCASIONS dans src/utils/catalogue.ts)
+  recipients             Json? // destinataires ciblés (slugs de RECIPIENTS dans src/utils/catalogue.ts)
+  metaTitle              String? // titre SEO (sinon le nom du produit)
+  metaDescription        String?        @db.Text // description SEO (sinon le début de la description)
+  active                 Boolean        @default(true)
+  categoryId             Int
+  category               Category       @relation(fields: [categoryId], references: [id])
+  orderItems             OrderItem[]
+  reviews                Review[]
+  wishlistedBy           WishlistItem[]
+  createdAt              DateTime       @default(now())
+  updatedAt              DateTime       @updatedAt
 }
 
 model ShippingZone {
-  id          Int      @id @default(autoincrement())
+  id          Int       @id @default(autoincrement())
   name        String
   deliveryFee Int
   orders      Order[]
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  addresses   Address[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 }
 
 model PromoCode {
@@ -92,25 +116,29 @@ model PromoCode {
 }
 
 model Order {
-  id             Int          @id @default(autoincrement())
-  orderNumber    String       @unique
-  userId         Int?
-  user           User?        @relation(fields: [userId], references: [id])
-  status         OrderStatus  @default(EN_ATTENTE)
-  totalAmount    Int
-  shippingFee    Int
-  shippingZoneId Int
-  shippingZone   ShippingZone @relation(fields: [shippingZoneId], references: [id])
-  clientName     String
-  clientEmail    String
-  clientPhone    String
-  shippingAddress String      @db.Text
-  transactionId  String?      @unique // ID de transaction FedaPay
-  promoCodeId    Int?
-  promoCode      PromoCode?   @relation(fields: [promoCodeId], references: [id])
-  orderItems     OrderItem[]
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
+  id              Int          @id @default(autoincrement())
+  orderNumber     String       @unique
+  userId          Int?
+  user            User?        @relation(fields: [userId], references: [id])
+  status          OrderStatus  @default(EN_ATTENTE)
+  totalAmount     Int
+  shippingFee     Int
+  shippingZoneId  Int
+  shippingZone    ShippingZone @relation(fields: [shippingZoneId], references: [id])
+  clientName      String
+  clientEmail     String
+  clientPhone     String
+  shippingAddress String       @db.Text
+  transactionId   String?      @unique // ID de transaction FedaPay
+  promoCodeId     Int?
+  promoCode       PromoCode?   @relation(fields: [promoCodeId], references: [id])
+  invoiceNumber   String?      @unique // attribué au paiement (FA-2026-00001)
+  paidAt          DateTime?
+  reminderSentAt  DateTime? // relance « paiement non finalisé » déjà envoyée
+  stockReleased   Boolean      @default(false) // stock remis en vente après expiration sans paiement
+  orderItems      OrderItem[]
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
 }
 
 model OrderItem {
@@ -122,6 +150,105 @@ model OrderItem {
   quantity             Int
   price                Int // Prix du produit au moment de la commande
   customizationMessage String? @db.Text
+  color                String?
+  packagingName        String?
+  packagingPrice       Int     @default(0) // supplément emballage, par unité
+  customerPhoto        String? // photo envoyée par le client (/uploads/…)
+}
+
+model PackagingOption {
+  id           Int      @id @default(autoincrement())
+  name         String
+  description  String?
+  price        Int      @default(0)
+  active       Boolean  @default(true)
+  displayOrder Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Review {
+  id        Int          @id @default(autoincrement())
+  productId Int
+  product   Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId    Int
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rating    Int
+  comment   String       @db.Text
+  photo     String?
+  status    ReviewStatus @default(EN_ATTENTE)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@unique([productId, userId])
+  @@index([status])
+}
+
+model WishlistItem {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId Int
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, productId])
+}
+
+model Address {
+  id             Int           @id @default(autoincrement())
+  userId         Int
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label          String // « Maison », « Bureau »…
+  recipientName  String
+  phone          String
+  address        String        @db.Text
+  shippingZoneId Int?
+  shippingZone   ShippingZone? @relation(fields: [shippingZoneId], references: [id], onDelete: SetNull)
+  isDefault      Boolean       @default(false)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}
+
+model QuoteRequest {
+  id          Int         @id @default(autoincrement())
+  company     String
+  contactName String
+  email       String
+  phone       String
+  quantity    Int?
+  budget      String?
+  occasion    String?
+  deadline    String?
+  message     String      @db.Text
+  status      QuoteStatus @default(NOUVEAU)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model Faq {
+  id           Int      @id @default(autoincrement())
+  question     String
+  answer       String   @db.Text
+  category     String   @default("Général")
+  displayOrder Int      @default(0)
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model BlogPost {
+  id              Int       @id @default(autoincrement())
+  title           String
+  slug            String    @unique
+  excerpt         String    @db.Text
+  content         String    @db.LongText // texte simple : paragraphes séparés par une ligne vide, « ## » pour un intertitre
+  coverImage      String?
+  published       Boolean   @default(false)
+  publishedAt     DateTime?
+  metaDescription String?   @db.Text
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 }
 
 model Notification {

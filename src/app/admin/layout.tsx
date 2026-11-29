@@ -204,6 +204,11 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
     { name: "Clients", path: "/admin/clients", iconClass: "ti ti-users" },
     { name: "Zones de livraison", path: "/admin/livraisons", iconClass: "ti ti-truck" },
     { name: "Codes promo", path: "/admin/promocodes", iconClass: "ti ti-ticket" },
+    { name: "Emballages", path: "/admin/emballages", iconClass: "ti ti-gift" },
+    { name: "Avis clients", path: "/admin/avis", iconClass: "ti ti-star" },
+    { name: "Demandes de devis", path: "/admin/devis", iconClass: "ti ti-briefcase" },
+    { name: "FAQ", path: "/admin/faq", iconClass: "ti ti-help-circle" },
+    { name: "Blog", path: "/admin/blog", iconClass: "ti ti-news" },
     { name: "Notifications", path: "/admin/notifications", iconClass: "ti ti-bell animate-bounce-slow" },
     { name: "Log des activités", path: "/admin/logs", iconClass: "ti ti-history" },
   ];
