@@ -706,24 +706,22 @@ export default function OrdersHistoryPage() {
           </span>
         }
         actions={
-          <Button
-            variant="outline"
-            className="rounded-full border-white/30 bg-white/10 text-primary-foreground backdrop-blur hover:bg-white/20 hover:text-primary-foreground"
-            onClick={() => {
-              if (guestVerified) {
+          guestVerified ? (
+            <Button
+              variant="outline"
+              className="rounded-full border-white/30 bg-white/10 text-primary-foreground backdrop-blur hover:bg-white/20 hover:text-primary-foreground"
+              onClick={() => {
                 setGuestVerified(false);
                 setGuestOrders([]);
                 setGuestEmail("");
                 setOtpCode("");
                 setOtpSent(false);
-              } else {
-                navigate("home");
-              }
-            }}
-          >
-            <ArrowLeft />
-            {guestVerified ? "Quitter le suivi" : "Boutique"}
-          </Button>
+              }}
+            >
+              <ArrowLeft />
+              Quitter le suivi
+            </Button>
+          ) : undefined
         }
       />
 
