@@ -56,3 +56,6 @@ next-env.d.ts
 # images envoyées depuis l'admin (contenu du serveur, pas du code)
 /public/uploads/*
 !/public/uploads/.gitkeep
+
+# script local de compte de test (mot de passe connu, ne pas déployer)
+/prisma/create-test-client.ts

@@ -96,7 +96,9 @@ export function PageHeader({
       <Star className="absolute right-[24%] top-12 hidden size-3 text-white/50 md:block" />
       <Star className="absolute bottom-16 left-[30%] hidden size-3 text-white/40 md:block" />
 
-      <Container className="relative flex flex-col items-center pb-16 pt-10 text-center md:pb-24 md:pt-14">
+      <Container className="relative flex flex-col items-center pb-16 pt-6 text-center md:pb-24 md:pt-10 lg:pt-14">
+        {/* Mobile et tablette : l'illustration de la page, en petit au-dessus du titre */}
+        <img src={`/illustrations/${art}.svg`} alt="" aria-hidden="true" className="mb-2 h-32 w-auto animate-pop object-contain drop-shadow-xl sm:h-40 lg:hidden" />
         <h1 className="max-w-2xl animate-rise text-3xl font-extrabold tracking-tight md:text-4xl lg:text-5xl">{title}</h1>
         {description && <p className="mt-3 max-w-xl animate-rise text-sm text-primary-foreground/75 [animation-delay:120ms] md:text-base">{description}</p>}
         <Breadcrumb className="mt-5 animate-rise [animation-delay:220ms]">

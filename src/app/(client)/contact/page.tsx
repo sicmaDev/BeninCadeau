@@ -10,7 +10,6 @@ import {
   Loader2,
   Mail,
   MapPin,
-  MessageCircle,
   Phone,
   Send,
   ShoppingBag,
@@ -19,10 +18,11 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useRouter } from "@/lib/context";
-import { ADDRESS, CONTACT_EMAIL, PHONE_DISPLAY, WHATSAPP_NUMBER, whatsappLink } from "@/components/brand";
+import { ADDRESS, CONTACT_EMAIL, PHONE_DISPLAY, WHATSAPP_NUMBER } from "@/components/brand";
 import { Container, PageHeader, SectionHeader } from "@/components/site";
 import { FlowLines, Star } from "@/components/decor";
-import { Reveal } from "@/components/motion";
+import { Reveal, Tilt } from "@/components/motion";
+import { cn } from "@/app/components/ui/utils";
 import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
@@ -152,18 +152,13 @@ export default function ContactPage() {
               <Star className="absolute left-[4%] top-[10%] size-6 text-sun" />
               <Star className="absolute bottom-[20%] right-[2%] size-4 text-primary/40" />
 
-              <a
-                href={whatsappLink("Bonjour Bénin Cadeau, j'aimerais avoir des informations sur vos offres et services.")}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="absolute left-0 top-[14%] flex animate-float items-center gap-2.5 rounded-xl bg-card px-3.5 py-2.5 shadow-xl transition-transform hover:scale-105"
-              >
+              <div className="absolute left-0 top-[14%] flex animate-float items-center gap-2.5 rounded-xl bg-card px-3.5 py-2.5 shadow-xl">
                 <span className="grid size-9 place-items-center rounded-full bg-sun text-ink"><Zap className="size-4" /></span>
                 <span>
                   <span className="block text-sm font-semibold">Réponse rapide</span>
-                  <span className="block text-xs text-muted-foreground">sur WhatsApp</span>
+                  <span className="block text-xs text-muted-foreground">par e-mail ou téléphone</span>
                 </span>
-              </a>
+              </div>
               <div className="absolute bottom-[4%] right-0 flex animate-float-slow items-center gap-2.5 rounded-xl bg-card px-3.5 py-2.5 shadow-xl">
                 <span className="grid size-9 place-items-center rounded-full bg-primary text-primary-foreground"><Clock className="size-4" /></span>
                 <span>
@@ -173,35 +168,6 @@ export default function ContactPage() {
               </div>
             </Reveal>
 
-            <Reveal index={2} className="mt-6">
-              <ul className="divide-y rounded-2xl border bg-card/80 backdrop-blur">
-                {CHANNELS.map(({ icon: Icon, title, content, href }) => (
-                  <li key={title}>
-                    {href ? (
-                      <a href={href} className="group flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-secondary/50">
-                        <Icon className="size-5 shrink-0 text-primary" />
-                        <span className="w-20 shrink-0 text-sm text-muted-foreground">{title}</span>
-                        <span className="min-w-0 break-words text-sm font-semibold group-hover:text-primary">{content}</span>
-                      </a>
-                    ) : (
-                      <div className="flex items-center gap-3 px-4 py-3.5">
-                        <Icon className="size-5 shrink-0 text-primary" />
-                        <span className="w-20 shrink-0 text-sm text-muted-foreground">{title}</span>
-                        <span className="min-w-0 break-words text-sm font-semibold">{content}</span>
-                      </div>
-                    )}
-                  </li>
-                ))}
-              </ul>
-              <a
-                href={whatsappLink("Bonjour Bénin Cadeau, j'aimerais avoir des informations sur vos offres et services.")}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
-              >
-                <MessageCircle className="size-4" /> Plus rapide : écrivez-nous sur WhatsApp <ArrowRight className="size-4" />
-              </a>
-            </Reveal>
           </div>
 
           {/* Droite : formulaire */}
@@ -302,6 +268,47 @@ export default function ContactPage() {
               )}
             </div>
           </Reveal>
+        </Container>
+
+        {/* Coordonnées : 2 colonnes, 2 lignes, en étiquettes cadeau */}
+        <Container className="relative mt-12">
+          <div className="grid gap-4 sm:grid-cols-2 lg:gap-6">
+            {CHANNELS.map(({ icon: Icon, title, content, href }, i) => {
+              const dark = i === 0 || i === 3;
+              const body = (
+                <>
+                  <span
+                    className={cn(
+                      "relative grid w-20 shrink-0 place-items-center self-stretch sm:w-24",
+                      dark ? "bg-primary text-primary-foreground" : "bg-sun text-ink"
+                    )}
+                  >
+                    <Icon className="size-7 transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-12" />
+                    {/* Œillet de l'étiquette */}
+                    <span className="absolute left-2 top-2 size-2.5 rounded-full bg-background/80" />
+                  </span>
+                  {/* Pointillés de découpe */}
+                  <span className="w-0 self-stretch border-l-2 border-dashed border-border" />
+                  <span className="min-w-0 flex-1 px-5 py-5">
+                    <span className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground">{title}</span>
+                    <span className="mt-1 block break-words text-base font-bold text-foreground group-hover:text-primary">{content}</span>
+                  </span>
+                </>
+              );
+              const cls = "group flex h-full overflow-hidden rounded-2xl border bg-card shadow-sm transition-shadow hover:shadow-xl";
+              return (
+                <Reveal key={title} index={i}>
+                  <Tilt>
+                    {href ? (
+                      <a href={href} className={cls}>{body}</a>
+                    ) : (
+                      <div className={cls}>{body}</div>
+                    )}
+                  </Tilt>
+                </Reveal>
+              );
+            })}
+          </div>
         </Container>
       </section>
 
