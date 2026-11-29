@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Search, ShoppingBag, User, Truck, Phone, LogOut, Package, X } from "lucide-react";
+import { Search, ShoppingBag, User, Truck, Phone, LogOut, Package, X, Heart } from "lucide-react";
 import { useRouter, useCart, useAuth, type PageName } from "../lib/context";
 import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
@@ -119,6 +119,9 @@ export default function Navbar() {
                   <DropdownMenuItem onClick={() => navigate("my-orders")}>
                     <Package /> Mes commandes
                   </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => (window.location.href = "/compte/favoris")}>
+                    <Heart /> Mes favoris
+                  </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={() => logout()}>
                     <LogOut /> Se déconnecter
@@ -131,6 +134,9 @@ export default function Navbar() {
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => navigate("my-orders")}>
                     <Package /> Mes commandes
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => (window.location.href = "/compte/favoris")}>
+                    <Heart /> Mes favoris
                   </DropdownMenuItem>
                 </>
               )}

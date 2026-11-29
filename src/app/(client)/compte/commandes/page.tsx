@@ -27,8 +27,7 @@ import {
   CreditCard,
   XCircle,
   Sparkles,
-  Tag,
-} from "lucide-react";
+  Tag, FileText } from "lucide-react";
 import { Container, PageHeader } from "@/components/site";
 import { Star, FlowLines } from "@/components/decor";
 import { Reveal, Tilt } from "@/components/motion";
@@ -842,12 +841,17 @@ export default function OrdersHistoryPage() {
                                 )}
                                 <div className="min-w-0 flex-1">
                                   <p className="line-clamp-1 font-medium">{item.product.name}</p>
+                                  {(item.color || item.packagingName) && (
+                                    <p className="line-clamp-1 text-xs text-muted-foreground">
+                                      {[item.color && `Couleur : ${item.color}`, item.packagingName].filter(Boolean).join(" · ")}
+                                    </p>
+                                  )}
                                   {item.customizationMessage && (
                                     <p className="line-clamp-1 text-xs text-muted-foreground">« {item.customizationMessage} »</p>
                                   )}
                                 </div>
                                 <span className="shrink-0 text-muted-foreground">x{item.quantity}</span>
-                                <span className="w-24 shrink-0 text-right font-semibold">{formatPrice(item.price * item.quantity)}</span>
+                                <span className="w-24 shrink-0 text-right font-semibold">{formatPrice((item.price + (item.packagingPrice || 0)) * item.quantity)}</span>
                               </li>
                             );
                           })}
@@ -861,6 +865,13 @@ export default function OrdersHistoryPage() {
                           </p>
                           <div className="flex flex-wrap items-center gap-2">
                             <CopyOrderNumberButton orderNumber={order.orderNumber} />
+                            {order.invoiceNumber && (
+                              <Button size="sm" variant="outline" asChild>
+                                <a href={`/api/factures/${encodeURIComponent(order.orderNumber)}`} target="_blank" rel="noopener noreferrer">
+                                  <FileText /> Facture
+                                </a>
+                              </Button>
+                            )}
                             {(order.status === "EN_ATTENTE" || order.status === "ANNULEE") && (
                               <RepayButton orderNumber={order.orderNumber} text="Payer maintenant" size="sm" variant="sun" className="font-semibold" />
                             )}

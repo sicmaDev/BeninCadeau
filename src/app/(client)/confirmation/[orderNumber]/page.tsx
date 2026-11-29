@@ -1,8 +1,8 @@
 import React from "react";
-import { onOrderPaid } from "@/utils/invoice";
+import { invoicePath, onOrderPaid } from "@/utils/invoice";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { CheckCircle2, Package, Phone, ArrowRight, Clock, XCircle, AlertTriangle, MessageCircle, Search, Home } from "lucide-react";
+import { CheckCircle2, Package, Phone, ArrowRight, Clock, XCircle, AlertTriangle, MessageCircle, Search, Home, FileText } from "lucide-react";
 import { whatsappLink } from "@/components/brand";
 import { Container, PageHeader } from "@/components/site";
 import { Button } from "@/app/components/ui/button";
@@ -355,6 +355,13 @@ export default async function OrderConfirmationPage({ params, searchParams }: Pa
                       <Link href="/suivi-commande">
                         <Search /> Aller au suivi de commande
                       </Link>
+                    </Button>
+                  )}
+                  {order.invoiceNumber && (
+                    <Button asChild variant="outline" className="w-full">
+                      <a href={invoicePath(order.orderNumber)} target="_blank" rel="noopener noreferrer">
+                        <FileText /> Télécharger la facture
+                      </a>
                     </Button>
                   )}
                   <Button asChild variant="outline" className="w-full">

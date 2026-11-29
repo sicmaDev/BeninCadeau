@@ -1,5 +1,6 @@
 import nodemailer from 'nodemailer';
 import { escapeHtml, singleLine } from './security';
+import { invoicePath } from './invoice';
 
 const host = process.env.SMTP_HOST || 'sandbox.smtp.mailtrap.io';
 const port = parseInt(process.env.SMTP_PORT || '2525', 10);
@@ -166,6 +167,10 @@ export async function sendPaymentConfirmationEmail(order: EmailOrder) {
             Notre équipe prépare minutieusement votre colis cadeau. Vous serez notifié par e-mail ou WhatsApp lors de son expédition.
           </p>
         </div>
+
+        <p style="text-align: center; margin: 0 0 25px 0;">
+          <a href="${escapeHtml(`${process.env.NEXT_PUBLIC_SITE_URL || ''}${invoicePath(order.orderNumber)}`)}" style="display: inline-block; background: #1A2B6D; color: #ffffff; padding: 11px 22px; border-radius: 999px; font-size: 14px; font-weight: bold; text-decoration: none;">Télécharger ma facture (PDF)</a>
+        </p>
 
         <div style="border-top: 1px solid #e2e8f0; padding-top: 20px; font-size: 12px; color: #64748b; line-height: 1.6;">
           <strong>Récapitulatif de la commande :</strong><br>

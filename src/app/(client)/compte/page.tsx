@@ -1,8 +1,10 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { LogOut, CheckCircle2, Loader2, Package, ArrowRight, UserRound, Phone, MapPin, Search } from "lucide-react";
+import { LogOut, CheckCircle2, Loader2, Package, ArrowRight, UserRound, Phone, MapPin, Search, Heart } from "lucide-react";
 import { Container, PageHeader } from "@/components/site";
+import AddressBook from "@/components/account/AddressBook";
+import Link from "next/link";
 import { Button } from "@/app/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/app/components/ui/card";
 import { Input } from "@/app/components/ui/input";
@@ -176,6 +178,13 @@ export default function AccountPage() {
                   <span className="flex-1 text-left">Mes commandes</span>
                   <ArrowRight />
                 </Button>
+                <Button variant="outline" className="w-full justify-start" asChild>
+                  <Link href="/compte/favoris">
+                    <Heart />
+                    <span className="flex-1 text-left">Mes favoris</span>
+                    <ArrowRight />
+                  </Link>
+                </Button>
                 <Button variant="outline" className="w-full justify-start" onClick={() => navigate("track-order")}>
                   <Search />
                   <span className="flex-1 text-left">Suivre une commande</span>
@@ -193,6 +202,7 @@ export default function AccountPage() {
             </CardContent>
           </Card>
 
+          <div className="space-y-6">
           {/* Informations du profil */}
           <Card>
             <CardHeader>
@@ -265,6 +275,9 @@ export default function AccountPage() {
               </form>
             </CardContent>
           </Card>
+
+          <AddressBook defaultName={user.name} defaultPhone={user.phone} />
+          </div>
         </div>
       </Container>
 
