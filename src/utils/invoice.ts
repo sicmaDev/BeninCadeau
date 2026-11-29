@@ -165,11 +165,12 @@ export async function buildInvoicePdf(orderNumber: string) {
   y -= 64;
 
   // Tableau des articles
-  const cols = { name: M, qty: 360, unit: 450, total: width - M };
+  // Colonnes : quantité centrée, montants alignés à droite
+  const cols = { name: M, qty: 340, unit: 455, total: width - M };
   page.drawRectangle({ x: M, y: y - 6, width: width - 2 * M, height: 22, color: BLUE });
   draw('Article', cols.name + 8, y, { size: 9, f: bold, color: rgb(1, 1, 1) });
   draw('Qté', cols.qty, y, { size: 9, f: bold, color: rgb(1, 1, 1) });
-  draw('Prix unitaire', cols.unit, y, { size: 9, f: bold, color: rgb(1, 1, 1), right: false });
+  draw('Prix unitaire', cols.unit, y, { size: 9, f: bold, color: rgb(1, 1, 1), right: true });
   draw('Total', cols.total - 8, y, { size: 9, f: bold, color: rgb(1, 1, 1), right: true });
   y -= 24;
 
@@ -181,10 +182,10 @@ export async function buildInvoicePdf(orderNumber: string) {
     const details = [item.color && `Couleur : ${item.color}`, item.packagingName && `Emballage : ${item.packagingName}`]
       .filter(Boolean)
       .join(' · ');
-    const nameLines = wrap(item.product.name, bold, 10, cols.qty - cols.name - 20);
+    const nameLines = wrap(item.product.name, bold, 10, cols.qty - cols.name - 24);
     nameLines.forEach((l, i) => draw(l, cols.name + 8, y - i * 13, { f: bold }));
-    draw(String(item.quantity), cols.qty, y);
-    draw(money(unit), cols.unit, y);
+    draw(String(item.quantity), cols.qty + 6, y);
+    draw(money(unit), cols.unit, y, { right: true });
     draw(money(lineTotal), cols.total - 8, y, { right: true });
     let extra = nameLines.length * 13;
     if (details) {
@@ -210,6 +211,7 @@ export async function buildInvoicePdf(orderNumber: string) {
     draw(v, width - M - 8, y, { right: true });
     y -= 16;
   }
+  y -= 14; // espace avant le bandeau du total
   page.drawRectangle({ x: 320, y: y - 10, width: width - M - 320, height: 28, color: YELLOW });
   draw('TOTAL PAYÉ', 330, y, { size: 11, f: bold });
   draw(money(order.totalAmount), width - M - 8, y, { size: 12, f: bold, right: true });
