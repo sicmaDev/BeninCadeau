@@ -24,6 +24,19 @@ export const RECIPIENTS = [
   { slug: "collegue", label: "Collègue" },
 ] as const;
 
+// Textes des pages « occasion » (/occasions/…), pensés pour les visiteurs et pour Google.
+export const OCCASION_TEXTS: Record<string, { title: string; intro: string }> = {
+  anniversaire: { title: "Cadeaux d'anniversaire", intro: "Box gourmandes, objets gravés à son prénom ou bouquet qui ne fane pas : des idées pour souhaiter un joyeux anniversaire, livrées en 24 h à Cotonou." },
+  mariage: { title: "Cadeaux de mariage", intro: "Cadres photo gravés, coffrets pour le couple et souvenirs personnalisés pour célébrer les jeunes mariés et leur grand jour." },
+  "saint-valentin": { title: "Cadeaux de Saint-Valentin", intro: "Roses éternelles, bijoux gravés et attentions romantiques pour dire je t'aime, avec un message écrit à la main." },
+  naissance: { title: "Cadeaux de naissance", intro: "Peluches, cadres souvenirs et douceurs pour accueillir bébé et féliciter les jeunes parents." },
+  "fete-des-meres": { title: "Cadeaux pour la fête des mères", intro: "Fleurs, parfums et objets personnalisés pour remercier maman comme elle le mérite." },
+  "fete-des-peres": { title: "Cadeaux pour la fête des pères", intro: "Ceintures gravées, coffrets et accessoires choisis pour faire plaisir à papa." },
+  noel: { title: "Cadeaux de Noël et de fin d'année", intro: "Paniers garnis, coffrets et cadeaux à partager pour les fêtes, en famille comme au bureau." },
+  remerciement: { title: "Cadeaux pour dire merci", intro: "Une petite attention pour remercier un proche, un collègue ou un partenaire, livrée avec votre message." },
+  entreprise: { title: "Cadeaux d'entreprise", intro: "Coffrets pour vos clients et vos équipes, personnalisés à vos couleurs et livrés à chaque destinataire." },
+};
+
 export type OccasionSlug = (typeof OCCASIONS)[number]["slug"];
 export type RecipientSlug = (typeof RECIPIENTS)[number]["slug"];
 

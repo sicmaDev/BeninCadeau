@@ -1,6 +1,7 @@
 import { prisma } from "@/utils/db";
 import { toClientProducts } from "@/utils/products";
-import HomePageClient from "@/components/HomePageClient";
+import HomePageClient, { type Testimonial } from "@/components/HomePageClient";
+import { toStringList } from "@/utils/catalogue";
 
 export const dynamic = "force-dynamic";
 
@@ -41,5 +42,31 @@ export default async function Page() {
 
   const products = await toClientProducts(dbProducts);
 
-  return <HomePageClient categories={categories} products={products} totalProducts={totalProducts} />;
+  // Témoignages : derniers avis validés de 4 ou 5 étoiles (prénom + initiale seulement)
+  const reviews = await prisma.review.findMany({
+    where: { status: "APPROUVE", rating: { gte: 4 } },
+    orderBy: { createdAt: "desc" },
+    take: 6,
+    select: {
+      id: true,
+      rating: true,
+      comment: true,
+      user: { select: { name: true } },
+      product: { select: { name: true, slug: true, images: true } },
+    },
+  });
+  const testimonials: Testimonial[] = reviews.map((r) => {
+    const [first, last] = r.user.name.trim().split(/\s+/);
+    return {
+      id: r.id,
+      rating: r.rating,
+      comment: r.comment,
+      author: last ? `${first} ${last[0]}.` : first,
+      productName: r.product.name,
+      productSlug: r.product.slug,
+      productImage: toStringList(r.product.images)[0],
+    };
+  });
+
+  return <HomePageClient categories={categories} products={products} totalProducts={totalProducts} testimonials={testimonials} />;
 }

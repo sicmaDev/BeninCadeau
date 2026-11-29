@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import {
   AlertCircle,
   ArrowRight,
@@ -41,7 +42,7 @@ const CHANNELS: { icon: typeof Phone; title: string; content: string; href?: str
 
 const TOPICS = ["Commande", "Personnalisation", "Entreprise", "Autre"];
 
-const FAQ = [
+const DEFAULT_FAQ = [
   {
     q: "Quels sont les délais de livraison ?",
     a: "Nous livrons en 24h à Cotonou et sous 48h dans le reste du Bénin. Les frais dépendent de la zone de livraison choisie lors de la commande.",
@@ -61,6 +62,16 @@ const FAQ = [
 ];
 
 export default function ContactPage() {
+  // Questions gérées dans l'admin (les 5 premières) ; textes par défaut si la FAQ est vide
+  const [FAQ, setFaq] = useState(DEFAULT_FAQ);
+  useEffect(() => {
+    fetch("/api/faq")
+      .then((r) => r.json())
+      .then((d: { faqs?: { question: string; answer: string }[] }) => {
+        if (d.faqs?.length) setFaq(d.faqs.slice(0, 5).map((f) => ({ q: f.question, a: f.answer })));
+      })
+      .catch(() => {});
+  }, []);
   const { navigate } = useRouter();
   const [form, setForm] = useState({ name: "", email: "", message: "" });
   const [topic, setTopic] = useState<string | null>(null);
@@ -349,6 +360,9 @@ export default function ContactPage() {
                 </Reveal>
               ))}
             </Accordion>
+            <Button variant="ghost" className="mt-4" asChild>
+              <Link href="/faq">Toutes les questions <ArrowRight /></Link>
+            </Button>
           </div>
         </Container>
       </section>

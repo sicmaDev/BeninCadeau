@@ -16,6 +16,8 @@ import { Badge } from "@/app/components/ui/badge";
 import { RadioGroup, RadioGroupItem } from "@/app/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/app/components/ui/select";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetFooter, SheetClose } from "@/app/components/ui/sheet";
+import { OCCASIONS, RECIPIENTS } from "@/utils/catalogue";
+import { cn } from "@/app/components/ui/utils";
 
 const PAGE_SIZE = 12;
 
@@ -54,6 +56,8 @@ export default function CataloguePageClient({ categories, products }: Props) {
   const [category, setCategory] = useState(params.category || "all");
   const [budget, setBudget] = useState(budgetKeyFrom(params.min, params.max));
   const [personalOnly, setPersonalOnly] = useState(params.personnalisable === "1");
+  const [occasion, setOccasion] = useState(params.occasion || "all");
+  const [recipient, setRecipient] = useState(params.pour || "all");
   const [sortBy, setSortBy] = useState("default");
   const [page, setPage] = useState(1);
   const topRef = useRef<HTMLDivElement | null>(null);
@@ -65,6 +69,8 @@ export default function CataloguePageClient({ categories, products }: Props) {
     setCategory(params.category || "all");
     setBudget(budgetKeyFrom(params.min, params.max));
     setPersonalOnly(params.personnalisable === "1");
+    setOccasion(params.occasion || "all");
+    setRecipient(params.pour || "all");
     setPage(1);
   }, [params]);
 
@@ -90,6 +96,8 @@ export default function CataloguePageClient({ categories, products }: Props) {
     let list = active;
     if (category !== "all") list = list.filter((p) => p.category === category);
     if (personalOnly) list = list.filter((p) => p.isPersonalizable);
+    if (occasion !== "all") list = list.filter((p) => p.occasions.includes(occasion));
+    if (recipient !== "all") list = list.filter((p) => p.recipients.includes(recipient));
     const b = budgets.find((x) => x.key === budget);
     if (b?.min !== undefined) list = list.filter((p) => p.price >= b.min!);
     if (b?.max !== undefined) list = list.filter((p) => p.price <= b.max!);
@@ -109,25 +117,54 @@ export default function CataloguePageClient({ categories, products }: Props) {
       default:
         return list;
     }
-  }, [active, search, category, budget, personalOnly, sortBy]);
+  }, [active, search, category, budget, personalOnly, occasion, recipient, sortBy]);
 
   const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
   const paginated = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const activeCat = categories.find((c) => c.slug === category);
-  const activeFilters = (category !== "all" ? 1 : 0) + (budget !== "all" ? 1 : 0) + (personalOnly ? 1 : 0);
+  const activeFilters =
+    (category !== "all" ? 1 : 0) + (budget !== "all" ? 1 : 0) + (personalOnly ? 1 : 0) + (occasion !== "all" ? 1 : 0) + (recipient !== "all" ? 1 : 0);
+
+  // Occasions et destinataires réellement présents dans le catalogue
+  const usedOccasions = OCCASIONS.filter((o) => active.some((p) => p.occasions.includes(o.slug)));
+  const usedRecipients = RECIPIENTS.filter((r) => active.some((p) => p.recipients.includes(r.slug)));
 
   const reset = () => {
     setSearch("");
     setCategory("all");
     setBudget("all");
     setPersonalOnly(false);
+    setOccasion("all");
+    setRecipient("all");
     setPage(1);
   };
+
+  const chips = (items: readonly { slug: string; label: string }[], value: string, onChange: (v: string) => void) => (
+    <div className="flex flex-wrap gap-1.5">
+      {[{ slug: "all", label: "Tous" }, ...items].map((o) => (
+        <button
+          key={o.slug}
+          type="button"
+          onClick={() => {
+            onChange(o.slug);
+            setPage(1);
+          }}
+          aria-pressed={value === o.slug}
+          className={cn(
+            "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+            value === o.slug ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:border-primary/40"
+          )}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
 
   const filters = (
     <div className="space-y-6">
       <div>
-        <p className="mb-3 text-sm font-semibold">Occasions</p>
+        <p className="mb-3 text-sm font-semibold">Catégories</p>
         <RadioGroup value={category} onValueChange={(v) => { setCategory(v); setPage(1); }} className="gap-2.5">
           {[{ id: "all", name: "Toutes", slug: "all" }, ...categories].map((c) => (
             <div key={c.slug} className="flex items-center gap-2.5">
@@ -140,6 +177,24 @@ export default function CataloguePageClient({ categories, products }: Props) {
           ))}
         </RadioGroup>
       </div>
+      {usedOccasions.length > 0 && (
+        <>
+          <Separator />
+          <div>
+            <p className="mb-3 text-sm font-semibold">Occasion</p>
+            {chips(usedOccasions, occasion, setOccasion)}
+          </div>
+        </>
+      )}
+      {usedRecipients.length > 0 && (
+        <>
+          <Separator />
+          <div>
+            <p className="mb-3 text-sm font-semibold">Pour qui ?</p>
+            {chips(usedRecipients, recipient, setRecipient)}
+          </div>
+        </>
+      )}
       <Separator />
       <div>
         <p className="mb-3 text-sm font-semibold">Budget</p>

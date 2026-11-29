@@ -20,6 +20,14 @@ const SHOP_LINKS: { label: string; page: PageName }[] = [
   { label: "Mes commandes", page: "my-orders" },
 ];
 
+// Pages de contenu (liens classiques, bons pour le référencement)
+const MORE_LINKS = [
+  { label: "Idées par occasion", href: "/occasions" },
+  { label: "Cadeaux d'entreprise", href: "/entreprises" },
+  { label: "Blog et conseils", href: "/blog" },
+  { label: "Questions fréquentes", href: "/faq" },
+];
+
 // Nombre maximum d'occasions affichées, pour garder un pied de page lisible.
 const MAX_OCCASIONS = 5;
 
@@ -161,6 +169,11 @@ export default function Footer() {
             {SHOP_LINKS.map(({ label, page }) => (
               <li key={page}>
                 <button onClick={() => navigate(page)} className={linkClass}>{label}</button>
+              </li>
+            ))}
+            {MORE_LINKS.map(({ label, href }) => (
+              <li key={href}>
+                <Link href={href} className={linkClass}>{label}</Link>
               </li>
             ))}
           </ul>

@@ -38,10 +38,21 @@ interface Category {
   count: number;
 }
 
+export interface Testimonial {
+  id: number;
+  rating: number;
+  comment: string;
+  author: string;
+  productName: string;
+  productSlug: string;
+  productImage?: string;
+}
+
 interface Props {
   categories: Category[];
   products: Product[];
   totalProducts: number;
+  testimonials?: Testimonial[];
 }
 
 const HERO_IMAGE = "https://images.unsplash.com/photo-1513885535751-8b9238bd345a?w=1200&auto=format&fit=crop&q=80";
@@ -312,6 +323,49 @@ function BestSellers({ products }: { products: Product[] }) {
   );
 }
 
+// Témoignages : avis clients validés dans l'admin (4 ou 5 étoiles).
+function Testimonials({ items }: { items: Testimonial[] }) {
+  const { navigate } = useRouter();
+  if (items.length === 0) return null;
+  return (
+    <section className="py-10 md:py-14">
+      <Container>
+        <SectionHeader title="Ils ont offert avec nous" description="Les avis de nos clients, après livraison." />
+        <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:-mx-6 sm:px-6 md:mx-0 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden">
+          {items.map((t, i) => (
+            <Reveal key={t.id} index={i} className="w-[84%] shrink-0 snap-start md:w-auto">
+              <Tilt className="h-full">
+                <figure className="relative flex h-full flex-col rounded-2xl border bg-card p-5 shadow-sm md:p-6">
+                  <span aria-hidden="true" className="absolute right-5 top-2 font-serif text-6xl leading-none text-sun/40">”</span>
+                  <div className="flex gap-0.5">
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <Star key={n} className={cn("size-4", n <= t.rating ? "text-sun" : "text-muted-foreground/25")} />
+                    ))}
+                  </div>
+                  <blockquote className="mt-3 line-clamp-5 flex-1 text-[15px] leading-relaxed text-foreground">{t.comment}</blockquote>
+                  <figcaption className="mt-4 flex items-center gap-3 border-t pt-4">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary font-bold text-sun">{t.author.charAt(0)}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-semibold">{t.author}</span>
+                      <button
+                        onClick={() => navigate("product", { slug: t.productSlug })}
+                        className="block truncate text-xs text-muted-foreground hover:text-primary"
+                      >
+                        a offert : {t.productName}
+                      </button>
+                    </span>
+                    {t.productImage && <img src={t.productImage} alt="" loading="lazy" className="size-10 shrink-0 rounded-lg object-cover" />}
+                  </figcaption>
+                </figure>
+              </Tilt>
+            </Reveal>
+          ))}
+        </div>
+      </Container>
+    </section>
+  );
+}
+
 function Budgets() {
   const { navigate } = useRouter();
   // Chaque carte a la même structure (mention + montant) pour garder des hauteurs égales.
@@ -455,7 +509,7 @@ function Corporate() {
           </div>
         </div>
         <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
-          <Button variant="sun" size="lg" onClick={() => navigate("contact")}>Demander un devis</Button>
+          <Button variant="sun" size="lg" onClick={() => (window.location.href = "/entreprises")}>Demander un devis</Button>
           <Button variant="outline" size="lg" className="border-primary-foreground/30 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground" asChild>
             <a href={whatsappLink("Bonjour Bénin Cadeau, je souhaite un devis pour des cadeaux d'entreprise.")} target="_blank" rel="noopener noreferrer">
               WhatsApp
@@ -469,7 +523,7 @@ function Corporate() {
   );
 }
 
-export default function HomePageClient({ categories, products, totalProducts }: Props) {
+export default function HomePageClient({ categories, products, totalProducts, testimonials = [] }: Props) {
   return (
     <>
       <Hero categories={categories} products={products} totalProducts={totalProducts} />
@@ -479,6 +533,7 @@ export default function HomePageClient({ categories, products, totalProducts }: 
       <Budgets />
       <Personalization products={products} />
       <HowItWorks />
+      <Testimonials items={testimonials} />
       <Corporate />
     </>
   );
