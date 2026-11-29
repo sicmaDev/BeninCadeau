@@ -32,6 +32,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -45,9 +46,13 @@ next-env.d.ts
 *.pdf
 
 # template de référence (ne pas versionner - trop lourd)
-/ciseco-template-next/ 
+/ciseco-template-next/
 
 
 # fichiers locaux de travail
 /.claude/
 /captures-audit/
+
+# images envoyées depuis l'admin (contenu du serveur, pas du code)
+/public/uploads/*
+!/public/uploads/.gitkeep
