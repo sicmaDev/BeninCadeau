@@ -3,6 +3,7 @@
 import { Plus, PenLine, Truck } from "lucide-react";
 import type { Product } from "../lib/context";
 import { useRouter, useCart } from "../lib/context";
+import { Tilt } from "./motion";
 
 interface Props {
   product: Product;
@@ -20,6 +21,7 @@ export default function ProductCard({ product }: Props) {
   const lowStock = product.stock > 0 && product.stock <= 5;
 
   return (
+    <Tilt>
     <article
       onClick={() => navigate("product", { slug: product.slug })}
       className="group relative aspect-[3/4] cursor-pointer overflow-hidden rounded-2xl bg-muted shadow-sm transition-shadow hover:shadow-xl"
@@ -78,5 +80,6 @@ export default function ProductCard({ product }: Props) {
         </div>
       </div>
     </article>
+    </Tilt>
   );
 }

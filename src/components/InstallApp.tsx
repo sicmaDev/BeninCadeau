@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { Download, Share, SquarePlus, X } from "lucide-react";
 import { Button } from "@/app/components/ui/button";
 import { usePathname } from "next/navigation";
+import { getConsent, CONSENT_EVENT } from "./CookieConsent";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -162,8 +163,17 @@ export function FloatingInstall() {
   const [mode, setMode] = useState<"hidden" | "card" | "button">("hidden");
   const [showIos, setShowIos] = useState(false);
 
+  // La fenêtre d'installation attend que le choix des cookies soit fait, pour ne pas empiler deux fenêtres.
+  const [consentDone, setConsentDone] = useState(false);
   useEffect(() => {
-    if (!canInstall) {
+    const check = () => setConsentDone(getConsent() !== null);
+    check();
+    window.addEventListener(CONSENT_EVENT, check);
+    return () => window.removeEventListener(CONSENT_EVENT, check);
+  }, []);
+
+  useEffect(() => {
+    if (!canInstall || !consentDone) {
       setMode("hidden");
       return;
     }
@@ -177,7 +187,7 @@ export function FloatingInstall() {
     }
     const t = setTimeout(() => setMode("card"), 1500);
     return () => clearTimeout(t);
-  }, [canInstall]);
+  }, [canInstall, consentDone]);
 
   if (mode === "hidden" || pathname === "/connexion") return null;
 

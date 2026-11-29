@@ -21,6 +21,8 @@ import type { Product } from "@/lib/context";
 import { useRouter } from "@/lib/context";
 import ProductCard, { formatPrice } from "@/components/ProductCard";
 import { FlowLines, BlueBackdrop, Star, FlowArrow, GapArrow } from "@/components/decor";
+import { Reveal, Tilt } from "@/components/motion";
+import { cn } from "@/app/components/ui/utils";
 import { Button } from "@/app/components/ui/button";
 import { Badge } from "@/app/components/ui/badge";
 import { Card, CardContent } from "@/app/components/ui/card";
@@ -62,10 +64,10 @@ function Hero({ categories, products, totalProducts }: Props) {
 
       <Container className="relative grid items-center gap-10 pb-20 pt-10 md:pb-28 md:pt-14 lg:grid-cols-[1.05fr_1fr] lg:gap-6">
         <div>
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium backdrop-blur">
+          <span className="inline-flex animate-rise items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium backdrop-blur">
             <Gift className="size-3.5 text-sun" /> Cadeaux livrés partout au Bénin
           </span>
-          <h1 className="mt-5 text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-[56px]">
+          <h1 className="mt-5 animate-rise text-4xl font-extrabold [animation-delay:80ms] leading-[1.08] tracking-tight sm:text-5xl lg:text-[56px]">
             Offrez un cadeau qui{" "}
             <span className="relative whitespace-nowrap text-sun">
               fait sourire
@@ -74,11 +76,11 @@ function Hero({ categories, products, totalProducts }: Props) {
               </svg>
             </span>
           </h1>
-          <p className="mt-5 max-w-xl text-base text-primary-foreground/80 sm:text-lg">
+          <p className="mt-5 max-w-xl animate-rise text-base text-primary-foreground/80 [animation-delay:160ms] sm:text-lg">
             Coffrets, fleurs, objets personnalisés et paniers garnis. Nous emballons avec soin et livrons en 24h à Cotonou.
           </p>
 
-          <form onSubmit={submit} className="mt-7 flex max-w-xl items-center gap-2 rounded-full bg-white p-1.5 pl-4 shadow-xl">
+          <form onSubmit={submit} className="mt-7 flex max-w-xl animate-rise [animation-delay:240ms] items-center gap-2 rounded-full bg-white p-1.5 pl-4 shadow-xl">
             <Search className="size-5 shrink-0 text-muted-foreground" />
             <input
               value={query}
@@ -91,7 +93,7 @@ function Hero({ categories, products, totalProducts }: Props) {
             </Button>
           </form>
 
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className="mt-4 flex animate-rise flex-wrap gap-2 [animation-delay:320ms]">
             {categories.slice(0, 4).map((cat) => (
               <button
                 key={cat.id}
@@ -103,7 +105,7 @@ function Hero({ categories, products, totalProducts }: Props) {
             ))}
           </div>
 
-          <div className="mt-8 flex flex-wrap gap-x-8 gap-y-4">
+          <div className="mt-8 flex animate-rise flex-wrap gap-x-8 gap-y-4 [animation-delay:400ms]">
             {[
               { icon: Gift, value: `${totalProducts} cadeaux`, label: "en boutique" },
               { icon: Truck, value: "24h", label: "livraison Cotonou" },
@@ -121,7 +123,7 @@ function Hero({ categories, products, totalProducts }: Props) {
         </div>
 
         {/* Composition visuelle */}
-        <div className="relative mx-auto h-[360px] w-full max-w-[520px] sm:h-[440px] lg:h-[480px]">
+        <div className="relative mx-auto h-[360px] w-full max-w-[520px] animate-pop [animation-delay:200ms] sm:h-[440px] lg:h-[480px]">
           <div className="absolute right-[4%] top-[4%] size-[78%] rounded-full bg-sun" />
           <div className="absolute right-[2%] top-0 size-[76%] overflow-hidden rounded-[58%_42%_47%_53%/48%_44%_56%_52%] border-[6px] border-white/20 shadow-2xl">
             <img src={HERO_IMAGE} alt="Coffrets cadeaux emballés" className="size-full object-cover" />
@@ -182,36 +184,37 @@ function Benefits() {
     { icon: Gift, title: "Emballage soigné", text: "Prêt à offrir" },
     { icon: MessageCircle, title: "Service client", text: "Réponse sur WhatsApp" },
   ];
-  const item = ({ icon: Icon, title, text }: (typeof items)[number]) => (
-    <div className="flex items-center gap-3">
-      <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-secondary text-primary">
-        <Icon className="size-5" />
-      </span>
-      <div className="min-w-0">
-        <p className="text-sm font-semibold">{title}</p>
-        <p className="text-xs text-muted-foreground">{text}</p>
+  const card = ({ icon: Icon, title, text }: (typeof items)[number]) => (
+    <Tilt>
+      <div className="group flex h-full items-center gap-3 rounded-xl border bg-background p-4 transition-shadow hover:shadow-lg">
+        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-secondary text-primary transition-colors duration-300 group-hover:bg-sun group-hover:text-ink">
+          <Icon className="size-5 transition-transform duration-500 group-hover:rotate-[-12deg] group-hover:scale-110" />
+        </span>
+        <div className="min-w-0">
+          <p className="text-sm font-semibold">{title}</p>
+          <p className="text-xs text-muted-foreground">{text}</p>
+        </div>
       </div>
-    </div>
+    </Tilt>
   );
 
   return (
     <Container className="relative z-10 -mt-6 md:-mt-10">
-      {/* Desktop : un seul bloc posé sur le bas du hero, séparé en quatre */}
-      <div className="hidden grid-cols-4 divide-x rounded-2xl border bg-card p-2 shadow-xl lg:grid">
-        {items.map((it) => (
-          <div key={it.title} className="px-5 py-4">
-            {item(it)}
-          </div>
-        ))}
-      </div>
-
-      {/* Mobile et tablette : la même bande, en carrousel sur une ligne */}
-      <div className="rounded-2xl border bg-card p-2 shadow-xl lg:hidden">
-        <Carousel setApi={setApi} opts={{ loop: true, align: "start" }}>
-          <CarouselContent className="-ml-0">
+      {/* Un conteneur commun posé sur le bas du hero, qui regroupe quatre cartes séparées */}
+      <div className="animate-rise rounded-2xl border bg-card/90 p-2.5 shadow-xl backdrop-blur [animation-delay:350ms] sm:p-3">
+        <div className="hidden grid-cols-4 gap-3 lg:grid">
+          {items.map((it, i) => (
+            <div key={it.title} className={cn("animate-pop", POP_DELAY[i])}>
+              {card(it)}
+            </div>
+          ))}
+        </div>
+        {/* Mobile et tablette : les cartes défilent sur une ligne */}
+        <Carousel setApi={setApi} opts={{ loop: true, align: "start" }} className="lg:hidden">
+          <CarouselContent className="-ml-2.5">
             {items.map((it) => (
-              <CarouselItem key={it.title} className="basis-full pl-0 sm:basis-1/2">
-                <div className="px-3 py-3 sm:border-r">{item(it)}</div>
+              <CarouselItem key={it.title} className="basis-[82%] pl-2.5 sm:basis-1/2">
+                {card(it)}
               </CarouselItem>
             ))}
           </CarouselContent>
@@ -220,6 +223,8 @@ function Benefits() {
     </Container>
   );
 }
+
+const POP_DELAY = ["[animation-delay:450ms]", "[animation-delay:550ms]", "[animation-delay:650ms]", "[animation-delay:750ms]"];
 
 function Categories({ categories }: { categories: Category[] }) {
   const { navigate } = useRouter();
@@ -248,9 +253,10 @@ function Categories({ categories }: { categories: Category[] }) {
             const Icon = getCategoryIcon(cat.slug, cat.name);
             return (
               <CarouselItem key={cat.id} className="basis-[62%] pl-3 sm:basis-[38%] md:basis-1/3 md:pl-4 lg:basis-1/4 xl:basis-1/5">
+                <Tilt>
                 <button
                   onClick={() => navigate("catalogue", { category: cat.slug })}
-                  className="group relative block aspect-[4/5] w-full overflow-hidden rounded-2xl bg-muted text-left"
+                  className="group relative block aspect-[4/5] w-full overflow-hidden rounded-2xl bg-muted text-left shadow-sm transition-shadow hover:shadow-xl"
                 >
                   <img
                     src={getCategoryImage(cat.slug)}
@@ -270,6 +276,7 @@ function Categories({ categories }: { categories: Category[] }) {
                     </p>
                   </div>
                 </button>
+                </Tilt>
               </CarouselItem>
             );
           })}
@@ -300,8 +307,10 @@ function BestSellers({ products }: { products: Product[] }) {
           }
         />
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
-          {products.map((p) => (
-            <ProductCard key={p.id} product={p} />
+          {products.map((p, i) => (
+            <Reveal key={p.id} index={i}>
+              <ProductCard product={p} />
+            </Reveal>
           ))}
         </div>
       </Container>
@@ -321,15 +330,18 @@ function Budgets() {
     <Container className="py-10 md:py-12">
       <SectionHeader title="Acheter par budget" description="Des idées pour toutes les bourses." />
       <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
-        {budgets.map((b) => (
-          <button
-            key={b.label}
-            onClick={() => navigate("catalogue", b.params)}
-            className="group flex items-center justify-between gap-2 rounded-xl border bg-card p-4 text-left transition-colors hover:border-primary hover:bg-secondary md:p-5"
-          >
-            <span className="text-sm font-semibold md:text-base">{b.label}</span>
-            <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
-          </button>
+        {budgets.map((b, i) => (
+          <Reveal key={b.label} index={i}>
+            <Tilt>
+              <button
+                onClick={() => navigate("catalogue", b.params)}
+                className="group flex w-full items-center justify-between gap-2 rounded-xl border bg-card p-4 text-left transition-colors hover:border-primary hover:bg-secondary md:p-5"
+              >
+                <span className="text-sm font-semibold md:text-base">{b.label}</span>
+                <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
+              </button>
+            </Tilt>
+          </Reveal>
         ))}
       </div>
     </Container>
@@ -341,7 +353,7 @@ function Personalization({ products }: { products: Product[] }) {
   const custom = products.find((p) => p.isPersonalizable && p.images[0] && p.images[0] !== "/1-19.png");
   return (
     <Container className="pb-10 md:pb-12">
-      <Card className="gap-0 overflow-hidden p-0 md:grid md:grid-cols-2">
+      <Card className="animate-reveal gap-0 overflow-hidden p-0 [animation-range:entry_0%_cover_30%] [animation-timeline:view()] motion-reduce:animate-none md:grid md:grid-cols-2">
         <div className="relative aspect-[16/10] bg-muted md:aspect-auto md:min-h-80">
           <img
             src={custom?.images[0] || getCategoryImage("cadeaux-personnalises")}
@@ -385,7 +397,8 @@ function HowItWorks() {
         <SectionHeader className="justify-center text-center" title="Comment ça marche" description="Trois étapes, moins de deux minutes." />
         <div className="grid md:grid-cols-3 md:gap-24">
           {steps.map(({ icon: Icon, art, title, text }, i) => (
-            <div key={title} className="relative">
+            <Reveal key={title} index={i} className="relative">
+              <Tilt className="md:h-full">
               <div
                 className={`relative overflow-hidden rounded-2xl border bg-card p-6 shadow-sm md:mx-0 md:h-full ${
                   i % 2 === 0 ? "mr-8" : "ml-8"
@@ -409,13 +422,14 @@ function HowItWorks() {
                   <p className="mt-1 max-w-[16rem] text-sm text-muted-foreground">{text}</p>
                 </div>
               </div>
+              </Tilt>
               {i < steps.length - 1 && (
                 <>
                   <GapArrow down={i % 2 === 1} className="absolute -right-[92px] top-1/2 hidden -translate-y-1/2 md:block" />
                   <FlowArrow variant={i % 2 === 0 ? "center-right" : "center-left"} className="my-1 md:hidden" />
                 </>
               )}
-            </div>
+            </Reveal>
           ))}
         </div>
       </Container>
@@ -427,7 +441,7 @@ function Corporate() {
   const { navigate } = useRouter();
   return (
     <Container className="py-10 md:py-14">
-      <div className="relative isolate grid items-center gap-6 overflow-hidden rounded-2xl bg-primary p-6 text-primary-foreground md:p-10 lg:grid-cols-[1fr_auto_220px]">
+      <div className="relative isolate grid animate-reveal items-center gap-6 overflow-hidden rounded-2xl bg-primary p-6 [animation-range:entry_0%_cover_30%] [animation-timeline:view()] motion-reduce:animate-none text-primary-foreground md:p-10 lg:grid-cols-[1fr_auto_220px]">
         <FlowLines className="-z-10" />
         <div className="absolute -right-20 -top-20 -z-10 size-72 rounded-full bg-sun/20 blur-3xl" />
         <div className="flex gap-4">

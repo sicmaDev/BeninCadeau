@@ -7,6 +7,8 @@ import { Separator } from "@/app/components/ui/separator";
 import InstallAppButton from "./InstallApp";
 import { Container } from "./site";
 import { BlueBackdrop } from "./decor";
+import Link from "next/link";
+import { openCookieSettings } from "./CookieConsent";
 import { ADDRESS, CONTACT_EMAIL, PHONE_DISPLAY, whatsappLink } from "./brand";
 
 const SHOP_LINKS: { label: string; page: PageName }[] = [
@@ -102,7 +104,14 @@ export default function Footer() {
 
       <Separator className="bg-primary-foreground/15" />
       <Container className="flex flex-col items-center justify-between gap-2 py-5 text-sm text-primary-foreground/65 sm:flex-row">
-        <p>© {new Date().getFullYear()} Bénin Cadeau. Tous droits réservés.</p>
+        <div className="text-center sm:text-left">
+          <p>© {new Date().getFullYear()} Bénin Cadeau, une plateforme SICMA &amp; Associés. Tous droits réservés.</p>
+          <p className="mt-1 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs sm:justify-start">
+            <Link href="/politique-de-confidentialite" className="hover:text-sun">Politique de confidentialité</Link>
+            <Link href="/conditions-generales" className="hover:text-sun">Conditions générales</Link>
+            <button onClick={openCookieSettings} className="hover:text-sun">Gérer les cookies</button>
+          </p>
+        </div>
         <p className="text-center sm:text-right">
           Paiement sécurisé via FedaPay · MTN MoMo · Moov Money · Carte bancaire
           <span className="block text-xs text-primary-foreground/45">

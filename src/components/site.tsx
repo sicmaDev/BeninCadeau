@@ -18,7 +18,6 @@ import { BlueBackdrop, Star } from "./decor";
 export type BannerArt =
   | "gifts"
   | "gift"
-  | "send-gift"
   | "delivery"
   | "contact-us"
   | "shopping-bag"
@@ -26,7 +25,25 @@ export type BannerArt =
   | "payment-information"
   | "account"
   | "checking-boxes"
-  | "team-spirit";
+  | "team-spirit"
+  | "privacy-policy"
+  | "gdpr";
+
+// Illustration de gauche associée à celle de droite, pour que la bannière soit équilibrée.
+const LEFT_ART: Record<BannerArt, string> = {
+  gifts: "window-shopping",
+  gift: "send-gift",
+  delivery: "location-tracking",
+  "contact-us": "mail",
+  "shopping-bag": "add-to-cart",
+  "mobile-payments": "credit-card-payment",
+  "payment-information": "free-shipping",
+  account: "sign-up",
+  "checking-boxes": "address",
+  "team-spirit": "team-work",
+  "privacy-policy": "gdpr",
+  gdpr: "checking-boxes",
+};
 
 // Briques de mise en page communes à toutes les pages client :
 // même largeur, même en-tête, mêmes titres de section, mêmes états vides.
@@ -63,19 +80,25 @@ export function PageHeader({
     <section className="relative isolate overflow-hidden text-primary-foreground">
       <BlueBackdrop />
       <img
+        src={`/illustrations/${LEFT_ART[art]}.svg`}
+        alt=""
+        aria-hidden="true"
+        className="absolute bottom-12 left-[2%] hidden h-[68%] max-w-[300px] -scale-x-100 animate-pop object-contain drop-shadow-2xl lg:block xl:left-[5%]"
+      />
+      <img
         src={`/illustrations/${art}.svg`}
         alt=""
         aria-hidden="true"
-        className="absolute bottom-12 right-[2%] hidden h-[72%] max-w-[320px] object-contain drop-shadow-2xl lg:block xl:right-[5%]"
+        className="absolute bottom-12 right-[2%] hidden h-[72%] max-w-[320px] animate-pop object-contain drop-shadow-2xl [animation-delay:150ms] lg:block xl:right-[5%]"
       />
       <Star className="absolute left-[22%] top-8 hidden size-4 text-sun/70 md:block" />
       <Star className="absolute right-[24%] top-12 hidden size-3 text-white/50 md:block" />
       <Star className="absolute bottom-16 left-[30%] hidden size-3 text-white/40 md:block" />
 
       <Container className="relative flex flex-col items-center pb-16 pt-10 text-center md:pb-24 md:pt-14">
-        <h1 className="max-w-3xl text-3xl font-extrabold tracking-tight md:text-4xl lg:text-5xl">{title}</h1>
-        {description && <p className="mt-3 max-w-2xl text-sm text-primary-foreground/75 md:text-base">{description}</p>}
-        <Breadcrumb className="mt-5">
+        <h1 className="max-w-2xl animate-rise text-3xl font-extrabold tracking-tight md:text-4xl lg:text-5xl">{title}</h1>
+        {description && <p className="mt-3 max-w-xl animate-rise text-sm text-primary-foreground/75 [animation-delay:120ms] md:text-base">{description}</p>}
+        <Breadcrumb className="mt-5 animate-rise [animation-delay:220ms]">
           <BreadcrumbList className="justify-center rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-primary-foreground/70 backdrop-blur">
             {all.map((c, i) => {
               const last = i === all.length - 1;
@@ -114,7 +137,7 @@ export function SectionHeader({
   className?: string;
 }) {
   return (
-    <div className={cn("mb-6 flex items-end justify-between gap-4 md:mb-8", className)}>
+    <div className={cn("mb-6 flex animate-reveal items-end justify-between gap-4 [animation-range:entry_0%_cover_25%] [animation-timeline:view()] motion-reduce:animate-none md:mb-8", className)}>
       <div>
         <h2 className="text-xl font-bold tracking-tight text-foreground md:text-2xl">{title}</h2>
         {description && <p className="mt-1 text-sm text-muted-foreground md:text-base">{description}</p>}

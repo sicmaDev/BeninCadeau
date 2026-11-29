@@ -17,6 +17,7 @@ import { useRouter } from "@/lib/context";
 import { ADDRESS, whatsappLink } from "@/components/brand";
 import { Container, PageHeader, SectionHeader } from "@/components/site";
 import { FlowLines, Star, FlowArrow } from "@/components/decor";
+import { Reveal, Tilt } from "@/components/motion";
 import { Button } from "@/app/components/ui/button";
 import { cn } from "@/app/components/ui/utils";
 
@@ -109,7 +110,7 @@ export default function AboutPage() {
         </svg>
         <Container className="relative grid items-center gap-12 lg:grid-cols-2">
           {/* Composition visuelle */}
-          <div className="relative mx-auto h-[360px] w-full max-w-[520px] sm:h-[440px]">
+          <div className="relative mx-auto h-[360px] w-full max-w-[520px] animate-pop sm:h-[440px]">
             <div className="absolute inset-x-[8%] inset-y-[6%] rounded-[46%_54%_42%_58%/52%_44%_56%_48%] bg-secondary" />
             <div className="absolute right-[10%] top-[4%] size-24 rounded-full bg-sun/70" />
             <div className="absolute bottom-[8%] left-[6%] size-14 rounded-full bg-primary/15" />
@@ -181,7 +182,9 @@ export default function AboutPage() {
           <SectionHeader title="Ce qui nous différencie" description="Trois engagements pris pour chaque commande." />
           <div className="grid gap-4 md:grid-cols-3 md:gap-6">
             {VALUES.map(({ icon: Icon, art, title, desc, tone, muted, chip }, i) => (
-              <div key={title} className={cn("relative min-h-64 overflow-hidden rounded-2xl p-6 shadow-sm", tone)}>
+              <Reveal key={title} index={i}>
+              <Tilt>
+              <div className={cn("relative h-full min-h-64 overflow-hidden rounded-2xl p-6 shadow-sm", tone)}>
                 <img
                   src={`/illustrations/${art}.svg`}
                   alt=""
@@ -203,6 +206,8 @@ export default function AboutPage() {
                   <p className={cn("mt-2 max-w-[17rem] text-sm leading-relaxed", muted)}>{desc}</p>
                 </div>
               </div>
+              </Tilt>
+              </Reveal>
             ))}
           </div>
         </Container>
@@ -236,11 +241,11 @@ export default function AboutPage() {
             </svg>
             <ol className="relative grid grid-cols-4 gap-6">
               {JOURNEY.map(({ icon: Icon, title, text }, i) => (
-                <li key={title} className={cn("flex flex-col items-center text-center", i % 2 === 1 && "mt-[72px]")}>
+                <Reveal as="li" key={title} index={i} className={cn("flex flex-col items-center text-center", i % 2 === 1 && "mt-[72px]")}>
                   <StepBubble icon={Icon} index={i} />
                   <p className="mt-4 text-lg font-bold">{title}</p>
                   <p className="mt-1 max-w-[15rem] text-sm text-muted-foreground">{text}</p>
-                </li>
+                </Reveal>
               ))}
             </ol>
           </div>
@@ -250,7 +255,7 @@ export default function AboutPage() {
             {JOURNEY.map(({ icon: Icon, title, text }, i) => {
               const right = i % 2 === 1;
               return (
-                <li key={title}>
+                <Reveal as="li" key={title} index={i}>
                   <div className={cn("flex items-center gap-4", right && "flex-row-reverse text-right")}>
                     <StepBubble icon={Icon} index={i} />
                     <div>
@@ -259,7 +264,7 @@ export default function AboutPage() {
                     </div>
                   </div>
                   {i < JOURNEY.length - 1 && <FlowArrow variant={right ? "edge-left" : "edge-right"} className="my-1" />}
-                </li>
+                </Reveal>
               );
             })}
           </ol>

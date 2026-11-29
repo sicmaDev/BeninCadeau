@@ -38,7 +38,8 @@ export type PageName =
   | "my-orders"
   | "about"
   | "contact"
-  | "track-order";
+  | "track-order"
+  | "other";
 
 interface RouterState {
   page: PageName;
@@ -235,7 +236,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   // Déduire l'état du routeur local à partir du pathname de Next.js
   useEffect(() => {
-    let page: PageName = "home";
+    let page: PageName = "other";
     const params: Record<string, string> = {};
 
     if (pathname === "/") {

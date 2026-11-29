@@ -62,8 +62,8 @@ export function BlueBackdrop({ edge = "bottom", glow = true }: { edge?: "bottom"
       className={cn(
         "pointer-events-none absolute inset-0 -z-10 overflow-hidden bg-primary [mask-repeat:no-repeat]",
         bottom
-          ? "[mask-image:linear-gradient(#000,#000),url(/masks/wave-bottom.svg)] [mask-position:top,bottom] [mask-size:100%_calc(100%-39px),100%_40px] md:[mask-size:100%_calc(100%-63px),100%_64px]"
-          : "[mask-image:url(/masks/wave-top.svg),linear-gradient(#000,#000)] [mask-position:top,bottom] [mask-size:100%_40px,100%_calc(100%-39px)] md:[mask-size:100%_64px,100%_calc(100%-63px)]"
+          ? "[mask-image:linear-gradient(#000,#000),url(data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201440%2090%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%200%20H1440%20V44%20C1200%2096%20980%2072%20720%2036%20C460%200%20240%20100%200%2056%20Z%22%20fill%3D%22%23000%22%2F%3E%3C%2Fsvg%3E)] [mask-position:top,bottom] [mask-size:100%_calc(100%-39px),100%_40px] md:[mask-size:100%_calc(100%-63px),100%_64px]"
+          : "[mask-image:url(data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201440%2090%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2090%20H1440%20V46%20C1200%20-6%20980%2018%20720%2054%20C460%2090%20240%20-10%200%2034%20Z%22%20fill%3D%22%23000%22%2F%3E%3C%2Fsvg%3E),linear-gradient(#000,#000)] [mask-position:top,bottom] [mask-size:100%_40px,100%_calc(100%-39px)] md:[mask-size:100%_64px,100%_calc(100%-63px)]"
       )}
     >
       <FlowLines />

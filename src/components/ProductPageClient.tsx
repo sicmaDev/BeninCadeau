@@ -6,6 +6,7 @@ import type { Product } from "@/lib/context";
 import { useRouter, useCart } from "@/lib/context";
 import ProductCard, { formatPrice } from "@/components/ProductCard";
 import { Container, PageHeader, SectionHeader } from "@/components/site";
+import { Reveal } from "@/components/motion";
 import { whatsappLink } from "@/components/brand";
 import { Button } from "@/app/components/ui/button";
 import { Badge } from "@/app/components/ui/badge";
@@ -62,7 +63,7 @@ export default function ProductPageClient({ product, relatedProducts }: Props) {
         description={product.categoryName}
       />
       <Container className="py-6 md:py-8">
-        <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
+        <div className="grid animate-rise gap-8 lg:grid-cols-2 lg:gap-12">
           {/* Galerie */}
           <div>
             <div className="relative aspect-square overflow-hidden rounded-xl border bg-muted">
@@ -186,8 +187,10 @@ export default function ProductPageClient({ product, relatedProducts }: Props) {
           <Container>
             <SectionHeader title="Vous aimerez aussi" />
             <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
-              {relatedProducts.map((p) => (
-                <ProductCard key={p.id} product={p} />
+              {relatedProducts.map((p, i) => (
+                <Reveal key={p.id} index={i}>
+                  <ProductCard product={p} />
+                </Reveal>
               ))}
             </div>
           </Container>

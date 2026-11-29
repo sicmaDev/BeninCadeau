@@ -5,6 +5,7 @@ import { Search, X, ChevronLeft, ChevronRight, SlidersHorizontal, SearchX } from
 import type { Product } from "@/lib/context";
 import { useRouter } from "@/lib/context";
 import ProductCard from "@/components/ProductCard";
+import { Reveal } from "@/components/motion";
 import { Container, PageHeader, EmptyState } from "@/components/site";
 import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
@@ -244,8 +245,10 @@ export default function CataloguePageClient({ categories, products }: Props) {
 
             {paginated.length > 0 ? (
               <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
-                {paginated.map((p) => (
-                  <ProductCard key={p.id} product={p} />
+                {paginated.map((p, i) => (
+                  <Reveal key={p.id} index={i % 3}>
+                    <ProductCard product={p} />
+                  </Reveal>
                 ))}
               </div>
             ) : (
