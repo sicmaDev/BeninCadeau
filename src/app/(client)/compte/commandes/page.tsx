@@ -30,7 +30,7 @@ import {
   Tag,
 } from "lucide-react";
 import { Container, PageHeader } from "@/components/site";
-import { Star, FlowLines } from "@/components/decor";
+import { Star, GiftPattern } from "@/components/decor";
 import { Reveal, Tilt } from "@/components/motion";
 import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
@@ -350,13 +350,6 @@ export default function OrdersHistoryPage() {
     </button>
   );
 
-  const sectionCurves = (
-    <svg viewBox="0 0 1440 500" preserveAspectRatio="none" aria-hidden="true" className="pointer-events-none absolute inset-0 size-full">
-      <path d="M-20 420 C 260 300, 520 520, 820 380 S 1300 200, 1460 300" fill="none" strokeWidth="2" className="stroke-sun/40" />
-      <path d="M-20 120 C 240 40, 520 220, 780 120 S 1220 0, 1460 80" fill="none" strokeWidth="1.5" strokeDasharray="6 10" className="stroke-primary/15" />
-    </svg>
-  );
-
   // Si l'utilisateur n'est ni connecté ni authentifié par OTP
   if (!isVerified) {
     if (guestMode) {
@@ -370,7 +363,7 @@ export default function OrdersHistoryPage() {
             description="Saisissez l'e-mail utilisé pour recevoir un code temporaire."
           />
           <section className="relative overflow-hidden py-10 md:py-14">
-            {sectionCurves}
+            
             <Container className="relative grid items-center gap-10 lg:grid-cols-2">
               <div className="order-2 lg:order-1">
                 <ArtComposition
@@ -496,7 +489,7 @@ export default function OrdersHistoryPage() {
           description="Connectez-vous pour consulter votre historique d'achats."
         />
         <section className="relative overflow-hidden py-10 md:py-14">
-          {sectionCurves}
+          
           <Container className="relative grid items-center gap-10 lg:grid-cols-2">
             <div className="order-2 lg:order-1">
               <span className="mx-auto flex w-fit items-center gap-2 rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-primary lg:mx-0">
@@ -637,7 +630,7 @@ export default function OrdersHistoryPage() {
 
               {/* Commande sans compte */}
               <div className="relative isolate overflow-hidden rounded-3xl bg-primary p-5 text-primary-foreground shadow-xl sm:p-6">
-                <FlowLines className="-z-10" />
+                <GiftPattern className="-z-10" />
                 <div className="absolute -right-16 -top-16 -z-10 size-48 rounded-full bg-sun/30 blur-2xl" />
                 <div className="flex items-start gap-4">
                   <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-sun text-ink shadow-md">

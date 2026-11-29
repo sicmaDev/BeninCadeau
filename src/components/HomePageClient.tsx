@@ -20,9 +20,8 @@ import {
 import type { Product } from "@/lib/context";
 import { useRouter } from "@/lib/context";
 import ProductCard, { formatPrice } from "@/components/ProductCard";
-import { FlowLines, BlueBackdrop, Star, FlowArrow, GapArrow } from "@/components/decor";
+import { GiftPattern, BlueBackdrop, Star, FlowArrow, GapArrow } from "@/components/decor";
 import { Reveal, Tilt } from "@/components/motion";
-import { cn } from "@/app/components/ui/utils";
 import { Button } from "@/app/components/ui/button";
 import { Badge } from "@/app/components/ui/badge";
 import { Card, CardContent } from "@/app/components/ui/card";
@@ -385,9 +384,6 @@ function HowItWorks() {
   ];
   return (
     <section className="relative overflow-hidden border-y bg-secondary/50 py-12 md:py-16">
-      <svg viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true" className="pointer-events-none absolute inset-0 size-full">
-        <path d="M-20 320 C 300 200, 600 400, 900 280 S 1300 140, 1460 220" fill="none" strokeWidth="2" className="stroke-sun/50" />
-      </svg>
       <Container className="relative">
         <SectionHeader className="justify-center text-center" title="Comment ça marche" description="Trois étapes, moins de deux minutes." />
         <div className="grid md:grid-cols-3 md:gap-24">
@@ -438,7 +434,7 @@ function Corporate() {
     <Container className="py-10 md:py-14">
       <Reveal>
       <div className="relative isolate grid items-center gap-6 overflow-hidden rounded-2xl bg-primary p-6 text-primary-foreground md:p-10 lg:grid-cols-[1fr_auto_220px]">
-        <FlowLines className="-z-10" />
+        <GiftPattern className="-z-10" />
         <div className="absolute -right-20 -top-20 -z-10 size-72 rounded-full bg-sun/20 blur-3xl" />
         <div className="flex gap-4">
           <span className="hidden size-12 shrink-0 place-items-center rounded-xl bg-sun text-ink sm:grid">

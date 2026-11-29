@@ -24,7 +24,7 @@ import PaymentLogos from "@/components/PaymentLogos";
 import { Container, PageHeader } from "@/components/site";
 import { getCategoryIcon, whatsappLink } from "@/components/brand";
 import { Reveal, Tilt } from "@/components/motion";
-import { FlowLines, Star } from "@/components/decor";
+import { GiftPattern, Star } from "@/components/decor";
 import { useRouter, useCart } from "@/lib/context";
 import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
@@ -130,10 +130,6 @@ export default function CartPage() {
         />
 
         <section className="relative overflow-hidden py-10 md:py-14">
-          <svg viewBox="0 0 1440 500" preserveAspectRatio="none" aria-hidden="true" className="pointer-events-none absolute inset-0 size-full">
-            <path d="M-20 420 C 260 300, 520 520, 820 380 S 1300 200, 1460 300" fill="none" strokeWidth="2" className="stroke-sun/40" />
-            <path d="M-20 120 C 240 40, 520 220, 780 120 S 1220 0, 1460 80" fill="none" strokeWidth="1.5" strokeDasharray="6 10" className="stroke-primary/15" />
-          </svg>
           <Container className="relative grid items-center gap-10 lg:grid-cols-2">
             {/* Composition visuelle */}
             <div className="relative mx-auto h-[300px] w-full max-w-[480px] sm:h-[400px]">
@@ -354,7 +350,7 @@ export default function CartPage() {
           <aside className="lg:sticky lg:top-[124px] lg:self-start">
             <div className="overflow-hidden rounded-3xl border bg-card shadow-xl shadow-primary/5">
               <div className="relative isolate overflow-hidden bg-primary p-5 text-primary-foreground">
-                <FlowLines className="-z-10" />
+                <GiftPattern className="-z-10" />
                 <div className="absolute -right-16 -top-16 -z-10 size-48 rounded-full bg-sun/30 blur-2xl" />
                 <p className="text-sm text-primary-foreground/75">Récapitulatif</p>
                 <p className="mt-1 text-2xl font-extrabold">

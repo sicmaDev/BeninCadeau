@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { fedapayPhone } from '@/utils/fedapay';
 import { Prisma } from '@prisma/client';
 import { prisma } from '../../../utils/db';
 import { getCurrentUser } from '../../../utils/auth';
@@ -261,7 +262,7 @@ export async function POST(req: Request) {
         const nameParts = clientName.trim().split(/\s+/);
         const firstname = nameParts[0] || 'Client';
         const lastname = nameParts.slice(1).join(' ') || 'Bénin Cadeau';
-        const cleanPhone = clientPhone.replace(/\D/g, '');
+        const phoneNumber = fedapayPhone(clientPhone);
 
         // 1. Créer la transaction FedaPay
         const createTxRes = await fetch(`${FEDAPAY_API_URL}/transactions`, {
@@ -281,14 +282,15 @@ export async function POST(req: Request) {
               firstname,
               lastname,
               email: clientEmail,
-              phone_number: {
-                number: cleanPhone,
-                country: 'BJ',
-              },
+              ...(phoneNumber ? { phone_number: phoneNumber } : {}),
             },
           }),
         });
 
+        if (!createTxRes.ok) {
+          // Visible dans les logs serveur : sans ça, la commande part sans lien de paiement en silence.
+          console.error('FedaPay a refusé la transaction :', await createTxRes.text().catch(() => ''));
+        }
         if (createTxRes.ok) {
           const txData = await createTxRes.json();
           const transactionObj = txData['v1/transaction'] || txData.transaction;

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { fedapayPhone } from '@/utils/fedapay';
 import { prisma } from '../../../../utils/db';
 
 export async function POST(req: Request) {
@@ -47,7 +48,7 @@ export async function POST(req: Request) {
     const nameParts = order.clientName.trim().split(/\s+/);
     const firstname = nameParts[0] || 'Client';
     const lastname = nameParts.slice(1).join(' ') || 'Bénin Cadeau';
-    const cleanPhone = order.clientPhone.replace(/\D/g, '');
+    const phoneNumber = fedapayPhone(order.clientPhone);
 
     const origin = req.headers.get('origin') || 'http://localhost:3000';
 
@@ -69,10 +70,7 @@ export async function POST(req: Request) {
           firstname,
           lastname,
           email: order.clientEmail,
-          phone_number: {
-            number: cleanPhone,
-            country: 'BJ',
-          },
+          ...(phoneNumber ? { phone_number: phoneNumber } : {}),
         },
       }),
     });

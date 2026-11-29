@@ -3,25 +3,13 @@ import { cn } from "@/app/components/ui/utils";
 // Illustrations et décors SVG dessinés pour Bénin Cadeau (couleurs du logo).
 
 
-// Lignes courbes qui traversent un fond coloré.
-export function FlowLines({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 1440 600" preserveAspectRatio="none" aria-hidden="true" className={cn("pointer-events-none absolute inset-0 size-full", className)}>
-      <path d="M-50 420 C 250 260, 520 560, 820 380 S 1300 160, 1500 300" fill="none" strokeWidth="2" className="stroke-white/10" />
-      <path d="M-50 470 C 280 320, 540 610, 860 430 S 1320 220, 1500 360" fill="none" strokeWidth="2" className="stroke-white/[0.07]" />
-      <path d="M-50 120 C 200 40, 420 260, 700 150 S 1180 -20, 1500 90" fill="none" strokeWidth="2" className="stroke-white/[0.07]" />
-      <path d="M-50 170 C 230 90, 450 310, 740 200 S 1210 30, 1500 140" fill="none" strokeWidth="1.5" strokeDasharray="6 10" className="stroke-sun/30" />
-    </svg>
-  );
-}
-
-// Fond pointillé discret.
-export function Dots({ className }: { className?: string }) {
+// Motif de fond pour les surfaces bleues : petits cadeaux, nœuds, ballons, cœurs, étoiles et confettis.
+export function GiftPattern({ className }: { className?: string }) {
   return (
     <div
       aria-hidden="true"
       className={cn(
-        "pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.16)_1px,transparent_1px)] bg-[size:22px_22px] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_40%,black,transparent)]",
+        "pointer-events-none absolute inset-0 bg-[url(data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22160%22%20height%3D%22160%22%20viewBox%3D%220%200%20160%20160%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%20%3Cg%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%221.6%22%3E%20%3Crect%20x%3D%2216%22%20y%3D%2230%22%20width%3D%2226%22%20height%3D%2220%22%20rx%3D%222%22%2F%3E%3Crect%20x%3D%2213%22%20y%3D%2224%22%20width%3D%2232%22%20height%3D%227%22%20rx%3D%222%22%2F%3E%3Cpath%20d%3D%22M29%2024v26%22%2F%3E%3Cpath%20d%3D%22M29%2024c-6-8-12-4-7%200zM29%2024c6-8%2012-4%207%200z%22%2F%3E%20%3Ccircle%20cx%3D%22118%22%20cy%3D%22104%22%20r%3D%2211%22%2F%3E%3Cpath%20d%3D%22M118%20115c-2%206%203%2010%200%2017%22%2F%3E%20%3Crect%20x%3D%2292%22%20y%3D%2222%22%20width%3D%2218%22%20height%3D%2214%22%20rx%3D%222%22%2F%3E%3Crect%20x%3D%2290%22%20y%3D%2218%22%20width%3D%2222%22%20height%3D%225%22%20rx%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M101%2018v18%22%2F%3E%20%3Cpath%20d%3D%22M44%20112c-4-6-12-4-12%202%200%207%2012%2013%2012%2013s12-6%2012-13c0-6-8-8-12-2z%22%2F%3E%20%3C%2Fg%3E%20%3Cg%20fill%3D%22%23F7BE14%22%20stroke%3D%22none%22%3E%20%3Cpath%20d%3D%22M70%2060l2.4%205%205.4.4-4.1%203.6%201.3%205.3L70%2071.6l-5%202.7%201.3-5.3-4.1-3.6%205.4-.4z%22%2F%3E%20%3Cpath%20d%3D%22M140%2046l1.6%203.3%203.6.3-2.7%202.4.9%203.5-3.4-1.8-3.4%201.8.9-3.5-2.7-2.4%203.6-.3z%22%2F%3E%20%3Ccircle%20cx%3D%2260%22%20cy%3D%22140%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%22148%22%20cy%3D%22148%22%20r%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%228%22%20cy%3D%2280%22%20r%3D%221.8%22%2F%3E%20%3Crect%20x%3D%2280%22%20y%3D%22130%22%20width%3D%224%22%20height%3D%228%22%20rx%3D%221%22%20transform%3D%22rotate%2830%2082%20134%29%22%2F%3E%3Crect%20x%3D%22135%22%20y%3D%2210%22%20width%3D%224%22%20height%3D%228%22%20rx%3D%221%22%20transform%3D%22rotate%28-25%20137%2014%29%22%2F%3E%20%3C%2Fg%3E%20%3C%2Fsvg%3E)] bg-[length:160px_160px] opacity-[0.14]",
         className
       )}
     />
@@ -36,17 +24,12 @@ export function Star({ className }: { className?: string }) {
   );
 }
 
-// Courbes très légères posées derrière toutes les pages client.
+// Halos très légers posés derrière toutes les pages client.
 export function PageBackdrop() {
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
       <div className="absolute -right-40 top-1/4 size-[520px] rounded-full bg-sun/10 blur-3xl" />
       <div className="absolute -left-40 bottom-0 size-[520px] rounded-full bg-primary/[0.06] blur-3xl" />
-      <svg viewBox="0 0 1440 900" preserveAspectRatio="none" className="absolute inset-0 size-full">
-        <path d="M-40 760 C 300 600, 560 880, 900 700 S 1320 520, 1480 600" fill="none" strokeWidth="2" className="stroke-primary/[0.06]" />
-        <path d="M-40 810 C 320 650, 600 930, 940 750 S 1340 580, 1480 660" fill="none" strokeWidth="2" className="stroke-sun/20" />
-        <path d="M-40 220 C 260 120, 520 360, 820 240 S 1260 80, 1480 160" fill="none" strokeWidth="1.5" strokeDasharray="6 12" className="stroke-primary/[0.08]" />
-      </svg>
     </div>
   );
 }
@@ -66,8 +49,7 @@ export function BlueBackdrop({ edge = "bottom", glow = true }: { edge?: "bottom"
           : "[mask-image:url(data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201440%2090%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2090%20H1440%20V46%20C1200%20-6%20980%2018%20720%2054%20C460%2090%20240%20-10%200%2034%20Z%22%20fill%3D%22%23000%22%2F%3E%3C%2Fsvg%3E),linear-gradient(#000,#000)] [mask-position:top,bottom] [mask-size:100%_40px,100%_calc(100%-39px)] md:[mask-size:100%_64px,100%_calc(100%-63px)]"
       )}
     >
-      <FlowLines />
-      <Dots />
+      <GiftPattern />
       {glow && (
         <>
           <div className="absolute -right-32 -top-32 size-[520px] rounded-full bg-sun/25 blur-3xl" />
