@@ -51,20 +51,6 @@ export default function Navbar() {
     setMobileSearch(false);
   };
 
-  const searchForm = (
-    <form onSubmit={submit} className="relative w-full">
-      <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-      <Input
-        autoFocus
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        placeholder="Rechercher un cadeau…"
-        className="h-10 rounded-full bg-muted pl-9"
-        aria-label="Rechercher un cadeau"
-      />
-    </form>
-  );
-
   return (
     <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur [--header-h:72px] md:[--header-h:108px]">
       {/* Bandeau d'infos */}
@@ -172,17 +158,25 @@ export default function Navbar() {
       {/* Recherche flottante : posée au-dessus de la page, sans la pousser */}
       {mobileSearch && (
         <>
+          {/* Zone invisible : un appui en dehors du champ ferme la recherche */}
           <button
             aria-label="Fermer la recherche"
             onClick={() => setMobileSearch(false)}
-            className="fixed inset-0 top-[var(--header-h)] -z-10 cursor-default bg-black/30 backdrop-blur-[2px]"
+            className="fixed inset-0 top-[var(--header-h)] -z-10 cursor-default"
           />
           <div className="absolute inset-x-0 top-full z-50 animate-rise">
             <Container className="max-w-2xl pt-3">
-              <div className="rounded-2xl border bg-card p-3 shadow-2xl">
-                {searchForm}
-                <p className="mt-2 px-1 text-xs text-muted-foreground">Appuyez sur Entrée pour lancer la recherche.</p>
-              </div>
+              <form onSubmit={submit} className="relative w-full">
+                <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-sun-deep" />
+                <Input
+                  autoFocus
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Rechercher un cadeau…"
+                  className="h-12 rounded-full border-2 border-sun bg-background pl-11 shadow-lg focus-visible:border-sun focus-visible:ring-sun/30"
+                  aria-label="Rechercher un cadeau"
+                />
+              </form>
             </Container>
           </div>
         </>

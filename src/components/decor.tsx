@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { cn } from "@/app/components/ui/utils";
 
 // Illustrations et décors SVG dessinés pour Bénin Cadeau (couleurs du logo).
@@ -54,7 +55,8 @@ export function PageBackdrop() {
 // Fond bleu à bord courbé : tout le décor (courbes, halos, pointillés) est dessiné sur
 // toute la hauteur, puis un masque en forme de vague découpe le bord. Le fond continue
 // donc jusqu'au bout de la courbe, et sous la courbe on voit la page.
-export function BlueBackdrop({ edge = "bottom", glow = true }: { edge?: "bottom" | "top"; glow?: boolean }) {
+// `children` : décor supplémentaire placé dans le fond bleu, donc coupé proprement par la vague.
+export function BlueBackdrop({ edge = "bottom", glow = true, children }: { edge?: "bottom" | "top"; glow?: boolean; children?: ReactNode }) {
   const bottom = edge === "bottom";
   return (
     <div
@@ -74,6 +76,7 @@ export function BlueBackdrop({ edge = "bottom", glow = true }: { edge?: "bottom"
           <div className="absolute -bottom-40 -left-32 size-[460px] rounded-full bg-royal/70 blur-3xl" />
         </>
       )}
+      {children}
     </div>
   );
 }

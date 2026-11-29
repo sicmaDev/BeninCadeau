@@ -409,17 +409,17 @@ function HowItWorks() {
                   alt=""
                   aria-hidden="true"
                   loading="lazy"
-                  className="pointer-events-none absolute -bottom-10 -right-12 w-48 opacity-[0.13]"
+                  className={`pointer-events-none absolute -bottom-10 w-48 opacity-[0.13] ${i % 2 === 1 ? "-left-12 -scale-x-100 md:left-auto md:-right-12 md:scale-x-100" : "-right-12"}`}
                 />
-                <div className="relative">
-                  <div className="flex items-center gap-3">
+                <div className={i % 2 === 1 ? "relative text-right md:text-left" : "relative"}>
+                  <div className={`flex items-center gap-3 ${i % 2 === 1 ? "flex-row-reverse md:flex-row" : ""}`}>
                     <span className="grid size-12 place-items-center rounded-xl bg-primary text-primary-foreground shadow-md">
                       <Icon className="size-6" />
                     </span>
                     <span className="text-4xl font-extrabold text-sun">0{i + 1}</span>
                   </div>
                   <p className="mt-4 text-lg font-bold">{title}</p>
-                  <p className="mt-1 max-w-[16rem] text-sm text-muted-foreground">{text}</p>
+                  <p className={`mt-1 max-w-[16rem] text-sm text-muted-foreground ${i % 2 === 1 ? "ml-auto md:ml-0" : ""}`}>{text}</p>
                 </div>
               </div>
               </Tilt>

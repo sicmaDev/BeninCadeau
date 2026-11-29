@@ -79,7 +79,24 @@ export function PageHeader({
 
   return (
     <section className="relative isolate overflow-hidden text-primary-foreground">
-      <BlueBackdrop />
+      <BlueBackdrop>
+        {/* Mobile et tablette : pas d'illustration, un halo et des anneaux derrière le titre
+            et quelques confettis dans les coins pour habiller le fond. */}
+        <div aria-hidden="true" className="absolute inset-0 lg:hidden">
+          <div className="absolute left-1/2 top-[44%] size-[260px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-royal blur-3xl sm:size-[340px]" />
+          <div className="absolute left-1/2 top-[44%] size-[300px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/15 sm:size-[420px]" />
+          <div className="absolute left-1/2 top-[44%] size-[400px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/[0.08] sm:size-[540px]" />
+          <div className="absolute left-1/2 top-[44%] size-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-sun/30 sm:size-[680px]" />
+          <Star className="absolute left-[8%] top-6 size-4 animate-float text-sun/80" />
+          <Star className="absolute right-[10%] top-10 size-3 animate-float-slow text-white/60" />
+          <Star className="absolute bottom-14 right-[16%] size-3.5 animate-float text-sun/60" />
+          <Star className="absolute bottom-20 left-[12%] size-2.5 animate-float-slow text-white/50" />
+          <span className="absolute left-[20%] top-[18%] size-2 rotate-12 rounded-sm bg-sun/70" />
+          <span className="absolute right-[22%] top-[26%] h-1.5 w-3.5 -rotate-12 rounded-full bg-white/40" />
+          <span className="absolute bottom-[30%] left-[6%] size-1.5 rounded-full bg-white/50" />
+          <span className="absolute bottom-[34%] right-[6%] h-1.5 w-3 rotate-45 rounded-full bg-sun/60" />
+        </div>
+      </BlueBackdrop>
       <img
         src={`/illustrations/${LEFT_ART[art]}.svg`}
         alt=""
@@ -96,22 +113,6 @@ export function PageHeader({
       <Star className="absolute right-[24%] top-12 hidden size-3 text-white/50 md:block" />
       <Star className="absolute bottom-16 left-[30%] hidden size-3 text-white/40 md:block" />
 
-      {/* Mobile et tablette : pas d'illustration, un halo et des anneaux derrière le titre
-          et quelques confettis dans les coins pour habiller le fond. */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-[5] lg:hidden">
-        <div className="absolute left-1/2 top-[44%] size-[260px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-royal blur-3xl sm:size-[340px]" />
-        <div className="absolute left-1/2 top-[44%] size-[300px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/15 sm:size-[420px]" />
-        <div className="absolute left-1/2 top-[44%] size-[400px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/[0.08] sm:size-[540px]" />
-        <div className="absolute left-1/2 top-[44%] size-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-sun/30 sm:size-[680px]" />
-        <Star className="absolute left-[8%] top-6 size-4 animate-float text-sun/80" />
-        <Star className="absolute right-[10%] top-10 size-3 animate-float-slow text-white/60" />
-        <Star className="absolute bottom-14 right-[16%] size-3.5 animate-float text-sun/60" />
-        <Star className="absolute bottom-20 left-[12%] size-2.5 animate-float-slow text-white/50" />
-        <span className="absolute left-[20%] top-[18%] size-2 rotate-12 rounded-sm bg-sun/70" />
-        <span className="absolute right-[22%] top-[26%] h-1.5 w-3.5 -rotate-12 rounded-full bg-white/40" />
-        <span className="absolute bottom-[30%] left-[6%] size-1.5 rounded-full bg-white/50" />
-        <span className="absolute bottom-[34%] right-[6%] h-1.5 w-3 rotate-45 rounded-full bg-sun/60" />
-      </div>
 
       <Container className="relative flex flex-col items-center pb-16 pt-10 text-center md:pb-24 md:pt-14 lg:pt-14">
         <h1 className="max-w-2xl animate-rise text-3xl font-extrabold tracking-tight md:text-4xl lg:text-5xl">{title}</h1>
