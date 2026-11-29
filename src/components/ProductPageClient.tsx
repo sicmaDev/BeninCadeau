@@ -64,7 +64,7 @@ export default function ProductPageClient({ product, relatedProducts }: Props) {
         : { label: "Rupture de stock", className: "border-red-200 bg-red-50 text-red-700" };
 
   return (
-    <div className="pb-24 lg:pb-0">
+    <div>
       <div className="hidden lg:block">
       <PageHeader
         art="gift"
@@ -165,7 +165,7 @@ export default function ProductPageClient({ product, relatedProducts }: Props) {
               </div>
             )}
 
-            <div className="hidden items-center justify-between gap-4 lg:flex">
+            <div className="flex items-center justify-between gap-4">
               <div>
                 <Label className="mb-2 block">Quantité</Label>
                 <div className="flex w-fit items-center rounded-md border">
@@ -184,16 +184,16 @@ export default function ProductPageClient({ product, relatedProducts }: Props) {
               </div>
             </div>
 
-            <div className="mt-6 hidden gap-3 lg:flex">
-              <Button size="xl" className="flex-1" onClick={handleAddToCart} disabled={soldOut}>
+            <div className="mt-5 flex flex-col gap-2.5 lg:mt-6 lg:flex-row lg:gap-3">
+              <Button size="xl" className="w-full lg:w-auto lg:flex-1" onClick={handleAddToCart} disabled={soldOut}>
                 {added ? <Check /> : <ShoppingBag />} {added ? "Ajouté au panier" : soldOut ? "Épuisé" : "Ajouter au panier"}
               </Button>
-              <Button size="xl" variant="outline" className="flex-1" asChild>
+              <Button size="xl" variant="outline" className="w-full lg:w-auto lg:flex-1" asChild>
                 <a href={whatsappHref} target="_blank" rel="noopener noreferrer"><MessageCircle /> Commander sur WhatsApp</a>
               </Button>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 rounded-2xl bg-muted/60 p-3 text-center lg:mt-6 lg:rounded-xl lg:border lg:bg-muted/50">
+            <div className="mt-6 grid grid-cols-3 gap-2 rounded-2xl bg-muted/60 p-3 text-center lg:rounded-xl lg:border lg:bg-muted/50">
               {[
                 { icon: Truck, text: `Livré en ${product.deliveryDays}` },
                 { icon: ShieldCheck, text: "Paiement sécurisé" },
@@ -261,37 +261,6 @@ export default function ProductPageClient({ product, relatedProducts }: Props) {
         </section>
       )}
 
-      {/* Barre d'achat mobile, au-dessus de la navigation du bas : quantité, WhatsApp et ajout au panier */}
-      <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+64px)] z-40 border-t bg-background/95 px-4 py-2.5 shadow-[0_-8px_24px_-16px_rgba(10,15,53,0.35)] backdrop-blur lg:hidden">
-        <div className="mx-auto flex max-w-xl items-center gap-2">
-          <div className="flex h-11 shrink-0 items-center rounded-full border">
-            <button onClick={() => setQuantity((q) => Math.max(1, q - 1))} aria-label="Diminuer" className="grid size-10 place-items-center text-muted-foreground">
-              <Minus className="size-4" />
-            </button>
-            <span className="w-6 text-center text-sm font-bold">{quantity}</span>
-            <button onClick={() => setQuantity((q) => Math.min(Math.max(product.stock, 1), q + 1))} aria-label="Augmenter" className="grid size-10 place-items-center text-muted-foreground">
-              <Plus className="size-4" />
-            </button>
-          </div>
-          <a
-            href={whatsappHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Commander sur WhatsApp"
-            className="grid size-11 shrink-0 place-items-center rounded-full border border-emerald-200 bg-emerald-50 text-emerald-600"
-          >
-            <MessageCircle className="size-5" />
-          </a>
-          <Button className="h-11 min-w-0 flex-1 rounded-full" onClick={handleAddToCart} disabled={soldOut}>
-            {added ? <Check /> : <ShoppingBag />}
-            {added ? "Ajouté" : soldOut ? "Épuisé" : (
-              <span className="flex min-w-0 items-baseline gap-1.5 truncate">
-                Ajouter <span className="text-xs font-semibold text-sun">{formatPrice(product.price * quantity)}</span>
-              </span>
-            )}
-          </Button>
-        </div>
-      </div>
     </div>
   );
 }
