@@ -6,6 +6,8 @@ import { prisma } from '../../../utils/db';
 import { getCurrentUser } from '../../../utils/auth';
 import { OrderStatus } from '@prisma/client';
 import { sendOrderConfirmationEmail, sendAdminNewOrderEmail } from '../../../utils/emails';
+import { randomInt } from 'crypto';
+import { toStringList, UPLOAD_PATH } from '@/utils/catalogue';
 
 export async function GET() {
   try {
@@ -101,7 +103,14 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
-    const cartItems: { productId: number; quantity: number; customizationMessage: string | null }[] = [];
+    const cartItems: {
+      productId: number;
+      quantity: number;
+      customizationMessage: string | null;
+      color: string | null;
+      packagingId: number | null;
+      customerPhoto: string | null;
+    }[] = [];
     for (const raw of items as Array<Record<string, unknown>>) {
       const productId = Number(raw?.productId);
       const quantity = Number(raw?.quantity);
@@ -111,10 +120,21 @@ export async function POST(req: Request) {
           { status: 400 }
         );
       }
+      const packagingId = raw?.packagingId == null ? null : Number(raw.packagingId);
+      const customerPhoto = cleanString(raw?.customerPhoto, 200) || null;
+      if ((packagingId !== null && (!Number.isInteger(packagingId) || packagingId <= 0)) || (customerPhoto && !UPLOAD_PATH.test(customerPhoto))) {
+        return NextResponse.json(
+          { error: 'Le contenu du panier est invalide.' },
+          { status: 400 }
+        );
+      }
       cartItems.push({
         productId,
         quantity,
         customizationMessage: cleanString(raw?.customizationMessage, 500) || null,
+        color: cleanString(raw?.color, 30) || null,
+        packagingId,
+        customerPhoto,
       });
     }
 
@@ -148,6 +168,28 @@ export async function POST(req: Request) {
       );
     }
 
+    // Emballages choisis : prix relus en base, jamais ceux envoyés par le navigateur
+    const packagingIds = [...new Set(cartItems.map((i) => i.packagingId).filter((id): id is number => id !== null))];
+    const packagings = packagingIds.length
+      ? await prisma.packagingOption.findMany({ where: { id: { in: packagingIds }, active: true } })
+      : [];
+    if (packagings.length !== packagingIds.length) {
+      return NextResponse.json(
+        { error: 'Un emballage choisi n\'est plus proposé. Merci de le modifier dans votre panier.' },
+        { status: 400 }
+      );
+    }
+
+    // Options cohérentes avec le produit : couleur proposée, photo seulement si le produit l'accepte
+    for (const item of cartItems) {
+      const product = dbProducts.find((p) => p.id === item.productId)!;
+      if (item.color && !toStringList(product.colors, 12).includes(item.color)) {
+        return NextResponse.json({ error: `La couleur choisie n'est pas disponible pour : ${product.name}.` }, { status: 400 });
+      }
+      if (item.customerPhoto && !(product.isCustomizable && product.allowPhoto)) item.customerPhoto = null;
+      if (!product.isCustomizable) item.customizationMessage = null;
+    }
+
     // Calculer le sous-total avec les prix réels de la DB
     let subtotal = 0;
     // Quantité totale demandée par produit (un même produit peut figurer sur plusieurs lignes)
@@ -168,12 +210,18 @@ export async function POST(req: Request) {
 
     const validatedItems = cartItems.map((item) => {
       const product = dbProducts.find((p) => p.id === item.productId)!;
-      subtotal += product.price * item.quantity;
+      const packaging = packagings.find((p) => p.id === item.packagingId) || null;
+      const packagingPrice = packaging?.price || 0;
+      subtotal += (product.price + packagingPrice) * item.quantity;
       return {
         productId: item.productId,
         quantity: item.quantity,
         price: product.price, // Prix fixe au moment de la commande
         customizationMessage: item.customizationMessage,
+        color: item.color,
+        packagingName: packaging?.name || null,
+        packagingPrice,
+        customerPhoto: item.customerPhoto,
       };
     });
 
@@ -240,13 +288,18 @@ export async function POST(req: Request) {
               quantity: item.quantity,
               price: item.price,
               customizationMessage: item.customizationMessage,
+              color: item.color,
+              packagingName: item.packagingName,
+              packagingPrice: item.packagingPrice,
+              customerPhoto: item.customerPhoto,
             })),
           },
         },
       });
 
-      // 2. Générer le numéro de commande définitif à partir de l'ID réel
-      const orderNumber = `BC-OR${order.id}`;
+      // 2. Numéro définitif : l'ID réel + 3 chiffres aléatoires, pour qu'on ne puisse pas
+      //    deviner les commandes des autres en incrémentant le numéro
+      const orderNumber = `BC-OR${order.id}${randomInt(100, 1000)}`;
       const updatedOrder = await tx.order.update({
         where: { id: order.id },
         data: { orderNumber },
@@ -278,8 +331,12 @@ export async function POST(req: Request) {
       return {
         name: p.name,
         quantity: item.quantity,
-        price: item.price,
-        customizationMessage: item.customizationMessage
+        price: item.price + item.packagingPrice,
+        customizationMessage: [
+          item.color ? `Couleur : ${item.color}` : '',
+          item.packagingName ? `Emballage : ${item.packagingName}` : '',
+          item.customizationMessage || '',
+        ].filter(Boolean).join(' · ') || null
       };
     });
 

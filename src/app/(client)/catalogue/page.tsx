@@ -1,5 +1,5 @@
 import { prisma } from "@/utils/db";
-import { mapDbProductToClientProduct } from "@/utils/mapping";
+import { toClientProducts } from "@/utils/products";
 import CataloguePageClient from "@/components/CataloguePageClient";
 
 export const dynamic = "force-dynamic";
@@ -29,7 +29,7 @@ export default async function Page() {
     slug: cat.slug,
   }));
 
-  const products = dbProducts.map((p) => mapDbProductToClientProduct(p));
+  const products = await toClientProducts(dbProducts);
 
   return <CataloguePageClient categories={categories} products={products} />;
 }

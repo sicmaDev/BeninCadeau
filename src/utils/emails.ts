@@ -375,3 +375,72 @@ export async function sendAdminNewOrderEmail(order: EmailOrder, items: EmailItem
     console.error('Error sending admin notification email:', error);
   }
 }
+
+// Demande de devis entreprise : l'équipe reçoit le détail pour rappeler le client.
+export async function sendAdminQuoteEmail(quote: {
+  company: string;
+  contactName: string;
+  email: string;
+  phone: string;
+  quantity: number | null;
+  budget: string | null;
+  occasion: string | null;
+  deadline: string | null;
+  message: string;
+}) {
+  const transporter = getTransporter();
+  if (!transporter) return;
+  const adminEmail = process.env.ADMIN_EMAIL || fromEmail;
+  const rows: [string, string | number | null][] = [
+    ['Entreprise', quote.company],
+    ['Contact', quote.contactName],
+    ['E-mail', quote.email],
+    ['Téléphone', quote.phone],
+    ['Quantité', quote.quantity],
+    ['Budget', quote.budget],
+    ['Occasion', quote.occasion],
+    ['Échéance', quote.deadline],
+  ];
+  await transporter.sendMail({
+    from: `"Bénin Cadeau" <${fromEmail}>`,
+    to: adminEmail,
+    replyTo: quote.email,
+    subject: singleLine(`[DEVIS] ${quote.company} — ${quote.contactName}`),
+    html: `
+      <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 25px; border: 1px solid #e2e8f0; border-radius: 16px;">
+        <div style="background-color: #1A2B6D; color: #ffffff; padding: 18px; border-radius: 12px; text-align: center; margin-bottom: 20px;">
+          <h1 style="margin: 0; font-size: 19px;">Nouvelle demande de devis</h1>
+        </div>
+        <table style="width: 100%; font-size: 14px; color: #334155; border-collapse: collapse;">
+          ${rows
+            .filter(([, v]) => v !== null && v !== '')
+            .map(([k, v]) => `<tr><td style="padding: 6px; font-weight: bold; width: 120px;">${k} :</td><td style="padding: 6px;">${escapeHtml(v)}</td></tr>`)
+            .join('')}
+        </table>
+        <p style="margin-top: 18px; padding: 14px; background: #f8fafc; border-radius: 10px; color: #334155; white-space: pre-line;">${escapeHtml(quote.message)}</p>
+        <p style="font-size: 12px; color: #94a3b8;">Également visible dans l'admin, rubrique « Demandes de devis ».</p>
+      </div>`,
+  });
+}
+
+// Relance d'une commande créée mais jamais payée : lien direct vers le paiement.
+export async function sendPaymentReminderEmail(order: { orderNumber: string; clientName: string; clientEmail: string; totalAmount: number }, payUrl: string) {
+  const transporter = getTransporter();
+  if (!transporter) return;
+  const amount = order.totalAmount.toLocaleString('fr-FR').replace(/ | /g, ' ');
+  await transporter.sendMail({
+    from: `"Bénin Cadeau" <${fromEmail}>`,
+    to: order.clientEmail,
+    subject: singleLine(`Votre cadeau vous attend — commande ${order.orderNumber}`),
+    html: `
+      <div style="font-family: sans-serif; max-width: 560px; margin: 0 auto; padding: 25px; border: 1px solid #e2e8f0; border-radius: 16px;">
+        <h1 style="margin: 0 0 12px; font-size: 20px; color: #1A2B6D;">Bonjour ${escapeHtml(order.clientName)},</h1>
+        <p style="color: #334155; line-height: 1.6;">Votre commande <strong>${escapeHtml(order.orderNumber)}</strong> (${amount} FCFA) est prête, mais le paiement n'a pas été finalisé.
+        Il vous suffit de reprendre le paiement pour que nous préparions votre cadeau.</p>
+        <p style="text-align: center; margin: 26px 0;">
+          <a href="${escapeHtml(payUrl)}" style="background: #F7BE14; color: #0A0F35; padding: 13px 26px; border-radius: 999px; font-weight: bold; text-decoration: none;">Finaliser mon paiement</a>
+        </p>
+        <p style="font-size: 13px; color: #64748b;">Sans paiement sous 48 heures, la commande sera annulée et les articles remis en vente.</p>
+      </div>`,
+  });
+}

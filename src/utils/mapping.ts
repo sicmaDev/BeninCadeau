@@ -1,4 +1,5 @@
 import type { Product as ClientProduct } from '@/lib/context';
+import { toStringList } from './catalogue';
 
 type DbProduct = {
   id: number;
@@ -12,9 +13,13 @@ type DbProduct = {
   estimatedDelivery: string;
   isCustomizable: boolean;
   active: boolean;
+  allowPhoto?: boolean;
+  colors?: unknown;
+  occasions?: unknown;
+  recipients?: unknown;
 };
 
-export function mapDbProductToClientProduct(product: DbProduct): ClientProduct {
+export function mapDbProductToClientProduct(product: DbProduct, rating?: { average: number; count: number }): ClientProduct {
   let images: string[] = [];
   try {
     if (typeof product.images === "string") {
@@ -47,5 +52,10 @@ export function mapDbProductToClientProduct(product: DbProduct): ClientProduct {
     isPopular: true,
     isActive: product.active,
     tags: [],
+    allowPhoto: Boolean(product.isCustomizable && product.allowPhoto),
+    colors: toStringList(product.colors, 12),
+    occasions: toStringList(product.occasions),
+    recipients: toStringList(product.recipients),
+    ...(rating && rating.count > 0 ? { rating } : {}),
   };
 }

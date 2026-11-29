@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { ArrowLeft, ArrowRight, CreditCard, Smartphone, Loader2, MapPin, ShieldCheck, Lock, type LucideIcon } from "lucide-react";
+import { ArrowLeft, ArrowRight, CreditCard, Smartphone, Loader2, MapPin, ShieldCheck, Lock, BookmarkPlus, type LucideIcon } from "lucide-react";
+import { Checkbox } from "@/app/components/ui/checkbox";
 import { formatPrice } from "@/components/ProductCard";
 import { Container, PageHeader } from "@/components/site";
-import { useRouter, useCart, useAuth } from "@/lib/context";
+import { unitPrice, useRouter, useCart, useAuth } from "@/lib/context";
 import { toast } from "sonner";
 import { Button } from "@/app/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/app/components/ui/card";
@@ -22,6 +23,16 @@ interface ShippingZone {
   id: number;
   name: string;
   deliveryFee: number;
+}
+
+interface SavedAddress {
+  id: number;
+  label: string;
+  recipientName: string;
+  phone: string;
+  address: string;
+  shippingZoneId: number | null;
+  isDefault: boolean;
 }
 
 function StepHeader({ n, title, text }: { n: number; title: string; text: string }) {
@@ -65,6 +76,35 @@ export default function CheckoutPage() {
   }, [user]);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
+  // Carnet d'adresses (clients connectés)
+  const [addresses, setAddresses] = useState<SavedAddress[]>([]);
+  const [addressId, setAddressId] = useState<number | null>(null);
+  const [saveAddress, setSaveAddress] = useState(false);
+
+  const applyAddress = (a: SavedAddress) => {
+    setAddressId(a.id);
+    setForm((f) => ({
+      ...f,
+      name: a.recipientName,
+      phone: a.phone,
+      address: a.address,
+      zoneId: a.shippingZoneId ? a.shippingZoneId.toString() : f.zoneId,
+    }));
+    setErrors({});
+  };
+
+  useEffect(() => {
+    if (!user) return;
+    fetch("/api/addresses")
+      .then((r) => (r.ok ? r.json() : { addresses: [] }))
+      .then((d: { addresses: SavedAddress[] }) => {
+        setAddresses(d.addresses || []);
+        const def = (d.addresses || []).find((a) => a.isDefault);
+        if (def) applyAddress(def);
+      })
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
   const [loading, setLoading] = useState(false);
   const [shippingZones, setShippingZones] = useState<ShippingZone[]>([]);
 
@@ -120,8 +160,27 @@ export default function CheckoutPage() {
         productId: parseInt(item.product.id, 10),
         quantity: item.quantity,
         customizationMessage: item.personalMessage || null,
+        color: item.color || null,
+        packagingId: item.packaging?.id || null,
+        customerPhoto: item.photo || null,
       })),
     };
+
+    // Enregistrer la nouvelle adresse dans le carnet, sans bloquer la commande si ça échoue
+    if (user && saveAddress && !addressId) {
+      fetch("/api/addresses", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          label: "Adresse",
+          recipientName: form.name,
+          phone: form.phone,
+          address: form.address,
+          shippingZoneId: form.zoneId ? parseInt(form.zoneId, 10) : null,
+          isDefault: addresses.length === 0,
+        }),
+      }).catch(() => {});
+    }
 
     try {
       const res = await fetch("/api/orders", {
@@ -208,6 +267,40 @@ export default function CheckoutPage() {
               <Card>
                 <StepHeader n={2} title="Livraison" text="Choisissez votre zone et précisez l'adresse." />
                 <CardContent className="grid gap-4 sm:grid-cols-2">
+                  {addresses.length > 0 && (
+                    <div className="space-y-2 sm:col-span-2">
+                      <Label>Mes adresses</Label>
+                      <div className="flex flex-wrap gap-2">
+                        {addresses.map((a) => (
+                          <button
+                            key={a.id}
+                            type="button"
+                            onClick={() => applyAddress(a)}
+                            className={cn(
+                              "rounded-xl border px-3 py-2 text-left text-sm transition-colors",
+                              addressId === a.id ? "border-primary bg-primary/5 ring-1 ring-primary" : "hover:border-primary/40"
+                            )}
+                          >
+                            <span className="block font-semibold">{a.label}</span>
+                            <span className="block max-w-[14rem] truncate text-xs text-muted-foreground">{a.address}</span>
+                          </button>
+                        ))}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAddressId(null);
+                            setForm((f) => ({ ...f, address: "", zoneId: "" }));
+                          }}
+                          className={cn(
+                            "rounded-xl border border-dashed px-3 py-2 text-sm text-muted-foreground transition-colors hover:border-primary/40",
+                            addressId === null && "border-primary text-primary"
+                          )}
+                        >
+                          Nouvelle adresse
+                        </button>
+                      </div>
+                    </div>
+                  )}
                   <div className="space-y-2">
                     <Label htmlFor="co-zone">Zone de livraison *</Label>
                     <Select value={form.zoneId} onValueChange={(v) => setValue("zoneId", v)}>
@@ -230,6 +323,12 @@ export default function CheckoutPage() {
                     <Input id="co-address" value={form.address} onChange={set("address")} type="text" autoComplete="street-address" placeholder="Rue, quartier, point de repère..." aria-invalid={!!errors.address} />
                     {fieldError("address")}
                   </div>
+                  {user && !addressId && (
+                    <label className="flex cursor-pointer items-center gap-2 text-sm text-muted-foreground sm:col-span-2">
+                      <Checkbox checked={saveAddress} onCheckedChange={(v) => setSaveAddress(v === true)} />
+                      <BookmarkPlus className="size-4 text-primary" /> Enregistrer cette adresse dans mon carnet
+                    </label>
+                  )}
                 </CardContent>
               </Card>
 
@@ -285,18 +384,25 @@ export default function CheckoutPage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <ul className="max-h-72 space-y-3 overflow-y-auto pr-1">
-                  {cart.items.map(({ product, quantity }) => (
-                    <li key={product.id} className="flex items-center gap-3">
+                  {cart.items.map((item) => {
+                    const { key, product, quantity, color, packaging } = item;
+                    return (
+                    <li key={key} className="flex items-center gap-3">
                       <div className="size-12 shrink-0 overflow-hidden rounded-md border bg-muted">
                         <img src={product.images[0] || "/1-19.png"} alt={product.name} className="size-full object-cover" />
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="line-clamp-2 text-sm leading-snug">{product.name}</p>
-                        <p className="text-xs text-muted-foreground">Qté {quantity}</p>
+                        <p className="text-xs text-muted-foreground">
+                          Qté {quantity}
+                          {color ? ` · ${color}` : ""}
+                          {packaging ? ` · ${packaging.name}` : ""}
+                        </p>
                       </div>
-                      <p className="shrink-0 text-sm font-medium">{formatPrice(product.price * quantity)}</p>
+                      <p className="shrink-0 text-sm font-medium">{formatPrice(unitPrice(item) * quantity)}</p>
                     </li>
-                  ))}
+                    );
+                  })}
                 </ul>
 
                 <Separator />

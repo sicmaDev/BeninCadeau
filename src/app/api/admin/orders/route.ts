@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { onOrderPaid } from '@/utils/invoice';
 import { prisma } from '../../../../utils/db';
 import { getCurrentUser } from '../../../../utils/auth';
 import { sendOrderStatusUpdateEmail } from '../../../../utils/emails';
@@ -84,6 +85,11 @@ export async function PUT(req: Request) {
     });
 
     // Envoyer l'e-mail de mise à jour du statut
+    // Paiement constaté par l'équipe (espèces, virement…) : la commande reçoit sa facture
+    if (status !== OrderStatus.EN_ATTENTE && status !== OrderStatus.ANNULEE) {
+      await onOrderPaid(order.id);
+    }
+
     sendOrderStatusUpdateEmail(order, oldOrder.status, status).catch(err => 
       console.error('Failed to send status update email:', err)
     );

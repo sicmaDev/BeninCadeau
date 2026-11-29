@@ -23,6 +23,11 @@ export interface Product {
   isPopular: boolean;
   isActive: boolean;
   tags: string[];
+  allowPhoto: boolean;
+  colors: string[];
+  occasions: string[];
+  recipients: string[];
+  rating?: { average: number; count: number };
 }
 
 // ── Router ────────────────────────────────────────────────────────────────────
@@ -56,11 +61,24 @@ const RouterContext = createContext<RouterContextValue | null>(null);
 
 // ── Cart ──────────────────────────────────────────────────────────────────────
 
-export interface CartItem {
+export interface CartOptions {
+  color?: string;
+  packaging?: { id: number; name: string; price: number };
+  photo?: string; // photo envoyée par le client (/uploads/…)
+}
+
+export interface CartItem extends CartOptions {
+  key: string; // identifie la ligne : même produit avec d'autres options = autre ligne
   product: Product;
   quantity: number;
   personalMessage: string;
 }
+
+export const cartLineKey = (productId: string, o: CartOptions = {}) =>
+  [productId, o.color || "", o.packaging?.id || 0, o.photo || ""].join("|");
+
+// Prix unitaire d'une ligne : prix du produit + supplément emballage.
+export const unitPrice = (item: Pick<CartItem, "product" | "packaging">) => (item.product.price || 0) + (item.packaging?.price || 0);
 
 interface CartState {
   items: CartItem[];
@@ -69,9 +87,9 @@ interface CartState {
 }
 
 type CartAction =
-  | { type: "ADD"; product: Product; quantity: number; personalMessage: string }
-  | { type: "REMOVE"; productId: string }
-  | { type: "UPDATE_QTY"; productId: string; quantity: number }
+  | { type: "ADD"; product: Product; quantity: number; personalMessage: string; options: CartOptions }
+  | { type: "REMOVE"; key: string }
+  | { type: "UPDATE_QTY"; key: string; quantity: number }
   | { type: "CLEAR" }
   | { type: "SET_CART"; items: CartItem[] }
   | { type: "APPLY_PROMO"; code: string; discount: number };
@@ -79,16 +97,17 @@ type CartAction =
 function cartReducer(state: CartState, action: CartAction): CartState {
   switch (action.type) {
     case "ADD": {
-      const existing = state.items.find((i) => i.product.id === action.product.id);
+      const key = cartLineKey(action.product.id, action.options);
+      const existing = state.items.find((i) => i.key === key);
       let newItems;
       if (existing) {
         newItems = state.items.map((i) =>
-          i.product.id === action.product.id
+          i.key === key
             ? { ...i, quantity: i.quantity + action.quantity, personalMessage: action.personalMessage || i.personalMessage }
             : i
         );
       } else {
-        newItems = [...state.items, { product: action.product, quantity: action.quantity, personalMessage: action.personalMessage }];
+        newItems = [...state.items, { key, product: action.product, quantity: action.quantity, personalMessage: action.personalMessage, ...action.options }];
       }
       if (typeof window !== "undefined") {
         localStorage.setItem("bc_cart", JSON.stringify(newItems));
@@ -96,7 +115,7 @@ function cartReducer(state: CartState, action: CartAction): CartState {
       return { ...state, items: newItems };
     }
     case "REMOVE": {
-      const newItems = state.items.filter((i) => i.product.id !== action.productId);
+      const newItems = state.items.filter((i) => i.key !== action.key);
       if (typeof window !== "undefined") {
         localStorage.setItem("bc_cart", JSON.stringify(newItems));
       }
@@ -105,10 +124,10 @@ function cartReducer(state: CartState, action: CartAction): CartState {
     case "UPDATE_QTY": {
       let newItems;
       if (action.quantity <= 0) {
-        newItems = state.items.filter((i) => i.product.id !== action.productId);
+        newItems = state.items.filter((i) => i.key !== action.key);
       } else {
         newItems = state.items.map((i) =>
-          i.product.id === action.productId ? { ...i, quantity: action.quantity } : i
+          i.key === action.key ? { ...i, quantity: action.quantity } : i
         );
       }
       if (typeof window !== "undefined") {
@@ -139,9 +158,9 @@ function cartReducer(state: CartState, action: CartAction): CartState {
 
 interface CartContextValue {
   cart: CartState;
-  addToCart: (product: Product, quantity: number, personalMessage: string) => void;
-  removeFromCart: (productId: string) => void;
-  updateQty: (productId: string, quantity: number) => void;
+  addToCart: (product: Product, quantity: number, personalMessage: string, options?: CartOptions) => void;
+  removeFromCart: (key: string) => void;
+  updateQty: (key: string, quantity: number) => void;
   clearCart: () => void;
   applyPromo: (code: string, discount: number) => void;
   cartCount: number;
@@ -192,7 +211,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
         try {
           const parsed = JSON.parse(savedCart);
           if (Array.isArray(parsed)) {
-            const validItems = parsed.filter((item) => item && item.product && typeof item.product.price === "number");
+            // Les anciens paniers n'avaient pas de clé de ligne : on la recalcule.
+            const validItems = parsed
+              .filter((item) => item && item.product && typeof item.product.price === "number")
+              .map((item) => ({ ...item, key: item.key || cartLineKey(item.product.id, item) }));
             dispatch({ type: "SET_CART", items: validItems });
           }
         } catch (e) {
@@ -306,8 +328,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [nextRouter]);
 
-  const addToCart = useCallback((product: Product, quantity: number, personalMessage: string) => {
-    dispatch({ type: "ADD", product, quantity, personalMessage });
+  const addToCart = useCallback((product: Product, quantity: number, personalMessage: string, options: CartOptions = {}) => {
+    dispatch({ type: "ADD", product, quantity, personalMessage, options });
     toast.success(`${product.name} ajouté au panier !`, {
       description: `Quantité : ${quantity}`,
       action: {
@@ -317,16 +339,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
     });
   }, [navigate]);
 
-  const removeFromCart = useCallback((productId: string) => {
-    const item = cart.items.find((i) => i?.product?.id === productId);
-    dispatch({ type: "REMOVE", productId });
+  const removeFromCart = useCallback((key: string) => {
+    const item = cart.items.find((i) => i?.key === key);
+    dispatch({ type: "REMOVE", key });
     if (item) {
       toast.info(`${item.product.name} retiré du panier.`);
     }
   }, [cart.items]);
 
-  const updateQty = useCallback((productId: string, quantity: number) => {
-    dispatch({ type: "UPDATE_QTY", productId, quantity });
+  const updateQty = useCallback((key: string, quantity: number) => {
+    dispatch({ type: "UPDATE_QTY", key, quantity });
   }, []);
 
   const clearCart = useCallback(() => dispatch({ type: "CLEAR" }), []);
@@ -343,7 +365,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const cartCount = cart.items.reduce((s, i) => s + (i?.quantity || 0), 0);
   const subtotal = cart.items.reduce((s, i) => {
     if (!i || !i.product) return s;
-    return s + (i.product.price || 0) * (i.quantity || 0);
+    return s + unitPrice(i) * (i.quantity || 0);
   }, 0);
 
   const updateUser = useCallback((updated: Partial<User>) => {

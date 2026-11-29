@@ -25,7 +25,7 @@ import { Container, PageHeader } from "@/components/site";
 import { getCategoryIcon, whatsappLink } from "@/components/brand";
 import { Reveal, Tilt } from "@/components/motion";
 import { FlowLines, Star } from "@/components/decor";
-import { useRouter, useCart } from "@/lib/context";
+import { unitPrice, useRouter, useCart } from "@/lib/context";
 import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
@@ -261,8 +261,10 @@ export default function CartPage() {
               </Button>
             </div>
 
-            {cart.items.map(({ product, quantity, personalMessage }, index) => (
-              <Reveal key={product.id} index={index}>
+            {cart.items.map((item, index) => {
+              const { key, product, quantity, personalMessage, color, packaging, photo } = item;
+              return (
+              <Reveal key={key} index={index}>
                 <article className="group relative flex gap-4 overflow-hidden rounded-2xl border bg-card p-3 shadow-sm transition-shadow hover:shadow-lg sm:gap-5 sm:p-4">
                   <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1 bg-sun opacity-0 transition-opacity group-hover:opacity-100" />
                   <button
@@ -299,12 +301,28 @@ export default function CartPage() {
                         variant="ghost"
                         size="icon"
                         className="size-8 shrink-0 rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                        onClick={() => removeFromCart(product.id)}
+                        onClick={() => removeFromCart(key)}
                         aria-label="Supprimer"
                       >
                         <Trash2 />
                       </Button>
                     </div>
+
+                    {(color || packaging || photo) && (
+                      <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                        {color && <span className="rounded-full border bg-muted/50 px-2 py-0.5 font-medium">Couleur : {color}</span>}
+                        {packaging && (
+                          <span className="rounded-full border bg-muted/50 px-2 py-0.5 font-medium">
+                            {packaging.name}{packaging.price > 0 ? ` +${formatPrice(packaging.price)}` : ""}
+                          </span>
+                        )}
+                        {photo && (
+                          <span className="inline-flex items-center gap-1.5 rounded-full border bg-muted/50 py-0.5 pl-0.5 pr-2 font-medium">
+                            <img src={photo} alt="" className="size-5 rounded-full object-cover" /> Votre photo
+                          </span>
+                        )}
+                      </div>
+                    )}
 
                     {personalMessage && (
                       <p className="flex w-fit max-w-full items-start gap-1.5 rounded-lg bg-sun-soft px-2.5 py-1.5 text-xs text-ink">
@@ -318,7 +336,7 @@ export default function CartPage() {
                         <button
                           type="button"
                           className="grid size-8 cursor-pointer place-items-center rounded-full bg-card text-foreground shadow-sm transition-colors hover:bg-primary hover:text-primary-foreground"
-                          onClick={() => updateQty(product.id, quantity - 1)}
+                          onClick={() => updateQty(key, quantity - 1)}
                           aria-label="Diminuer la quantité"
                         >
                           <Minus className="size-3.5" />
@@ -327,21 +345,22 @@ export default function CartPage() {
                         <button
                           type="button"
                           className="grid size-8 cursor-pointer place-items-center rounded-full bg-primary text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
-                          onClick={() => updateQty(product.id, quantity + 1)}
+                          onClick={() => updateQty(key, quantity + 1)}
                           aria-label="Augmenter la quantité"
                         >
                           <Plus className="size-3.5" />
                         </button>
                       </div>
                       <div className="text-right">
-                        {quantity > 1 && <p className="text-xs text-muted-foreground">{formatPrice(product.price)} / unité</p>}
-                        <p className="text-lg font-extrabold text-primary">{formatPrice(product.price * quantity)}</p>
+                        {quantity > 1 && <p className="text-xs text-muted-foreground">{formatPrice(unitPrice(item))} / unité</p>}
+                        <p className="text-lg font-extrabold text-primary">{formatPrice(unitPrice(item) * quantity)}</p>
                       </div>
                     </div>
                   </div>
                 </article>
               </Reveal>
-            ))}
+              );
+            })}
 
             <Button variant="outline" className="w-fit sm:hidden" onClick={() => navigate("catalogue")}>
               <ArrowLeft /> Continuer mes achats

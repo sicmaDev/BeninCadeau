@@ -1,4 +1,5 @@
 import React from "react";
+import { onOrderPaid } from "@/utils/invoice";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { CheckCircle2, Package, Phone, ArrowRight, Clock, XCircle, AlertTriangle, MessageCircle, Search, Home } from "lucide-react";
@@ -93,6 +94,7 @@ export default async function OrderConfirmationPage({ params, searchParams }: Pa
               transactionId: transaction.id,
             },
           });
+          if (result.count > 0) await onOrderPaid(order.id);
           order = await prisma.order.findUniqueOrThrow({
             where: { id: order.id },
             include: {

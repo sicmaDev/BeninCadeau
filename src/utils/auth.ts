@@ -8,7 +8,7 @@ const COOKIE_NAME = 'bc_session';
 
 // Secret de signature des sessions : obligatoire et robuste en production.
 // En développement seulement, une valeur de secours est tolérée (avec avertissement).
-function getJwtSecret(): string {
+export function getJwtSecret(): string {
   const secret = process.env.JWT_SECRET;
   if (secret && secret.length >= 32 && !secret.includes('remplacer-par')) return secret;
   if (process.env.NODE_ENV === 'production') {

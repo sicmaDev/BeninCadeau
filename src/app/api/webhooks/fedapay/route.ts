@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { onOrderPaid } from '@/utils/invoice';
 import { createHmac, timingSafeEqual } from 'crypto';
 import { prisma } from '../../../../utils/db';
 import { sendPaymentConfirmationEmail } from '../../../../utils/emails';
@@ -110,6 +111,7 @@ export async function POST(req: Request) {
 
       if (result.count > 0) {
         console.log(`Order ${order.orderNumber} successfully marked as PAID`);
+        await onOrderPaid(order.id);
 
         // Envoi de l'e-mail de confirmation de paiement
         const updatedOrder = await prisma.order.findUnique({ where: { id: order.id } });
