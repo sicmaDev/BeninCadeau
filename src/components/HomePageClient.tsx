@@ -20,7 +20,7 @@ import {
 import type { Product } from "@/lib/context";
 import { useRouter } from "@/lib/context";
 import ProductCard, { formatPrice } from "@/components/ProductCard";
-import { GiftsIllustration, FlowLines, BlueBackdrop, Star } from "@/components/decor";
+import { FlowLines, BlueBackdrop, Star, FlowArrow, GapArrow } from "@/components/decor";
 import { Button } from "@/app/components/ui/button";
 import { Badge } from "@/app/components/ui/badge";
 import { Card, CardContent } from "@/app/components/ui/card";
@@ -126,7 +126,7 @@ function Hero({ categories, products, totalProducts }: Props) {
           <div className="absolute right-[2%] top-0 size-[76%] overflow-hidden rounded-[58%_42%_47%_53%/48%_44%_56%_52%] border-[6px] border-white/20 shadow-2xl">
             <img src={HERO_IMAGE} alt="Coffrets cadeaux emballés" className="size-full object-cover" />
           </div>
-          <GiftsIllustration onDark className="absolute -bottom-2 -left-2 w-[56%] drop-shadow-xl" />
+          <img src="/illustrations/hero-gift.svg" alt="Une personne émerveillée en recevant un cadeau" className="absolute -bottom-10 -left-10 w-[74%] drop-shadow-2xl" />
 
           {featured && (
             <button
@@ -182,25 +182,41 @@ function Benefits() {
     { icon: Gift, title: "Emballage soigné", text: "Prêt à offrir" },
     { icon: MessageCircle, title: "Service client", text: "Réponse sur WhatsApp" },
   ];
+  const item = ({ icon: Icon, title, text }: (typeof items)[number]) => (
+    <div className="flex items-center gap-3">
+      <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-secondary text-primary">
+        <Icon className="size-5" />
+      </span>
+      <div className="min-w-0">
+        <p className="text-sm font-semibold">{title}</p>
+        <p className="text-xs text-muted-foreground">{text}</p>
+      </div>
+    </div>
+  );
+
   return (
     <Container className="relative z-10 -mt-6 md:-mt-10">
-      <Carousel setApi={setApi} opts={{ loop: true, align: "start", breakpoints: { "(min-width: 1024px)": { active: false } } }}>
-        <CarouselContent className="-ml-3 py-2">
-          {items.map(({ icon: Icon, title, text }) => (
-            <CarouselItem key={title} className="basis-[80%] pl-3 sm:basis-1/2 lg:basis-1/4">
-              <div className="flex h-full items-center gap-3 rounded-xl border bg-card p-4 shadow-md">
-                <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-secondary text-primary">
-                  <Icon className="size-5" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold">{title}</p>
-                  <p className="text-xs text-muted-foreground">{text}</p>
-                </div>
-              </div>
-            </CarouselItem>
-          ))}
-        </CarouselContent>
-      </Carousel>
+      {/* Desktop : un seul bloc posé sur le bas du hero, séparé en quatre */}
+      <div className="hidden grid-cols-4 divide-x rounded-2xl border bg-card p-2 shadow-xl lg:grid">
+        {items.map((it) => (
+          <div key={it.title} className="px-5 py-4">
+            {item(it)}
+          </div>
+        ))}
+      </div>
+
+      {/* Mobile et tablette : la même bande, en carrousel sur une ligne */}
+      <div className="rounded-2xl border bg-card p-2 shadow-xl lg:hidden">
+        <Carousel setApi={setApi} opts={{ loop: true, align: "start" }}>
+          <CarouselContent className="-ml-0">
+            {items.map((it) => (
+              <CarouselItem key={it.title} className="basis-full pl-0 sm:basis-1/2">
+                <div className="px-3 py-3 sm:border-r">{item(it)}</div>
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+        </Carousel>
+      </div>
     </Container>
   );
 }
@@ -354,45 +370,6 @@ function Personalization({ products }: { products: Product[] }) {
   );
 }
 
-// Flèche courbe en pointillés qui relie deux étapes.
-function StepArrow({ vertical = false, flip = false }: { vertical?: boolean; flip?: boolean }) {
-  if (vertical) {
-    return (
-      <svg viewBox="0 0 80 70" aria-hidden="true" className="mx-auto -my-2 h-16 w-20 md:hidden">
-        <path
-          d={flip ? "M20 4 C 70 20, 70 46, 40 60" : "M60 4 C 10 20, 10 46, 40 60"}
-          fill="none"
-          strokeWidth="2.5"
-          strokeDasharray="6 6"
-          strokeLinecap="round"
-          className="stroke-primary/50"
-        />
-        <path d="M32 54 L40 62 L48 52" fill="none" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="stroke-primary/70" />
-      </svg>
-    );
-  }
-  return (
-    <svg viewBox="0 0 120 60" aria-hidden="true" className="absolute -right-[4.75rem] top-1/2 z-10 hidden w-24 -translate-y-1/2 md:block">
-      <path
-        d={flip ? "M6 44 C 40 70, 80 70, 108 34" : "M6 16 C 40 -10, 80 -10, 108 26"}
-        fill="none"
-        strokeWidth="2.5"
-        strokeDasharray="6 6"
-        strokeLinecap="round"
-        className="stroke-primary/50"
-      />
-      <path
-        d={flip ? "M100 30 L109 33 L111 23" : "M100 30 L109 27 L111 37"}
-        fill="none"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="stroke-primary/70"
-      />
-    </svg>
-  );
-}
-
 function HowItWorks() {
   const steps = [
     { icon: ShoppingBag, art: "window-shopping", title: "Choisissez", text: "Par occasion, par budget ou avec la recherche. Ajoutez votre message si le cadeau est personnalisable." },
@@ -406,10 +383,14 @@ function HowItWorks() {
       </svg>
       <Container className="relative">
         <SectionHeader className="justify-center text-center" title="Comment ça marche" description="Trois étapes, moins de deux minutes." />
-        <div className="grid md:grid-cols-3 md:gap-20">
+        <div className="grid md:grid-cols-3 md:gap-24">
           {steps.map(({ icon: Icon, art, title, text }, i) => (
             <div key={title} className="relative">
-              <div className="relative overflow-hidden rounded-2xl border bg-card p-6 shadow-sm md:h-full">
+              <div
+                className={`relative overflow-hidden rounded-2xl border bg-card p-6 shadow-sm md:mx-0 md:h-full ${
+                  i % 2 === 0 ? "mr-8" : "ml-8"
+                }`}
+              >
                 <img
                   src={`/illustrations/${art}.svg`}
                   alt=""
@@ -430,8 +411,8 @@ function HowItWorks() {
               </div>
               {i < steps.length - 1 && (
                 <>
-                  <StepArrow flip={i % 2 === 1} />
-                  <StepArrow vertical flip={i % 2 === 1} />
+                  <GapArrow down={i % 2 === 1} className="absolute -right-[92px] top-1/2 hidden -translate-y-1/2 md:block" />
+                  <FlowArrow variant={i % 2 === 0 ? "center-right" : "center-left"} className="my-1 md:hidden" />
                 </>
               )}
             </div>

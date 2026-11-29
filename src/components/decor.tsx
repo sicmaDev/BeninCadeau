@@ -2,54 +2,6 @@ import { cn } from "@/app/components/ui/utils";
 
 // Illustrations et décors SVG dessinés pour Bénin Cadeau (couleurs du logo).
 
-// Pile de paquets cadeaux avec nœuds et confettis.
-export function GiftsIllustration({ className, onDark = false }: { className?: string; onDark?: boolean }) {
-  // Sur fond bleu, le grand paquet passe en blanc pour rester lisible.
-  const body = onDark ? "fill-white" : "fill-primary";
-  const lid = onDark ? "fill-sand" : "fill-royal";
-  return (
-    <svg viewBox="0 0 400 340" aria-hidden="true" className={className}>
-      <ellipse cx="200" cy="322" rx="175" ry="14" className="fill-black/15" />
-
-      {/* Grand paquet bleu */}
-      <rect x="62" y="168" width="170" height="150" rx="8" className={body} />
-      <rect x="62" y="168" width="170" height="150" rx="8" className="fill-white/5" />
-      <rect x="50" y="140" width="194" height="40" rx="8" className={lid} />
-      <rect x="135" y="140" width="24" height="178" className="fill-sun" />
-      <rect x="62" y="232" width="170" height="20" className="fill-sun/90" />
-      <path d="M147 140 C112 98 86 128 147 140 Z" className="fill-sun-deep" />
-      <path d="M147 140 C182 98 208 128 147 140 Z" className="fill-sun-deep" />
-      <path d="M147 140 C120 112 104 128 147 140 Z" className="fill-sun" />
-      <path d="M147 140 C174 112 190 128 147 140 Z" className="fill-sun" />
-      <circle cx="147" cy="139" r="9" className="fill-sun-deep" />
-
-      {/* Paquet jaune */}
-      <rect x="228" y="222" width="122" height="96" rx="8" className="fill-sun" />
-      <rect x="220" y="202" width="138" height="30" rx="7" className="fill-sun-deep" />
-      <rect x="280" y="202" width="18" height="116" className="fill-ribbon" />
-      <path d="M289 202 C262 172 244 194 289 202 Z" className="fill-ribbon" />
-      <path d="M289 202 C316 172 334 194 289 202 Z" className="fill-ribbon" />
-      <circle cx="289" cy="201" r="7" className="fill-ribbon" />
-
-      {/* Petit paquet clair */}
-      <rect x="18" y="262" width="92" height="56" rx="7" className="fill-sand" />
-      <rect x="12" y="250" width="104" height="20" rx="6" className="fill-white" />
-      <rect x="56" y="250" width="14" height="68" className="fill-royal" />
-      <path d="M63 250 C44 228 32 244 63 250 Z" className="fill-royal" />
-      <path d="M63 250 C82 228 94 244 63 250 Z" className="fill-royal" />
-
-      {/* Confettis */}
-      <rect x="38" y="96" width="10" height="16" rx="2" transform="rotate(-25 43 104)" className="fill-sun" />
-      <rect x="250" y="120" width="10" height="16" rx="2" transform="rotate(30 255 128)" className="fill-ribbon" />
-      <rect x="352" y="160" width="9" height="14" rx="2" transform="rotate(-15 356 167)" className="fill-white" />
-      <circle cx="225" cy="78" r="6" className="fill-white" />
-      <circle cx="96" cy="60" r="5" className="fill-ribbon" />
-      <circle cx="330" cy="104" r="7" className="fill-sun" />
-      <path d="M190 40 l5 10 11 1-8 7 2 11-10-5-10 5 2-11-8-7 11-1z" className="fill-sun" />
-      <path d="M370 240 l4 8 9 1-7 6 2 9-8-4-8 4 2-9-7-6 9-1z" className="fill-white" />
-    </svg>
-  );
-}
 
 // Lignes courbes qui traversent un fond coloré.
 export function FlowLines({ className }: { className?: string }) {
@@ -99,35 +51,84 @@ export function PageBackdrop() {
   );
 }
 
-// Fond bleu à bord courbé : seul le bleu est dessiné, la zone sous (ou sur) la courbe
-// reste transparente et laisse voir le fond de la page, sans bande blanche.
+// Fond bleu à bord courbé : tout le décor (courbes, halos, pointillés) est dessiné sur
+// toute la hauteur, puis un masque en forme de vague découpe le bord. Le fond continue
+// donc jusqu'au bout de la courbe, et sous la courbe on voit la page.
 export function BlueBackdrop({ edge = "bottom", glow = true }: { edge?: "bottom" | "top"; glow?: boolean }) {
   const bottom = edge === "bottom";
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-      <div
-        className={cn(
-          "absolute inset-x-0 overflow-hidden bg-primary",
-          bottom ? "bottom-[39px] top-0 md:bottom-[63px]" : "bottom-0 top-[39px] md:top-[63px]"
-        )}
-      >
-        <FlowLines />
-        <Dots />
-        {glow && (
-          <>
-            <div className="absolute -right-32 -top-32 size-[520px] rounded-full bg-sun/25 blur-3xl" />
-            <div className="absolute -bottom-40 -left-32 size-[460px] rounded-full bg-royal/70 blur-3xl" />
-          </>
-        )}
-      </div>
-      <svg
-        viewBox="0 0 1440 90"
-        preserveAspectRatio="none"
-        className={cn("absolute inset-x-0 h-10 w-full md:h-16", bottom ? "bottom-0" : "top-0 rotate-180")}
-      >
-        <path d="M0 0 H1440 V44 C 1200 96, 980 72, 720 36 C 460 0, 240 100, 0 56 Z" className="fill-primary" />
+    <div
+      aria-hidden="true"
+      className={cn(
+        "pointer-events-none absolute inset-0 -z-10 overflow-hidden bg-primary [mask-repeat:no-repeat]",
+        bottom
+          ? "[mask-image:linear-gradient(#000,#000),url(/masks/wave-bottom.svg)] [mask-position:top,bottom] [mask-size:100%_calc(100%-39px),100%_40px] md:[mask-size:100%_calc(100%-63px),100%_64px]"
+          : "[mask-image:url(/masks/wave-top.svg),linear-gradient(#000,#000)] [mask-position:top,bottom] [mask-size:100%_40px,100%_calc(100%-39px)] md:[mask-size:100%_64px,100%_calc(100%-63px)]"
+      )}
+    >
+      <FlowLines />
+      <Dots />
+      {glow && (
+        <>
+          <div className="absolute -right-32 -top-32 size-[520px] rounded-full bg-sun/25 blur-3xl" />
+          <div className="absolute -bottom-40 -left-32 size-[460px] rounded-full bg-royal/70 blur-3xl" />
+        </>
+      )}
+    </div>
+  );
+}
+
+// Courbe fléchée verticale (mobile) qui part sous un élément et arrive sur le suivant,
+// décalé à gauche ou à droite. Les positions sont en % de la largeur.
+const ARROW_X: Record<string, { from: number; to: number; head: string }> = {
+  "center-right": { from: 30, to: 70, head: "left-[70%]" },
+  "center-left": { from: 70, to: 30, head: "left-[30%]" },
+  "edge-right": { from: 9, to: 91, head: "left-[91%]" },
+  "edge-left": { from: 91, to: 9, head: "left-[9%]" },
+};
+
+export function FlowArrow({ variant, className }: { variant: keyof typeof ARROW_X; className?: string }) {
+  const { from, to, head } = ARROW_X[variant];
+  return (
+    <div aria-hidden="true" className={cn("relative h-14", className)}>
+      <svg viewBox="0 0 100 56" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible">
+        <path
+          d={`M${from} 2 C ${from} 34, ${to} 20, ${to} 50`}
+          fill="none"
+          strokeWidth="2.5"
+          strokeDasharray="6 6"
+          strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
+          className="stroke-primary/60"
+        />
+      </svg>
+      <svg viewBox="0 0 16 12" className={cn("absolute -bottom-1 h-3 w-4 -translate-x-1/2", head)}>
+        <path d="M2 2 L8 10 L14 2" fill="none" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="stroke-primary" />
       </svg>
     </div>
   );
 }
 
+// Flèche courbe horizontale (desktop) posée dans l'espace entre deux cartes.
+export function GapArrow({ down = false, className }: { down?: boolean; className?: string }) {
+  return (
+    <svg viewBox="0 0 88 48" aria-hidden="true" className={cn("h-12 w-[88px] overflow-visible", className)}>
+      <path
+        d={down ? "M4 14 C 24 46, 62 46, 80 20" : "M4 34 C 24 2, 62 2, 80 28"}
+        fill="none"
+        strokeWidth="2.5"
+        strokeDasharray="6 6"
+        strokeLinecap="round"
+        className="stroke-primary/60"
+      />
+      <path
+        d={down ? "M70 20 L81 18 L82 29" : "M70 28 L81 30 L82 19"}
+        fill="none"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="stroke-primary"
+      />
+    </svg>
+  );
+}

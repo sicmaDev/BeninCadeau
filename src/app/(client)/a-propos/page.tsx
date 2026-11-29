@@ -16,7 +16,7 @@ import {
 import { useRouter } from "@/lib/context";
 import { ADDRESS, whatsappLink } from "@/components/brand";
 import { Container, PageHeader, SectionHeader } from "@/components/site";
-import { FlowLines, Star } from "@/components/decor";
+import { FlowLines, Star, FlowArrow } from "@/components/decor";
 import { Button } from "@/app/components/ui/button";
 import { cn } from "@/app/components/ui/utils";
 
@@ -56,6 +56,38 @@ const JOURNEY = [
   { icon: Gift, title: "On prépare", text: `Emballage soigné depuis notre boutique : ${ADDRESS}.` },
   { icon: PackageCheck, title: "On livre", text: "24h à Cotonou, 48h ailleurs, suivi avec votre numéro." },
 ];
+
+// Courbe qui relie les centres des cercles : colonnes régulières, une étape sur deux plus basse.
+const PATH_H = 144;
+const TOP_Y = 36;
+const LOW_Y = 108;
+
+function journeyPath(count: number) {
+  const x = (i: number) => ((i + 0.5) / count) * 1000;
+  const y = (i: number) => (i % 2 === 0 ? TOP_Y : LOW_Y);
+  let d = `M${x(0)} ${y(0)}`;
+  for (let i = 1; i < count; i++) {
+    const mid = (x(i - 1) + x(i)) / 2;
+    d += ` C ${mid} ${y(i - 1)}, ${mid} ${y(i)}, ${x(i)} ${y(i)}`;
+  }
+  return d;
+}
+
+function StepBubble({ icon: Icon, index }: { icon: typeof Gift; index: number }) {
+  return (
+    <span
+      className={cn(
+        "relative grid size-14 shrink-0 place-items-center rounded-full shadow-lg ring-8 ring-background lg:size-[72px]",
+        index % 2 === 0 ? "bg-primary text-primary-foreground" : "bg-sun text-ink"
+      )}
+    >
+      <Icon className="size-6 lg:size-7" />
+      <span className="absolute -right-1 -top-1 grid size-6 place-items-center rounded-full bg-card text-xs font-bold text-foreground shadow">
+        {index + 1}
+      </span>
+    </span>
+  );
+}
 
 export default function AboutPage() {
   const { navigate } = useRouter();
@@ -184,46 +216,53 @@ export default function AboutPage() {
             title="Le parcours de votre cadeau"
             description="De votre commande jusqu'au sourire de la personne qui le reçoit."
           />
-          <div className="relative">
-            {/* Chemin courbe sous les étapes (desktop) */}
-            <svg viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-2 hidden h-28 w-full lg:block">
+          {/* Desktop : la courbe passe par le centre de chaque cercle, une étape haute, une étape basse */}
+          <div className="relative hidden lg:block">
+            <svg
+              viewBox={`0 0 1000 ${PATH_H}`}
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-[144px] w-full overflow-visible"
+            >
               <path
-                d="M150 60 C 260 -10, 380 130, 450 60 S 640 -10, 750 60 S 940 130, 1050 60"
+                d={journeyPath(JOURNEY.length)}
                 fill="none"
                 strokeWidth="3"
                 strokeDasharray="8 10"
                 strokeLinecap="round"
-                className="stroke-primary/35"
+                vectorEffect="non-scaling-stroke"
+                className="stroke-primary/40"
               />
-              <path d="M1036 50 L1052 60 L1036 72" fill="none" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="stroke-primary/60" />
             </svg>
-            {/* Ligne verticale ondulée (mobile et tablette) */}
-            <svg viewBox="0 0 40 400" preserveAspectRatio="none" aria-hidden="true" className="pointer-events-none absolute bottom-10 left-7 top-10 w-10 lg:hidden">
-              <path d="M20 0 C 40 60, 0 140, 20 200 S 40 340, 20 400" fill="none" strokeWidth="3" strokeDasharray="8 10" strokeLinecap="round" className="stroke-primary/35" />
-            </svg>
-
-            <ol className="relative grid gap-8 lg:grid-cols-4 lg:gap-6">
+            <ol className="relative grid grid-cols-4 gap-6">
               {JOURNEY.map(({ icon: Icon, title, text }, i) => (
-                <li key={title} className="flex gap-5 lg:flex-col lg:items-center lg:text-center">
-                  <span
-                    className={cn(
-                      "relative grid size-14 shrink-0 place-items-center rounded-full shadow-lg ring-8 ring-background lg:size-[72px]",
-                      i % 2 === 0 ? "bg-primary text-primary-foreground" : "bg-sun text-ink"
-                    )}
-                  >
-                    <Icon className="size-6 lg:size-7" />
-                    <span className="absolute -right-1 -top-1 grid size-6 place-items-center rounded-full bg-card text-xs font-bold text-foreground shadow">
-                      {i + 1}
-                    </span>
-                  </span>
-                  <div className="lg:mt-5">
-                    <p className="text-lg font-bold">{title}</p>
-                    <p className="mt-1 max-w-xs text-sm text-muted-foreground">{text}</p>
-                  </div>
+                <li key={title} className={cn("flex flex-col items-center text-center", i % 2 === 1 && "mt-[72px]")}>
+                  <StepBubble icon={Icon} index={i} />
+                  <p className="mt-4 text-lg font-bold">{title}</p>
+                  <p className="mt-1 max-w-[15rem] text-sm text-muted-foreground">{text}</p>
                 </li>
               ))}
             </ol>
           </div>
+
+          {/* Mobile et tablette : zigzag, un cercle à gauche puis à droite, reliés par une courbe fléchée */}
+          <ol className="mx-auto max-w-md px-2 lg:hidden">
+            {JOURNEY.map(({ icon: Icon, title, text }, i) => {
+              const right = i % 2 === 1;
+              return (
+                <li key={title}>
+                  <div className={cn("flex items-center gap-4", right && "flex-row-reverse text-right")}>
+                    <StepBubble icon={Icon} index={i} />
+                    <div>
+                      <p className="font-bold">{title}</p>
+                      <p className="mt-0.5 text-sm text-muted-foreground">{text}</p>
+                    </div>
+                  </div>
+                  {i < JOURNEY.length - 1 && <FlowArrow variant={right ? "edge-left" : "edge-right"} className="my-1" />}
+                </li>
+              );
+            })}
+          </ol>
         </Container>
       </section>
 
