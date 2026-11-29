@@ -20,7 +20,7 @@ import { toast } from "sonner";
 import { useRouter } from "@/lib/context";
 import { ADDRESS, CONTACT_EMAIL, PHONE_DISPLAY, WHATSAPP_NUMBER } from "@/components/brand";
 import { Container, PageHeader, SectionHeader } from "@/components/site";
-import { GiftPattern, Star } from "@/components/decor";
+import { FlowLines, Star } from "@/components/decor";
 import { Reveal, Tilt } from "@/components/motion";
 import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
@@ -117,6 +117,10 @@ export default function ContactPage() {
 
       {/* Coordonnées + formulaire */}
       <section className="relative overflow-hidden py-10 md:py-16">
+        <svg viewBox="0 0 1440 700" preserveAspectRatio="none" aria-hidden="true" className="pointer-events-none absolute inset-0 size-full">
+          <path d="M-20 560 C 260 420, 520 680, 820 520 S 1300 300, 1460 420" fill="none" strokeWidth="2" className="stroke-sun/40" />
+          <path d="M-20 140 C 240 60, 520 240, 780 140 S 1220 20, 1460 100" fill="none" strokeWidth="1.5" strokeDasharray="6 10" className="stroke-primary/15" />
+        </svg>
 
         <Container className="relative grid items-start gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-12">
           {/* Gauche : composition illustrée et canaux */}
@@ -305,6 +309,9 @@ export default function ContactPage() {
 
       {/* FAQ */}
       <section className="relative overflow-hidden border-y bg-secondary/50 py-12 md:py-16">
+        <svg viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true" className="pointer-events-none absolute inset-0 size-full">
+          <path d="M-20 320 C 300 200, 600 400, 900 280 S 1300 140, 1460 220" fill="none" strokeWidth="2" className="stroke-sun/50" />
+        </svg>
         <Container className="relative grid items-center gap-10 lg:grid-cols-[0.8fr_1.2fr]">
           <Reveal className="relative mx-auto hidden h-[340px] w-full max-w-[420px] md:block">
             <div className="absolute inset-[6%] rounded-[54%_46%_58%_42%/48%_56%_44%_52%] bg-card shadow-sm" />
@@ -350,7 +357,7 @@ export default function ContactPage() {
       <Container className="py-12 md:py-16">
         <Reveal>
           <div className="relative isolate grid items-center gap-8 overflow-hidden rounded-3xl bg-primary p-6 text-primary-foreground md:p-12 lg:grid-cols-[1fr_300px]">
-            <GiftPattern className="-z-10" />
+            <FlowLines className="-z-10" />
             <div className="absolute -right-24 -top-24 -z-10 size-80 rounded-full bg-sun/20 blur-3xl" />
             <div>
               <h2 className="text-2xl font-extrabold md:text-4xl">

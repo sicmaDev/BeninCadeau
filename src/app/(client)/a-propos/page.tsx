@@ -16,7 +16,7 @@ import {
 import { useRouter } from "@/lib/context";
 import { ADDRESS, whatsappLink } from "@/components/brand";
 import { Container, PageHeader, SectionHeader } from "@/components/site";
-import { GiftPattern, Star, FlowArrow } from "@/components/decor";
+import { FlowLines, Star, FlowArrow } from "@/components/decor";
 import { Reveal, Tilt } from "@/components/motion";
 import { Button } from "@/app/components/ui/button";
 import { cn } from "@/app/components/ui/utils";
@@ -104,6 +104,10 @@ export default function AboutPage() {
 
       {/* Mission */}
       <section className="relative overflow-hidden py-12 md:py-16">
+        <svg viewBox="0 0 1440 500" preserveAspectRatio="none" aria-hidden="true" className="pointer-events-none absolute inset-0 size-full">
+          <path d="M-20 420 C 260 300, 520 520, 820 380 S 1300 200, 1460 300" fill="none" strokeWidth="2" className="stroke-sun/40" />
+          <path d="M-20 120 C 240 40, 520 220, 780 120 S 1220 0, 1460 80" fill="none" strokeWidth="1.5" strokeDasharray="6 10" className="stroke-primary/15" />
+        </svg>
         <Container className="relative grid items-center gap-12 lg:grid-cols-2">
           {/* Composition visuelle */}
           <div className="relative mx-auto h-[360px] w-full max-w-[520px] animate-pop sm:h-[440px]">
@@ -270,7 +274,7 @@ export default function AboutPage() {
       {/* CTA */}
       <Container className="pb-12 md:pb-16">
         <div className="relative isolate grid items-center gap-8 overflow-hidden rounded-3xl bg-primary p-6 text-primary-foreground md:p-12 lg:grid-cols-[1fr_300px]">
-          <GiftPattern className="-z-10" />
+          <FlowLines className="-z-10" />
           <div className="absolute -right-24 -top-24 -z-10 size-80 rounded-full bg-sun/20 blur-3xl" />
           <div>
             <h2 className="text-2xl font-extrabold md:text-4xl">

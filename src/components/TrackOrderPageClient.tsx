@@ -27,7 +27,7 @@ import {
 import { useRouter } from "@/lib/context";
 import { whatsappLink } from "@/components/brand";
 import { Container, PageHeader, SectionHeader } from "@/components/site";
-import { FlowArrow, GiftPattern, GapArrow, Star } from "@/components/decor";
+import { FlowArrow, FlowLines, GapArrow, Star } from "@/components/decor";
 import { Reveal, Tilt } from "@/components/motion";
 import { cn } from "@/app/components/ui/utils";
 import { Button } from "@/app/components/ui/button";
@@ -146,6 +146,10 @@ export default function TrackOrderPageClient() {
 
       {/* Panneau de recherche */}
       <section className="relative overflow-hidden py-10 md:py-14">
+        <svg viewBox="0 0 1440 600" preserveAspectRatio="none" aria-hidden="true" className="pointer-events-none absolute inset-0 size-full">
+          <path d="M-20 480 C 260 360, 520 600, 820 440 S 1300 240, 1460 340" fill="none" strokeWidth="2" className="stroke-sun/40" />
+          <path d="M-20 120 C 240 40, 520 220, 780 120 S 1220 0, 1460 80" fill="none" strokeWidth="1.5" strokeDasharray="6 10" className="stroke-primary/15" />
+        </svg>
         <Container className="relative">
           <Reveal>
             <div className="relative isolate grid items-center gap-8 overflow-hidden rounded-3xl border bg-card p-6 shadow-2xl md:p-10 lg:grid-cols-[1.25fr_1fr] lg:gap-6">
@@ -255,7 +259,7 @@ export default function TrackOrderPageClient() {
                 isCancelled ? "bg-destructive text-white" : isDelivered ? "bg-sun text-ink" : "bg-primary text-primary-foreground"
               )}
             >
-              {!isDelivered && <GiftPattern className="-z-10" />}
+              {!isDelivered && <FlowLines className="-z-10" />}
               <div className={cn("absolute -right-20 -top-20 -z-10 size-64 rounded-full blur-3xl", isDelivered ? "bg-white/40" : "bg-sun/25")} />
               <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-4">
@@ -415,7 +419,7 @@ export default function TrackOrderPageClient() {
 
               <Reveal index={2}>
                 <div className="relative isolate overflow-hidden rounded-2xl bg-ink p-5 text-white shadow-lg">
-                  <GiftPattern className="-z-10" />
+                  <FlowLines className="-z-10" />
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-center gap-3">
                       <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-sun text-ink">
@@ -441,6 +445,9 @@ export default function TrackOrderPageClient() {
       ) : (
         /* État vide : comment fonctionne le suivi */
         <section className="relative overflow-hidden border-y bg-secondary/50 py-12 md:py-16">
+          <svg viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true" className="pointer-events-none absolute inset-0 size-full">
+            <path d="M-20 320 C 300 200, 600 400, 900 280 S 1300 140, 1460 220" fill="none" strokeWidth="2" className="stroke-sun/50" />
+          </svg>
           <Container className="relative">
             {loading ? (
               <div className="flex flex-col items-center py-10 text-center">
@@ -549,7 +556,7 @@ export default function TrackOrderPageClient() {
           <Reveal index={1}>
             <Tilt>
               <div className="relative isolate h-full min-h-64 overflow-hidden rounded-3xl bg-primary p-6 text-primary-foreground shadow-sm md:p-8">
-                <GiftPattern className="-z-10" />
+                <FlowLines className="-z-10" />
                 <div className="absolute -right-20 -top-20 -z-10 size-64 rounded-full bg-sun/20 blur-3xl" />
                 <img
                   src="/illustrations/team-work.svg"
