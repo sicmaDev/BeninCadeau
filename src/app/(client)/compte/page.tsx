@@ -183,7 +183,9 @@ export default function AccountPage() {
   if (loading || !user) {
     return (
       <div>
-        <PageHeader art="account" crumbs={[{ label: "Mon compte" }]} title="Mon compte" description="Chargement de votre espace client…" />
+        <div className="hidden lg:block">
+          <PageHeader art="account" crumbs={[{ label: "Mon compte" }]} title="Mon compte" description="Chargement de votre espace client…" />
+        </div>
         <Container className="py-8">
           <div className="grid gap-6 lg:grid-cols-[300px_1fr]">
             <Skeleton className="h-96 rounded-2xl" />
@@ -331,14 +333,17 @@ export default function AccountPage() {
 
   return (
     <div>
-      <PageHeader
-        art="account"
-        crumbs={[{ label: "Mon compte" }]}
-        title={`Bonjour, ${user.name.split(" ")[0]}`}
-        description="Vos commandes, vos favoris, vos avis et vos adresses, au même endroit."
-      />
+      {/* Bannière sur ordinateur seulement : sur mobile, la carte profil ouvre directement la page */}
+      <div className="hidden lg:block">
+        <PageHeader
+          art="account"
+          crumbs={[{ label: "Mon compte" }]}
+          title={`Bonjour, ${user.name.split(" ")[0]}`}
+          description="Vos commandes, vos favoris, vos avis et vos adresses, au même endroit."
+        />
+      </div>
 
-      <Container className="py-6 md:py-10">
+      <Container className="py-5 md:py-10">
         {/* ── Mobile : accueil du compte ou rubrique ouverte ── */}
         <div className="lg:hidden">
           {tabParam && tabParam in TITLES ? (
