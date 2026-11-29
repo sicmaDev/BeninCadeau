@@ -13,6 +13,7 @@ import {
 import { cn } from "@/app/components/ui/utils";
 import { useRouter, type PageName } from "@/lib/context";
 import { BlueBackdrop, Star } from "./decor";
+import { Reveal } from "./motion";
 
 // Illustrations Storyset (public/illustrations), recolorées aux couleurs de la marque.
 export type BannerArt =
@@ -137,13 +138,13 @@ export function SectionHeader({
   className?: string;
 }) {
   return (
-    <div className={cn("mb-6 flex animate-reveal items-end justify-between gap-4 [animation-range:entry_0%_cover_25%] [animation-timeline:view()] motion-reduce:animate-none md:mb-8", className)}>
+    <Reveal className={cn("mb-6 flex items-end justify-between gap-4 md:mb-8", className)}>
       <div>
         <h2 className="text-xl font-bold tracking-tight text-foreground md:text-2xl">{title}</h2>
         {description && <p className="mt-1 text-sm text-muted-foreground md:text-base">{description}</p>}
       </div>
       {action && <div className="shrink-0">{action}</div>}
-    </div>
+    </Reveal>
   );
 }
 

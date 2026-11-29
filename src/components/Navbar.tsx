@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Search, ShoppingBag, User, Truck, Phone, LogOut, Package, X } from "lucide-react";
 import { useRouter, useCart, useAuth, type PageName } from "../lib/context";
 import { Button } from "@/app/components/ui/button";
@@ -33,6 +33,13 @@ export default function Navbar() {
   const [query, setQuery] = useState("");
   const [mobileSearch, setMobileSearch] = useState(false);
 
+  useEffect(() => {
+    if (!mobileSearch) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMobileSearch(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mobileSearch]);
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!query.trim()) return;
@@ -56,7 +63,7 @@ export default function Navbar() {
   );
 
   return (
-    <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur">
+    <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur [--header-h:72px] md:[--header-h:108px]">
       {/* Bandeau d'infos */}
       <div className="hidden bg-primary text-primary-foreground md:block">
         <Container className="flex h-9 items-center justify-between text-xs">
@@ -136,18 +143,42 @@ export default function Navbar() {
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <Button onClick={() => navigate("cart")} className="relative hidden rounded-full pl-4 lg:inline-flex" aria-label="Panier">
-            <ShoppingBag /> Panier
+          <button
+            onClick={() => navigate("cart")}
+            className={cn(
+              "relative hidden size-11 place-items-center rounded-full transition-colors lg:grid",
+              activePage === "cart" || activePage === "checkout" ? "bg-primary text-primary-foreground" : "bg-secondary text-primary hover:bg-primary hover:text-primary-foreground"
+            )}
+            aria-label={`Panier, ${cartCount} article${cartCount > 1 ? "s" : ""}`}
+          >
+            <ShoppingBag className="size-5" />
             {cartCount > 0 && (
-              <span className="grid h-5 min-w-5 place-items-center rounded-full bg-sun px-1 text-xs font-bold text-ink">
+              <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 animate-pop place-items-center rounded-full bg-sun px-1 text-[11px] font-bold text-ink ring-2 ring-background">
                 {cartCount > 99 ? "99+" : cartCount}
               </span>
             )}
-          </Button>
+          </button>
         </div>
       </Container>
 
-      {mobileSearch && <Container className="pb-3 lg:max-w-2xl">{searchForm}</Container>}
+      {/* Recherche flottante : posée au-dessus de la page, sans la pousser */}
+      {mobileSearch && (
+        <>
+          <button
+            aria-label="Fermer la recherche"
+            onClick={() => setMobileSearch(false)}
+            className="fixed inset-0 top-[var(--header-h)] -z-10 cursor-default bg-black/30 backdrop-blur-[2px]"
+          />
+          <div className="absolute inset-x-0 top-full z-50 animate-rise">
+            <Container className="max-w-2xl pt-3">
+              <div className="rounded-2xl border bg-card p-3 shadow-2xl">
+                {searchForm}
+                <p className="mt-2 px-1 text-xs text-muted-foreground">Appuyez sur Entrée pour lancer la recherche.</p>
+              </div>
+            </Container>
+          </div>
+        </>
+      )}
     </header>
   );
 }

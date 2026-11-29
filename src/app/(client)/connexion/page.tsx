@@ -11,9 +11,6 @@ import {
   Mail,
   Lock,
   User,
-  Package,
-  MapPin,
-  Zap,
   Truck,
   ShieldCheck,
   Gift,
@@ -29,13 +26,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/app/components/ui/ta
 import { FlowLines, Dots, Star } from "@/components/decor";
 
 type AuthTab = "login" | "register";
-
-const BENEFITS = [
-  { icon: Package, title: "Historique", text: "Toutes vos commandes au même endroit" },
-  { icon: MapPin, title: "Adresse enregistrée", text: "Votre livraison par défaut, prête" },
-  { icon: Zap, title: "Commande express", text: "Validez votre panier plus vite" },
-  { icon: Truck, title: "Suivi de livraison", text: "Suivez vos cadeaux jusqu'au bout" },
-];
 
 // Champ avec icône à gauche (et contenu optionnel à droite).
 function IconField({
@@ -209,22 +199,6 @@ export default function ConnexionPage() {
           </div>
         </div>
 
-        <ul className="grid grid-cols-2 gap-3 p-8 xl:px-14 xl:pb-10">
-          {BENEFITS.map(({ icon: Icon, title, text }, i) => (
-            <li
-              key={title}
-              className="flex animate-rise items-center gap-3 rounded-xl border border-white/15 bg-white/10 p-3 backdrop-blur"
-            >
-              <span className={i % 2 === 0 ? "grid size-9 shrink-0 place-items-center rounded-lg bg-sun text-ink" : "grid size-9 shrink-0 place-items-center rounded-lg bg-white text-primary"}>
-                <Icon className="size-4" />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-sm font-semibold">{title}</span>
-                <span className="block truncate text-xs text-primary-foreground/70">{text}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
       </aside>
 
       {/* ── Formulaire ── */}
@@ -398,17 +372,6 @@ export default function ConnexionPage() {
               </div>
             </div>
 
-            {/* Avantages (mobile) */}
-            <ul className="mt-6 grid grid-cols-2 gap-2.5 lg:hidden">
-              {BENEFITS.map(({ icon: Icon, title }, i) => (
-                <li key={title} className="flex items-center gap-2.5 rounded-xl border bg-card p-2.5 text-xs font-semibold shadow-sm">
-                  <span className={i % 2 === 0 ? "grid size-8 shrink-0 place-items-center rounded-lg bg-sun text-ink" : "grid size-8 shrink-0 place-items-center rounded-lg bg-secondary text-primary"}>
-                    <Icon className="size-4" />
-                  </span>
-                  {title}
-                </li>
-              ))}
-            </ul>
 
             <p className="mt-6 text-center text-xs text-muted-foreground">© {new Date().getFullYear()} Bénin Cadeau · Cotonou, Bénin</p>
           </div>

@@ -20,6 +20,7 @@ import {
   BadgePercent,
 } from "lucide-react";
 import { formatPrice } from "@/components/ProductCard";
+import PaymentLogos from "@/components/PaymentLogos";
 import { Container, PageHeader } from "@/components/site";
 import { getCategoryIcon, whatsappLink } from "@/components/brand";
 import { Reveal, Tilt } from "@/components/motion";
@@ -429,14 +430,13 @@ export default function CartPage() {
                   Passer la commande <ArrowRight className="transition-transform group-hover:translate-x-1" />
                 </Button>
 
-                <div className="flex flex-wrap items-center justify-center gap-1.5 text-xs text-muted-foreground">
-                  <ShieldCheck className="size-4 shrink-0 text-primary" />
-                  Paiement sécurisé
-                  {["MTN MoMo", "Moov Money", "Carte"].map((m) => (
-                    <span key={m} className="rounded-full border bg-muted/60 px-2 py-0.5 font-medium text-foreground">
-                      {m}
-                    </span>
-                  ))}
+                <div className="space-y-2.5 text-center">
+                  <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
+                    <ShieldCheck className="size-4 shrink-0 text-primary" />
+                    Paiement sécurisé via
+                    <img src="/payments/fedapay.svg" alt="FedaPay" className="h-3.5 w-auto" />
+                  </p>
+                  <PaymentLogos className="justify-center" />
                 </div>
               </div>
             </div>

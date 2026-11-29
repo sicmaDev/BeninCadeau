@@ -29,10 +29,8 @@ export default function CookieConsent() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    if (!getConsent()) {
-      const t = setTimeout(() => setOpen(true), 800);
-      return () => clearTimeout(t);
-    }
+    // Première visite (aucun choix enregistré dans ce navigateur) : la fenêtre s'affiche tout de suite.
+    if (!getConsent()) setOpen(true);
   }, []);
 
   useEffect(() => {

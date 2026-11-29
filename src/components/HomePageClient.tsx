@@ -176,55 +176,48 @@ function useAutoplay(api: CarouselApi | undefined, delay = 3500) {
 }
 
 function Benefits() {
-  const [api, setApi] = useState<CarouselApi>();
-  useAutoplay(api, 3000);
   const items = [
     { icon: Truck, title: "Livraison rapide", text: "24h à Cotonou, 48h ailleurs" },
     { icon: ShieldCheck, title: "Paiement sécurisé", text: "MoMo, Moov, carte via FedaPay" },
     { icon: Gift, title: "Emballage soigné", text: "Prêt à offrir" },
     { icon: MessageCircle, title: "Service client", text: "Réponse sur WhatsApp" },
   ];
-  const card = ({ icon: Icon, title, text }: (typeof items)[number]) => (
-    <Tilt>
-      <div className="group flex h-full items-center gap-3 rounded-xl border bg-background p-4 transition-shadow hover:shadow-lg">
-        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-secondary text-primary transition-colors duration-300 group-hover:bg-sun group-hover:text-ink">
-          <Icon className="size-5 transition-transform duration-500 group-hover:rotate-[-12deg] group-hover:scale-110" />
-        </span>
-        <div className="min-w-0">
-          <p className="text-sm font-semibold">{title}</p>
-          <p className="text-xs text-muted-foreground">{text}</p>
-        </div>
+  const item = ({ icon: Icon, title, text }: (typeof items)[number]) => (
+    <div className="group flex shrink-0 items-center gap-3 px-6">
+      <span className="grid size-10 place-items-center rounded-full bg-sun/20 text-primary transition-transform duration-500 group-hover:rotate-[-12deg] group-hover:scale-110">
+        <Icon className="size-5" />
+      </span>
+      <div>
+        <p className="text-sm font-semibold leading-tight">{title}</p>
+        <p className="text-xs text-muted-foreground">{text}</p>
       </div>
-    </Tilt>
+    </div>
   );
 
   return (
-    <Container className="relative z-10 -mt-6 md:-mt-10">
-      {/* Un conteneur commun posé sur le bas du hero, qui regroupe quatre cartes séparées */}
-      <div className="animate-rise rounded-2xl border bg-card/90 p-2.5 shadow-xl backdrop-blur [animation-delay:350ms] sm:p-3">
-        <div className="hidden grid-cols-4 gap-3 lg:grid">
-          {items.map((it, i) => (
-            <div key={it.title} className={cn("animate-pop", POP_DELAY[i])}>
-              {card(it)}
+    <section aria-label="Nos engagements" className="relative -mt-2 overflow-hidden py-5">
+      {/* Desktop : une seule ligne, quatre engagements séparés par un trait */}
+      <Container className="hidden lg:block">
+        <div className="flex animate-rise items-center justify-between divide-x [animation-delay:350ms]">
+          {items.map((it) => (
+            <div key={it.title} className="flex flex-1 justify-center">
+              {item(it)}
             </div>
           ))}
         </div>
-        {/* Mobile et tablette : les cartes défilent sur une ligne */}
-        <Carousel setApi={setApi} opts={{ loop: true, align: "start" }} className="lg:hidden">
-          <CarouselContent className="-ml-2.5">
-            {items.map((it) => (
-              <CarouselItem key={it.title} className="basis-[82%] pl-2.5 sm:basis-1/2">
-                {card(it)}
-              </CarouselItem>
-            ))}
-          </CarouselContent>
-        </Carousel>
+      </Container>
+      {/* Mobile et tablette : bandeau qui défile en continu */}
+      <div className="flex w-max animate-marquee lg:hidden">
+        {[...items, ...items].map((it, i) => (
+          <div key={i} className="flex items-center">
+            {item(it)}
+            <span className="size-1.5 rounded-full bg-sun" />
+          </div>
+        ))}
       </div>
-    </Container>
+    </section>
   );
 }
-
-const POP_DELAY = ["[animation-delay:450ms]", "[animation-delay:550ms]", "[animation-delay:650ms]", "[animation-delay:750ms]"];
 
 function Categories({ categories }: { categories: Category[] }) {
   const { navigate } = useRouter();
@@ -353,7 +346,8 @@ function Personalization({ products }: { products: Product[] }) {
   const custom = products.find((p) => p.isPersonalizable && p.images[0] && p.images[0] !== "/1-19.png");
   return (
     <Container className="pb-10 md:pb-12">
-      <Card className="animate-reveal gap-0 overflow-hidden p-0 [animation-range:entry_0%_cover_30%] [animation-timeline:view()] motion-reduce:animate-none md:grid md:grid-cols-2">
+      <Reveal>
+      <Card className="gap-0 overflow-hidden p-0 md:grid md:grid-cols-2">
         <div className="relative aspect-[16/10] bg-muted md:aspect-auto md:min-h-80">
           <img
             src={custom?.images[0] || getCategoryImage("cadeaux-personnalises")}
@@ -378,6 +372,7 @@ function Personalization({ products }: { products: Product[] }) {
           </Button>
         </CardContent>
       </Card>
+      </Reveal>
     </Container>
   );
 }
@@ -441,7 +436,8 @@ function Corporate() {
   const { navigate } = useRouter();
   return (
     <Container className="py-10 md:py-14">
-      <div className="relative isolate grid animate-reveal items-center gap-6 overflow-hidden rounded-2xl bg-primary p-6 [animation-range:entry_0%_cover_30%] [animation-timeline:view()] motion-reduce:animate-none text-primary-foreground md:p-10 lg:grid-cols-[1fr_auto_220px]">
+      <Reveal>
+      <div className="relative isolate grid items-center gap-6 overflow-hidden rounded-2xl bg-primary p-6 text-primary-foreground md:p-10 lg:grid-cols-[1fr_auto_220px]">
         <FlowLines className="-z-10" />
         <div className="absolute -right-20 -top-20 -z-10 size-72 rounded-full bg-sun/20 blur-3xl" />
         <div className="flex gap-4">
@@ -465,6 +461,7 @@ function Corporate() {
         </div>
         <img src="/illustrations/work-anniversary.svg" alt="" aria-hidden="true" loading="lazy" className="hidden w-full lg:block" />
       </div>
+      </Reveal>
     </Container>
   );
 }

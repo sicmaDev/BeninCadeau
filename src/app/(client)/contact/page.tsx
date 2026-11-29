@@ -4,7 +4,6 @@ import { useState } from "react";
 import {
   AlertCircle,
   ArrowRight,
-  Building2,
   CheckCircle2,
   Clock,
   HelpCircle,
@@ -12,12 +11,10 @@ import {
   Mail,
   MapPin,
   MessageCircle,
-  PenLine,
   Phone,
   Send,
   ShoppingBag,
   Sparkles,
-  User,
   Zap,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -25,30 +22,25 @@ import { useRouter } from "@/lib/context";
 import { ADDRESS, CONTACT_EMAIL, PHONE_DISPLAY, WHATSAPP_NUMBER, whatsappLink } from "@/components/brand";
 import { Container, PageHeader, SectionHeader } from "@/components/site";
 import { FlowLines, Star } from "@/components/decor";
-import { Reveal, Tilt } from "@/components/motion";
+import { Reveal } from "@/components/motion";
 import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
 import { Textarea } from "@/app/components/ui/textarea";
 import { Alert, AlertDescription } from "@/app/components/ui/alert";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/app/components/ui/accordion";
-import { cn } from "@/app/components/ui/utils";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/app/components/ui/select";
 
 const BASE_SUBJECT = "Message du formulaire de Contact Client";
 
-const CHANNELS = [
-  { icon: Phone, title: "Téléphone", content: PHONE_DISPLAY, href: `tel:+${WHATSAPP_NUMBER}`, tone: "bg-primary text-primary-foreground" },
-  { icon: Mail, title: "E-mail", content: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}`, tone: "bg-sun text-ink" },
-  { icon: MapPin, title: "Adresse", content: ADDRESS, tone: "bg-secondary text-primary" },
-  { icon: Clock, title: "Horaires", content: "Du lundi au samedi, de 8h à 20h", tone: "bg-ink text-white" },
+const CHANNELS: { icon: typeof Phone; title: string; content: string; href?: string }[] = [
+  { icon: Phone, title: "Téléphone", content: PHONE_DISPLAY, href: `tel:+${WHATSAPP_NUMBER}` },
+  { icon: Mail, title: "E-mail", content: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` },
+  { icon: MapPin, title: "Adresse", content: ADDRESS },
+  { icon: Clock, title: "Horaires", content: "Du lundi au samedi, de 8h à 20h" },
 ];
 
-const TOPICS = [
-  { icon: ShoppingBag, label: "Commande" },
-  { icon: PenLine, label: "Personnalisation" },
-  { icon: Building2, label: "Entreprise" },
-  { icon: HelpCircle, label: "Autre" },
-];
+const TOPICS = ["Commande", "Personnalisation", "Entreprise", "Autre"];
 
 const FAQ = [
   {
@@ -181,199 +173,133 @@ export default function ContactPage() {
               </div>
             </Reveal>
 
-            <div className="mt-8 grid gap-3 sm:grid-cols-2">
-              {CHANNELS.map(({ icon: Icon, title, content, href, tone }, i) => {
-                const inner = (
-                  <>
-                    <span className={cn("grid size-11 shrink-0 place-items-center rounded-xl shadow-md transition-transform group-hover:scale-110 group-hover:-rotate-6", tone)}>
-                      <Icon className="size-5" />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block text-xs font-medium text-muted-foreground">{title}</span>
-                      <span className="mt-0.5 block break-words text-sm font-semibold text-foreground group-hover:text-primary">{content}</span>
-                    </span>
-                  </>
-                );
-                const cls = "group flex h-full items-start gap-3 rounded-2xl border bg-card p-4 shadow-sm transition-shadow hover:border-primary/40 hover:shadow-lg";
-                return (
-                  <Reveal key={title} index={i}>
-                    <Tilt>
-                      {href ? (
-                        <a href={href} className={cls}>{inner}</a>
-                      ) : (
-                        <div className={cls}>{inner}</div>
-                      )}
-                    </Tilt>
-                  </Reveal>
-                );
-              })}
-            </div>
-
-            <Reveal index={2} className="mt-3">
+            <Reveal index={2} className="mt-6">
+              <ul className="divide-y rounded-2xl border bg-card/80 backdrop-blur">
+                {CHANNELS.map(({ icon: Icon, title, content, href }) => (
+                  <li key={title}>
+                    {href ? (
+                      <a href={href} className="group flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-secondary/50">
+                        <Icon className="size-5 shrink-0 text-primary" />
+                        <span className="w-20 shrink-0 text-sm text-muted-foreground">{title}</span>
+                        <span className="min-w-0 break-words text-sm font-semibold group-hover:text-primary">{content}</span>
+                      </a>
+                    ) : (
+                      <div className="flex items-center gap-3 px-4 py-3.5">
+                        <Icon className="size-5 shrink-0 text-primary" />
+                        <span className="w-20 shrink-0 text-sm text-muted-foreground">{title}</span>
+                        <span className="min-w-0 break-words text-sm font-semibold">{content}</span>
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
               <a
                 href={whatsappLink("Bonjour Bénin Cadeau, j'aimerais avoir des informations sur vos offres et services.")}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group relative isolate flex items-center gap-4 overflow-hidden rounded-2xl bg-primary p-4 text-primary-foreground shadow-lg transition-shadow hover:shadow-xl sm:p-5"
+                className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
               >
-                <FlowLines className="-z-10" />
-                <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-sun text-ink shadow-md">
-                  <MessageCircle className="size-6" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-bold">Le plus rapide : WhatsApp</span>
-                  <span className="block text-sm text-primary-foreground/75">Commande, conseil ou suivi, écrivez-nous directement.</span>
-                </span>
-                <ArrowRight className="size-5 shrink-0 text-sun transition-transform group-hover:translate-x-1" />
+                <MessageCircle className="size-4" /> Plus rapide : écrivez-nous sur WhatsApp <ArrowRight className="size-4" />
               </a>
             </Reveal>
           </div>
 
           {/* Droite : formulaire */}
-          <Reveal index={1}>
-            <div className="relative">
-              <div aria-hidden="true" className="absolute -right-3 -top-3 -z-10 hidden size-full rounded-3xl bg-sun md:block" />
-              <div className="overflow-hidden rounded-3xl border bg-card shadow-2xl">
-                <div className="relative isolate overflow-hidden bg-primary px-6 py-6 text-primary-foreground md:px-8">
-                  <FlowLines className="-z-10" />
-                  <div className="absolute -right-16 -top-16 -z-10 size-48 rounded-full bg-sun/25 blur-2xl" />
-                  <div className="flex items-center gap-4">
-                    <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-sun text-ink shadow-md">
-                      <Send className="size-6" />
-                    </span>
-                    <div>
-                      <h2 className="text-xl font-bold">Envoyer un message</h2>
-                      <p className="text-sm text-primary-foreground/75">Nous vous répondons par e-mail dans les meilleurs délais.</p>
-                    </div>
+          <Reveal index={1} className="lg:sticky lg:top-[124px]">
+            <div className="rounded-2xl border bg-card p-6 shadow-lg md:p-8">
+              {sent ? (
+                <div className="flex flex-col items-center py-6 text-center">
+                  <img src="/illustrations/send-gift.svg" alt="" aria-hidden="true" className="w-56 animate-pop" />
+                  <h3 className="mt-2 flex items-center gap-2 text-xl font-bold">
+                    <CheckCircle2 className="size-6 text-emerald-600" /> Message envoyé
+                  </h3>
+                  <p className="mt-2 max-w-sm text-sm text-muted-foreground">
+                    Merci ! Un membre de l&apos;équipe Bénin Cadeau vous répond très rapidement par e-mail.
+                  </p>
+                  <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+                    <Button onClick={() => navigate("catalogue")}>
+                      Voir le catalogue <ArrowRight />
+                    </Button>
+                    <Button variant="outline" onClick={resetForm}>
+                      Nouveau message
+                    </Button>
                   </div>
                 </div>
+              ) : (
+                <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+                  <div>
+                    <h2 className="text-xl font-bold">Écrivez-nous</h2>
+                    <p className="mt-1 text-sm text-muted-foreground">Réponse par e-mail dans les meilleurs délais.</p>
+                  </div>
 
-                {sent ? (
-                  <div className="flex flex-col items-center px-6 py-10 text-center md:px-10">
-                    <div className="relative w-full max-w-xs">
-                      <div className="absolute inset-[8%] rounded-[46%_54%_42%_58%/52%_44%_56%_48%] bg-secondary" />
-                      <img src="/illustrations/send-gift.svg" alt="" aria-hidden="true" className="relative mx-auto w-full animate-pop" />
+                  {error && (
+                    <Alert variant="destructive">
+                      <AlertCircle />
+                      <AlertDescription>{error}</AlertDescription>
+                    </Alert>
+                  )}
+
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="grid gap-2">
+                      <Label htmlFor="contact-name">Nom complet</Label>
+                      <Input
+                        id="contact-name"
+                        required
+                        autoComplete="name"
+                        value={form.name}
+                        onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+                        placeholder="Kossi Adjovi"
+                        className="h-11"
+                      />
                     </div>
-                    <span className="-mt-4 grid size-14 animate-pop place-items-center rounded-full bg-sun text-ink shadow-lg ring-8 ring-card">
-                      <CheckCircle2 className="size-7" />
-                    </span>
-                    <h3 className="mt-4 text-2xl font-extrabold tracking-tight">Message envoyé !</h3>
-                    <p className="mt-2 max-w-sm text-sm text-muted-foreground">
-                      Merci pour votre message. Un membre de l&apos;équipe Bénin Cadeau reviendra vers vous très rapidement.
-                    </p>
-                    <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                      <Button variant="sun" size="lg" onClick={() => navigate("catalogue")}>
-                        Voir le catalogue <ArrowRight />
-                      </Button>
-                      <Button variant="outline" size="lg" onClick={resetForm}>
-                        Nouveau message
-                      </Button>
+                    <div className="grid gap-2">
+                      <Label htmlFor="contact-email">Adresse e-mail</Label>
+                      <Input
+                        id="contact-email"
+                        required
+                        type="email"
+                        autoComplete="email"
+                        value={form.email}
+                        onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+                        placeholder="kossi@exemple.bj"
+                        className="h-11"
+                      />
                     </div>
                   </div>
-                ) : (
-                  <form onSubmit={handleSubmit} className="flex flex-col gap-5 px-6 py-6 md:px-8 md:py-8">
-                    {error && (
-                      <Alert variant="destructive">
-                        <AlertCircle />
-                        <AlertDescription>{error}</AlertDescription>
-                      </Alert>
-                    )}
 
-                    <div className="grid gap-2">
-                      <Label>Votre demande concerne…</Label>
-                      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Sujet du message">
-                        {TOPICS.map(({ icon: Icon, label }) => {
-                          const active = topic === label;
-                          return (
-                            <button
-                              key={label}
-                              type="button"
-                              role="radio"
-                              aria-checked={active}
-                              onClick={() => setTopic(active ? null : label)}
-                              className={cn(
-                                "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-medium transition-all",
-                                active
-                                  ? "border-primary bg-primary text-primary-foreground shadow-md"
-                                  : "bg-background text-foreground hover:border-primary/50 hover:bg-secondary"
-                              )}
-                            >
-                              <Icon className={cn("size-4", active ? "text-sun" : "text-primary")} />
-                              {label}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="contact-topic">Sujet</Label>
+                    <Select value={topic ?? undefined} onValueChange={setTopic}>
+                      <SelectTrigger id="contact-topic" className="h-11 w-full">
+                        <SelectValue placeholder="Choisissez un sujet (facultatif)" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {TOPICS.map((t) => (
+                          <SelectItem key={t} value={t}>{t}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
 
-                    <div className="grid gap-4 sm:grid-cols-2">
-                      <div className="grid gap-2">
-                        <Label htmlFor="contact-name">
-                          Nom complet <span className="text-destructive">*</span>
-                        </Label>
-                        <div className="relative">
-                          <User className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-primary" />
-                          <Input
-                            id="contact-name"
-                            required
-                            autoComplete="name"
-                            value={form.name}
-                            onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-                            placeholder="Kossi Adjovi"
-                            className="h-11 rounded-xl bg-muted/40 pl-9"
-                          />
-                        </div>
-                      </div>
-                      <div className="grid gap-2">
-                        <Label htmlFor="contact-email">
-                          Adresse e-mail <span className="text-destructive">*</span>
-                        </Label>
-                        <div className="relative">
-                          <Mail className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-primary" />
-                          <Input
-                            id="contact-email"
-                            required
-                            type="email"
-                            autoComplete="email"
-                            value={form.email}
-                            onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-                            placeholder="kossi@exemple.bj"
-                            className="h-11 rounded-xl bg-muted/40 pl-9"
-                          />
-                        </div>
-                      </div>
-                    </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="contact-message">Message</Label>
+                    <Textarea
+                      id="contact-message"
+                      required
+                      rows={6}
+                      value={form.message}
+                      onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
+                      placeholder="Décrivez votre besoin : commande, personnalisation, devis d'entreprise…"
+                      className="resize-none"
+                    />
+                  </div>
 
-                    <div className="grid gap-2">
-                      <Label htmlFor="contact-message">
-                        Votre message <span className="text-destructive">*</span>
-                      </Label>
-                      <div className="relative">
-                        <PenLine className="pointer-events-none absolute left-3 top-3 size-4 text-primary" />
-                        <Textarea
-                          id="contact-message"
-                          required
-                          rows={7}
-                          value={form.message}
-                          onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
-                          placeholder="Décrivez votre besoin (commande personnalisée, livraison spéciale, devis d'entreprise...)"
-                          className="min-h-44 resize-none rounded-xl bg-muted/40 pl-9"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="flex flex-col-reverse items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
-                      <p className="text-xs text-muted-foreground">
-                        <span className="text-destructive">*</span> Champs obligatoires
-                      </p>
-                      <Button type="submit" variant="sun" size="xl" disabled={loading} className="w-full rounded-full px-8 shadow-lg sm:w-fit">
-                        {loading ? <Loader2 className="animate-spin" /> : <Send />}
-                        {loading ? "Envoi en cours..." : "Envoyer le message"}
-                      </Button>
-                    </div>
-                  </form>
-                )}
-              </div>
+                  <Button type="submit" size="xl" disabled={loading} className="w-full">
+                    {loading ? <Loader2 className="animate-spin" /> : <Send />}
+                    {loading ? "Envoi en cours…" : "Envoyer le message"}
+                  </Button>
+                </form>
+              )}
             </div>
           </Reveal>
         </Container>
