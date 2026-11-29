@@ -10,6 +10,7 @@ import NavigationLoader from "@/components/NavigationLoader";
 import { PwaRegister, FloatingInstall } from "@/components/InstallApp";
 import { PageBackdrop } from "@/components/decor";
 import CookieConsent from "@/components/CookieConsent";
+import Trackers from "@/components/Trackers";
 import { Toaster } from "sonner";
 import { Suspense } from "react";
 import { usePathname } from "next/navigation";
@@ -43,6 +44,7 @@ export default function ClientLayout({
           {!isLoginPage && <WhatsAppButton />}
           <FloatingInstall />
           <CookieConsent />
+          <Trackers />
           <Toaster
             position="top-center"
             toastOptions={{

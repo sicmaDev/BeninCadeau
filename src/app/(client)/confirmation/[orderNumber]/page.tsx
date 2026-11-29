@@ -1,4 +1,8 @@
 import React from "react";
+import type { Metadata } from "next";
+
+// Page personnelle : jamais indexée
+export const metadata: Metadata = { title: "Confirmation de commande | Bénin Cadeau", robots: { index: false, follow: false } };
 import { invoicePath, onOrderPaid } from "@/utils/invoice";
 import { notFound } from "next/navigation";
 import Link from "next/link";

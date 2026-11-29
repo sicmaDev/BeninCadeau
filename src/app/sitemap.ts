@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { prisma } from '../utils/db';
+import { OCCASIONS, toStringList } from '../utils/catalogue';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,8 +14,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/contact',
     '/politique-de-confidentialite',
     '/conditions-generales',
-    '/panier',
-    '/compte',
+    '/occasions',
+    '/entreprises',
+    '/faq',
+    '/blog',
+    '/suivi-commande',
   ].map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified: new Date(),
@@ -24,7 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const [products, categories] = await Promise.all([
       prisma.product.findMany({
         where: { active: true },
-        select: { slug: true, updatedAt: true },
+        select: { slug: true, updatedAt: true, occasions: true },
       }),
       prisma.category.findMany({
         where: { active: true },
@@ -42,7 +46,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: category.updatedAt,
     }));
 
-    return [...staticPages, ...categoryUrls, ...productUrls];
+    // Pages occasion qui contiennent au moins un produit
+    const occasionUrls: MetadataRoute.Sitemap = OCCASIONS.filter((o) =>
+      products.some((p) => toStringList(p.occasions).includes(o.slug))
+    ).map((o) => ({ url: `${baseUrl}/occasions/${o.slug}`, lastModified: new Date() }));
+
+    const posts = await prisma.blogPost.findMany({ where: { published: true }, select: { slug: true, updatedAt: true } });
+    const blogUrls: MetadataRoute.Sitemap = posts.map((p) => ({ url: `${baseUrl}/blog/${p.slug}`, lastModified: p.updatedAt }));
+
+    return [...staticPages, ...categoryUrls, ...occasionUrls, ...productUrls, ...blogUrls];
   } catch (error) {
     console.error('Impossible de charger les URLs dynamiques du sitemap:', error);
     return staticPages;
