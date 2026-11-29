@@ -204,7 +204,7 @@ export default async function OrderConfirmationPage({ params, searchParams }: Pa
   return (
     <div>
       <PageHeader
-        art="payment"
+        art="payment-information"
         crumbs={[{ label: "Confirmation" }]}
         title={statusUi.title}
         description={

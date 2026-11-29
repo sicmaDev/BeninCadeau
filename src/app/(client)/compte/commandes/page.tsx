@@ -217,7 +217,7 @@ export default function OrdersHistoryPage() {
       return (
         <div>
           <PageHeader
-            art="account"
+            art="checking-boxes"
             crumbs={[{ label: "Mes commandes" }]}
             title="Suivre mes commandes"
             description="Saisissez l'e-mail utilisé pour recevoir un code temporaire."
@@ -314,7 +314,7 @@ export default function OrdersHistoryPage() {
     return (
       <div>
         <PageHeader
-          art="account"
+          art="checking-boxes"
           crumbs={[{ label: "Mes commandes" }]}
           title="Mes commandes"
           description="Connectez-vous pour consulter votre historique d'achats."
@@ -474,7 +474,7 @@ export default function OrdersHistoryPage() {
   return (
     <div>
       <PageHeader
-        art="account"
+        art="checking-boxes"
         crumbs={[{ label: "Mon compte", page: "account" }, { label: "Mes commandes" }]}
         title="Mes commandes"
         description={

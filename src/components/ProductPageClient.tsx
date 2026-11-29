@@ -52,6 +52,7 @@ export default function ProductPageClient({ product, relatedProducts }: Props) {
   return (
     <div className="pb-24 lg:pb-0">
       <PageHeader
+        art="gift"
         crumbs={[
           { label: "Catalogue", page: "catalogue" },
           ...(product.categoryName ? [{ label: product.categoryName, page: "catalogue" as const, params: { category: product.category } }] : []),

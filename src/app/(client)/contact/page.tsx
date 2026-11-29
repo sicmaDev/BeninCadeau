@@ -82,7 +82,7 @@ export default function ContactPage() {
   return (
     <>
       <PageHeader
-        art="chat"
+        art="contact-us"
         crumbs={[{ label: "Contact" }]}
         title="Contactez-nous"
         description="Une question sur un produit, une commande sur mesure ou un devis d'entreprise ? Notre équipe vous répond rapidement."

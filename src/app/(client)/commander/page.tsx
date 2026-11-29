@@ -167,7 +167,7 @@ export default function CheckoutPage() {
   return (
     <div className="pb-36 lg:pb-0">
       <PageHeader
-        art="payment"
+        art="mobile-payments"
         crumbs={[{ label: "Panier", page: "cart" }, { label: "Commande" }]}
         title="Finaliser la commande"
         description="Renseignez vos coordonnées, votre zone de livraison et votre moyen de paiement."

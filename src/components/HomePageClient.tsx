@@ -20,7 +20,7 @@ import {
 import type { Product } from "@/lib/context";
 import { useRouter } from "@/lib/context";
 import ProductCard, { formatPrice } from "@/components/ProductCard";
-import { GiftsIllustration, FlowLines, BlueBackdrop, Star, DeliveryIllustration } from "@/components/decor";
+import { GiftsIllustration, FlowLines, BlueBackdrop, Star } from "@/components/decor";
 import { Button } from "@/app/components/ui/button";
 import { Badge } from "@/app/components/ui/badge";
 import { Card, CardContent } from "@/app/components/ui/card";
@@ -354,39 +354,89 @@ function Personalization({ products }: { products: Product[] }) {
   );
 }
 
+// Flèche courbe en pointillés qui relie deux étapes.
+function StepArrow({ vertical = false, flip = false }: { vertical?: boolean; flip?: boolean }) {
+  if (vertical) {
+    return (
+      <svg viewBox="0 0 80 70" aria-hidden="true" className="mx-auto -my-2 h-16 w-20 md:hidden">
+        <path
+          d={flip ? "M20 4 C 70 20, 70 46, 40 60" : "M60 4 C 10 20, 10 46, 40 60"}
+          fill="none"
+          strokeWidth="2.5"
+          strokeDasharray="6 6"
+          strokeLinecap="round"
+          className="stroke-primary/50"
+        />
+        <path d="M32 54 L40 62 L48 52" fill="none" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="stroke-primary/70" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 120 60" aria-hidden="true" className="absolute -right-[4.75rem] top-1/2 z-10 hidden w-24 -translate-y-1/2 md:block">
+      <path
+        d={flip ? "M6 44 C 40 70, 80 70, 108 34" : "M6 16 C 40 -10, 80 -10, 108 26"}
+        fill="none"
+        strokeWidth="2.5"
+        strokeDasharray="6 6"
+        strokeLinecap="round"
+        className="stroke-primary/50"
+      />
+      <path
+        d={flip ? "M100 30 L109 33 L111 23" : "M100 30 L109 27 L111 37"}
+        fill="none"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="stroke-primary/70"
+      />
+    </svg>
+  );
+}
+
 function HowItWorks() {
   const steps = [
-    { icon: ShoppingBag, title: "Choisissez", text: "Par occasion, par budget ou avec la recherche." },
-    { icon: CreditCard, title: "Payez", text: "MTN MoMo, Moov Money ou carte bancaire via FedaPay." },
-    { icon: PackageCheck, title: "Recevez", text: "Livraison à l'adresse indiquée, suivi avec votre numéro de commande." },
+    { icon: ShoppingBag, art: "window-shopping", title: "Choisissez", text: "Par occasion, par budget ou avec la recherche. Ajoutez votre message si le cadeau est personnalisable." },
+    { icon: CreditCard, art: "credit-card-payment", title: "Payez", text: "MTN MoMo, Moov Money ou carte bancaire via FedaPay, en toute sécurité." },
+    { icon: PackageCheck, art: "free-shipping", title: "Recevez", text: "Livraison en 24h à Cotonou, 48h ailleurs. Suivez votre colis avec votre numéro." },
   ];
   return (
-    <section className="relative overflow-hidden border-y bg-secondary/60 py-10 md:py-14">
+    <section className="relative overflow-hidden border-y bg-secondary/50 py-12 md:py-16">
       <svg viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true" className="pointer-events-none absolute inset-0 size-full">
-        <path d="M-20 300 C 300 180, 600 380, 900 260 S 1300 120, 1460 200" fill="none" strokeWidth="2" className="stroke-sun/50" />
-        <path d="M-20 340 C 320 220, 620 420, 920 300 S 1320 160, 1460 240" fill="none" strokeWidth="1.5" strokeDasharray="6 10" className="stroke-primary/15" />
+        <path d="M-20 320 C 300 200, 600 400, 900 280 S 1300 140, 1460 220" fill="none" strokeWidth="2" className="stroke-sun/50" />
       </svg>
-      <Container className="relative grid items-center gap-8 lg:grid-cols-[1fr_340px]">
-        <div>
-          <SectionHeader title="Comment ça marche" description="Commander prend moins de deux minutes." />
-          <div className="grid gap-4 md:grid-cols-3">
-            {steps.map(({ icon: Icon, title, text }, i) => (
-              <Card key={title} className="gap-0 py-5 shadow-sm">
-                <CardContent className="flex gap-4 px-5 md:flex-col md:gap-3">
-                  <span className="relative grid size-11 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
-                    <Icon className="size-5" />
-                    <span className="absolute -right-2 -top-2 grid size-5 place-items-center rounded-full bg-sun text-[11px] font-bold text-ink">{i + 1}</span>
-                  </span>
-                  <div>
-                    <p className="font-semibold">{title}</p>
-                    <p className="mt-1 text-sm text-muted-foreground">{text}</p>
+      <Container className="relative">
+        <SectionHeader className="justify-center text-center" title="Comment ça marche" description="Trois étapes, moins de deux minutes." />
+        <div className="grid md:grid-cols-3 md:gap-20">
+          {steps.map(({ icon: Icon, art, title, text }, i) => (
+            <div key={title} className="relative">
+              <div className="relative overflow-hidden rounded-2xl border bg-card p-6 shadow-sm md:h-full">
+                <img
+                  src={`/illustrations/${art}.svg`}
+                  alt=""
+                  aria-hidden="true"
+                  loading="lazy"
+                  className="pointer-events-none absolute -bottom-10 -right-12 w-48 opacity-[0.13]"
+                />
+                <div className="relative">
+                  <div className="flex items-center gap-3">
+                    <span className="grid size-12 place-items-center rounded-xl bg-primary text-primary-foreground shadow-md">
+                      <Icon className="size-6" />
+                    </span>
+                    <span className="text-4xl font-extrabold text-sun">0{i + 1}</span>
                   </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+                  <p className="mt-4 text-lg font-bold">{title}</p>
+                  <p className="mt-1 max-w-[16rem] text-sm text-muted-foreground">{text}</p>
+                </div>
+              </div>
+              {i < steps.length - 1 && (
+                <>
+                  <StepArrow flip={i % 2 === 1} />
+                  <StepArrow vertical flip={i % 2 === 1} />
+                </>
+              )}
+            </div>
+          ))}
         </div>
-        <DeliveryIllustration className="mx-auto hidden w-full max-w-xs lg:block" />
       </Container>
     </section>
   );
@@ -418,7 +468,7 @@ function Corporate() {
             </a>
           </Button>
         </div>
-        <GiftsIllustration onDark className="hidden w-full lg:block" />
+        <img src="/illustrations/work-anniversary.svg" alt="" aria-hidden="true" loading="lazy" className="hidden w-full lg:block" />
       </div>
     </Container>
   );

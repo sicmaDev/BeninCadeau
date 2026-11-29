@@ -12,38 +12,21 @@ import {
 } from "@/app/components/ui/breadcrumb";
 import { cn } from "@/app/components/ui/utils";
 import { useRouter, type PageName } from "@/lib/context";
-import {
-  BlueBackdrop,
-  Star,
-  BalloonsIllustration,
-  GiftsIllustration,
-  DeliveryIllustration,
-  ChatIllustration,
-  BagIllustration,
-  PaymentIllustration,
-  AccountIllustration,
-} from "./decor";
+import { BlueBackdrop, Star } from "./decor";
 
-export type BannerArt = "gifts" | "delivery" | "chat" | "bag" | "payment" | "account";
-
-// Illustration de droite propre à chaque page.
-function BannerArtwork({ art }: { art: BannerArt }) {
-  const cls = "absolute bottom-14 right-[3%] hidden w-48 lg:block xl:right-[7%]";
-  switch (art) {
-    case "delivery":
-      return <DeliveryIllustration className={cls} />;
-    case "chat":
-      return <ChatIllustration className={cls} />;
-    case "bag":
-      return <BagIllustration className={cls} />;
-    case "payment":
-      return <PaymentIllustration className={cls} />;
-    case "account":
-      return <AccountIllustration className={cls} />;
-    default:
-      return <GiftsIllustration onDark className="absolute bottom-12 right-[3%] hidden w-44 lg:block xl:right-[7%]" />;
-  }
-}
+// Illustrations Storyset (public/illustrations), recolorées aux couleurs de la marque.
+export type BannerArt =
+  | "gifts"
+  | "gift"
+  | "send-gift"
+  | "delivery"
+  | "contact-us"
+  | "shopping-bag"
+  | "mobile-payments"
+  | "payment-information"
+  | "account"
+  | "checking-boxes"
+  | "team-spirit";
 
 // Briques de mise en page communes à toutes les pages client :
 // même largeur, même en-tête, mêmes titres de section, mêmes états vides.
@@ -79,8 +62,12 @@ export function PageHeader({
   return (
     <section className="relative isolate overflow-hidden text-primary-foreground">
       <BlueBackdrop />
-      {art === "gifts" && <BalloonsIllustration className="absolute bottom-10 left-[4%] hidden w-20 lg:block xl:left-[8%]" />}
-      <BannerArtwork art={art} />
+      <img
+        src={`/illustrations/${art}.svg`}
+        alt=""
+        aria-hidden="true"
+        className="absolute bottom-12 right-[2%] hidden h-[72%] max-w-[320px] object-contain drop-shadow-2xl lg:block xl:right-[5%]"
+      />
       <Star className="absolute left-[22%] top-8 hidden size-4 text-sun/70 md:block" />
       <Star className="absolute right-[24%] top-12 hidden size-3 text-white/50 md:block" />
       <Star className="absolute bottom-16 left-[30%] hidden size-3 text-white/40 md:block" />

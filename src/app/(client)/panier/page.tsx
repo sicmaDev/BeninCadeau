@@ -89,7 +89,7 @@ export default function CartPage() {
     return (
       <div>
         <PageHeader
-          art="bag"
+          art="shopping-bag"
           crumbs={[{ label: "Panier" }]}
           title="Mon panier"
           description="Retrouvez ici les cadeaux que vous avez sélectionnés."
@@ -155,7 +155,7 @@ export default function CartPage() {
   return (
     <div className="pb-36 lg:pb-0">
       <PageHeader
-        art="bag"
+        art="shopping-bag"
         crumbs={[{ label: "Panier" }]}
         title="Mon panier"
         description={`${itemCount} article${itemCount > 1 ? "s" : ""} prêt${itemCount > 1 ? "s" : ""} à offrir`}
