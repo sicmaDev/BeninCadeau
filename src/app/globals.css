@@ -1,6 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
 @import url('https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css');
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&display=swap');
 @import "tailwindcss";
 
 @custom-variant dark (&:is(.dark *));
@@ -13,29 +13,29 @@
 
   /* ── Admin & Core variables ── */
   --font-size: 16px;
-  --background: #FFFDF7;
-  --foreground: #111827;
+  --background: #FFFFFF;
+  --foreground: #0F1535;
   --card: #ffffff;
-  --card-foreground: #111827;
+  --card-foreground: #0F1535;
   --popover: #ffffff;
-  --popover-foreground: #111827;
+  --popover-foreground: #0F1535;
   --primary: #1A2B6D;
   --primary-foreground: #ffffff;
-  --secondary: #FFF3DC;
+  --secondary: #FFF4D1;
   --secondary-foreground: #1A2B6D;
-  --muted: #F5F0E8;
-  --muted-foreground: #6B7280;
-  --accent: #F5A623;
+  --muted: #F6F4EF;
+  --muted-foreground: #62677F;
+  --accent: #F1EEE6;
   --accent-foreground: #1A2B6D;
   --destructive: #D4352B;
   --destructive-foreground: #ffffff;
-  --border: rgba(26, 43, 109, 0.12);
-  --input: transparent;
-  --input-background: #F5F0E8;
+  --border: #E6E2D8;
+  --input: #DDD8CC;
+  --input-background: #FFFFFF;
   --switch-background: #cbced4;
   --font-weight-medium: 500;
   --font-weight-normal: 400;
-  --ring: #F5A623;
+  --ring: #F7BE14;
   --chart-1: #F5A623;
   --chart-2: #1A2B6D;
   --chart-3: #D4352B;
@@ -95,25 +95,33 @@
   --font-inter: var(--font-inter);
   --font-montserrat: var(--font-montserrat);
   --font-poppins: 'Poppins', sans-serif;
-  --font-display: 'Fraunces', Georgia, serif;
-  --font-body: 'DM Sans', system-ui, sans-serif;
+  --font-display: 'Figtree', system-ui, sans-serif;
+  --font-body: 'Figtree', system-ui, sans-serif;
 
-  /* ── Brand colours (bc-*) ── */
-  --color-bc-bg: #FAFAFA;
-  --color-bc-purple: #2A1160;
-  --color-bc-purpleDark: #1E0A47;
-  --color-bc-purpleLight: #F4EFFF;
-  --color-bc-yellow: #F7BD0D;
-  --color-bc-gold: #D4AF37;
-  --color-bc-goldDark: #AA7C11;
-  --color-bc-goldLight: #FFFBEA;
-  --color-bc-heading: #18181B;
-  --color-bc-navy: #0F172A;
-  --color-bc-navyDark: #020617;
-  --color-bc-blueLight: #F0F9FF;
-  --color-bc-pinkLight: #FFF1F2;
-  --color-bc-greenLight: #F0FDF4;
-  --color-bc-cream: #FEFCE8;
+  /* ── Bénin Cadeau : couleurs tirées du logo ── */
+  --color-ink: #0A0F35;
+  --color-ink-2: #131B52;
+  --color-navy: #1A2B6D;
+  --color-royal: #2733A8;
+  --color-sun: #F7BE14;
+  --color-sun-deep: #E5A600;
+  --color-sun-soft: #FFF1BF;
+  --color-ribbon: #E0352B;
+  --color-paper: #FBF7EE;
+  --color-sand: #F2EBDD;
+
+  --animate-marquee: marquee 38s linear infinite;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-float-slow: float 9s ease-in-out infinite 1.2s;
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes float {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -14px; }
+  }
 
   /* ── Admin Template colours ── */
   --color-admin-primary: #1A2B6D;
@@ -171,64 +179,17 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
-/* ── Utility class for gradients ── */
-@utility bg-yellow-gradient {
-  background: linear-gradient(135deg, #F7BD0D 0%, #F5C63C 100%);
-}
-
-@utility bg-gold-gradient {
-  background: linear-gradient(135deg, #F7BD0D 0%, #D4AF37 50%, #AA7C11 100%);
-}
-
-@utility bg-purple-gradient {
-  background: linear-gradient(135deg, #2A1160 0%, #44286A 100%);
-}
-
-@utility bg-dark-gradient {
-  background: linear-gradient(135deg, #020617 0%, #0F172A 100%);
-}
-
-/* ── Glassmorphism utilities ── */
-@utility glass-panel {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(228, 228, 231, 0.4);
-}
-
-@utility glass-panel-dark {
-  background: rgba(15, 23, 42, 0.9);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-}
-
-@utility text-gold-gradient {
-  background: linear-gradient(135deg, #F7BD0D 0%, #D4AF37 50%, #AA7C11 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-@utility border-gold-shimmer {
-  border-image: linear-gradient(90deg, transparent, #D4AF37, transparent) 1;
-}
-
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
 
   body {
-    @apply bg-background text-foreground;
-    font-family: 'DM Sans', system-ui, sans-serif;
+    @apply bg-background text-foreground font-body;
   }
 
-  .font-display {
-    font-family: 'Fraunces', Georgia, serif;
-  }
-
-  .font-body {
-    font-family: 'DM Sans', system-ui, sans-serif;
+  ::selection {
+    @apply bg-sun text-ink;
   }
 
   ::-webkit-scrollbar {
@@ -253,50 +214,5 @@
     font-size: var(--font-size);
   }
 
-  h1 {
-    font-size: var(--text-2xl);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.5;
-  }
-
-  h2 {
-    font-size: var(--text-xl);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.5;
-  }
-
-  h3 {
-    font-size: var(--text-lg);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.5;
-  }
-
-  h4 {
-    font-size: var(--text-base);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.5;
-  }
-
-  label {
-    font-size: var(--text-base);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.5;
-  }
-
-  button {
-    font-size: var(--text-base);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.5;
-  }
-
-  input {
-    font-size: var(--text-base);
-    font-weight: var(--font-weight-normal);
-    line-height: 1.5;
-  }
 }
 
-/* Override Tailwind container max-width for a wider and more immersive layout on desktop screens */
-.max-w-7xl {
-  max-width: 1440px !important;
-}

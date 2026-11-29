@@ -1,237 +1,164 @@
 "use client";
 
-import { MapPin, Heart, Star, Users, Gift, Truck, Sparkles, Home } from "lucide-react";
+import { ArrowRight, Briefcase, Check, CreditCard, Gift, MapPin, MessageCircle, Sparkles, Truck } from "lucide-react";
 import { useRouter } from "@/lib/context";
-import { motion } from "framer-motion";
+import { ADDRESS, whatsappLink } from "@/components/brand";
+import { Container, PageHeader, SectionHeader } from "@/components/site";
+import { Button } from "@/app/components/ui/button";
+import { Badge } from "@/app/components/ui/badge";
+import { Card, CardContent } from "@/app/components/ui/card";
+
+const VALUES = [
+  {
+    icon: Gift,
+    title: "Sélection soignée",
+    desc: "Chaque produit de notre catalogue est sélectionné pour sa qualité et son caractère unique. Pas de produits génériques, que des cadeaux qui marquent.",
+  },
+  {
+    icon: Truck,
+    title: "Livraison rapide",
+    desc: "Livraison en 24h à Cotonou et sous 48h partout au Bénin. Parce qu'un cadeau urgent ne doit jamais être en retard.",
+  },
+  {
+    icon: Sparkles,
+    title: "Personnalisation",
+    desc: "Ajoutez un message personnel, un prénom à graver ou une couleur souhaitée. Chaque cadeau devient unique.",
+  },
+];
+
+const FACTS = [
+  { icon: MapPin, title: "Basés à Cotonou", text: ADDRESS },
+  { icon: Truck, title: "Livraison au Bénin", text: "24h à Cotonou, 48h ailleurs, emballage soigné" },
+  { icon: CreditCard, title: "Paiement mobile", text: "FedaPay : MTN MoMo, Moov Money ou carte" },
+  { icon: Briefcase, title: "Entreprises", text: "Goodies et cadeaux d'entreprise sur mesure" },
+];
 
 export default function AboutPage() {
   const { navigate } = useRouter();
 
   return (
-    <div className="font-body">
-      {/* Banner */}
-      <section className="relative h-[250px] sm:h-[300px] flex items-center justify-center overflow-hidden">
-        <div className="absolute inset-0 z-0">
-          <motion.img
-            initial={{ scale: 1.15, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 1.2, ease: "easeOut" }}
-            src="/images/about_banner.png"
-            alt="À propos"
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/60 to-black/80" />
-        </div>
-        <div className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 text-center text-white">
-          <motion.h1
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold mb-3 sm:mb-4 tracking-tight"
-          >
-            À propos
-          </motion.h1>
+    <>
+      <PageHeader
+        crumbs={[{ label: "À propos" }]}
+        title="À propos de Bénin Cadeau"
+        description="Depuis Cotonou, nous vous aidons à faire plaisir avec des cadeaux soigneusement choisis, emballés et livrés."
+      />
 
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            className="flex items-center justify-center gap-3 text-base sm:text-lg font-medium text-white mb-3 sm:mb-4 drop-shadow-sm"
-          >
-            <button
-              onClick={() => navigate("home")}
-              className="hover:opacity-85 transition-opacity cursor-pointer flex items-center"
-              aria-label="Accueil"
-            >
-              <Home size={20} className="fill-current text-white" />
-            </button>
-            <span className="text-white/80 font-normal">/</span>
-            <span className="text-white font-semibold">À propos</span>
-          </motion.div>
+      {/* Histoire */}
+      <Container className="py-6 md:py-8">
+        <Card className="gap-0 overflow-hidden p-0 md:grid md:grid-cols-2">
+          <div className="aspect-[16/10] bg-muted md:aspect-auto">
+            <img
+              src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=1200&auto=format&fit=crop&q=80"
+              alt="Coffret cadeau Bénin Cadeau"
+              className="size-full object-cover"
+            />
+          </div>
+          <CardContent className="flex flex-col justify-center gap-4 p-6 md:p-10">
+            <Badge variant="secondary" className="w-fit">
+              <Gift /> Notre mission
+            </Badge>
+            <h2 className="text-2xl font-bold tracking-tight md:text-3xl">Rendre chaque occasion inoubliable</h2>
+            <div className="space-y-3 text-muted-foreground">
+              <p>
+                Bénin Cadeau est née d&apos;une conviction simple : offrir un cadeau doit être une expérience agréable,
+                accessible et mémorable. Nous sélectionnons nos produits pour leur qualité, leur originalité et leur
+                signification.
+              </p>
+              <p>
+                Notre équipe se charge de l&apos;emballage et de la livraison de vos cadeaux avec le plus grand soin, pour
+                que chaque boîte déballée soit un moment de joie.
+              </p>
+            </div>
+            <ul className="space-y-2 text-sm">
+              {["Cadeaux pour toutes les occasions", "Personnalisation : prénom, date ou message", "Solutions sur mesure pour les entreprises"].map((t) => (
+                <li key={t} className="flex items-center gap-2">
+                  <Check className="size-4 text-primary" /> {t}
+                </li>
+              ))}
+            </ul>
+            <Button className="w-fit" onClick={() => navigate("catalogue")}>
+              Découvrir nos cadeaux <ArrowRight />
+            </Button>
+          </CardContent>
+        </Card>
+      </Container>
 
-          <motion.p
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-            className="text-white/85 text-xs sm:text-sm md:text-base font-medium max-w-xl mx-auto opacity-95 tracking-wide"
-          >
-            Qui sommes-nous ?
-          </motion.p>
-        </div>
+      {/* Valeurs */}
+      <section className="border-y bg-muted/60 py-10 md:py-12">
+        <Container>
+          <SectionHeader title="Ce qui nous différencie" description="Trois engagements pris pour chaque commande." />
+          <div className="grid gap-4 md:grid-cols-3">
+            {VALUES.map(({ icon: Icon, title, desc }) => (
+              <Card key={title} className="gap-0 py-5">
+                <CardContent className="flex flex-col gap-3 px-5">
+                  <span className="grid size-11 place-items-center rounded-lg bg-primary text-primary-foreground">
+                    <Icon className="size-5" />
+                  </span>
+                  <p className="font-semibold">{title}</p>
+                  <p className="text-sm text-muted-foreground">{desc}</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </Container>
       </section>
 
-      {/* Description Intro (under banner) */}
-      <motion.section
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.5 }}
-        className="py-12 bg-card border-b border-border"
-      >
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
-          <h2 className="font-display text-2xl sm:text-3xl font-semibold text-primary mb-4">
-            L'art d'offrir, <span className="text-accent italic">made in Bénin</span>
-          </h2>
-          <p className="text-foreground/80 text-lg leading-relaxed font-light">
-            Bénin Cadeau est née d'une conviction simple : offrir un cadeau doit être une expérience agréable,
-            accessible et mémorable. Depuis Cotonou, nous aidons des centaines de personnes à exprimer
-            leur affection à travers des cadeaux soigneusement choisis.
-          </p>
-        </div>
-      </motion.section>
-
-      {/* Stats */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16">
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
-          variants={{
-            hidden: {},
-            visible: { transition: { staggerChildren: 0.1 } }
-          }}
-          className="grid grid-cols-2 sm:grid-cols-4 gap-6"
-        >
-          {[
-            { icon: <Users size={24} />, value: "500+", label: "Clients satisfaits" },
-            { icon: <Star size={24} />, value: "4.9/5", label: "Note moyenne" },
-            { icon: <Heart size={24} />, value: "1 200+", label: "Cadeaux livrés" },
-            { icon: <MapPin size={24} />, value: "8+", label: "Zones de livraison" },
-          ].map(({ icon, value, label }) => (
-            <motion.div
-              key={label}
-              variants={{
-                hidden: { opacity: 0, y: 20 },
-                visible: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 100, damping: 12 } }
-              }}
-              whileHover={{ y: -5, transition: { duration: 0.2 } }}
-              className="text-center bg-card border border-border rounded-2xl p-6 hover:shadow-premium transition-all duration-300"
-            >
-              <div className="w-12 h-12 bg-secondary rounded-xl flex items-center justify-center mx-auto mb-3 text-primary">
-                {icon}
-              </div>
-              <p className="font-display text-2xl font-bold text-primary">{value}</p>
-              <p className="text-muted-foreground text-xs mt-1">{label}</p>
-            </motion.div>
+      {/* Infos pratiques */}
+      <Container className="pt-10 md:pt-12">
+        <SectionHeader title="En pratique" description="L'essentiel à savoir avant de commander." />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {FACTS.map(({ icon: Icon, title, text }) => (
+            <Card key={title} className="gap-0 py-4">
+              <CardContent className="flex items-start gap-3 px-4">
+                <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-secondary text-primary">
+                  <Icon className="size-5" />
+                </span>
+                <div>
+                  <p className="font-semibold">{title}</p>
+                  <p className="mt-0.5 text-sm text-muted-foreground">{text}</p>
+                </div>
+              </CardContent>
+            </Card>
           ))}
-        </motion.div>
-      </section>
-
-      {/* Mission */}
-      <section className="bg-secondary py-16 overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-2 gap-12 items-center">
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-          >
-            <p className="text-accent font-semibold text-sm uppercase tracking-wider mb-3">Notre mission</p>
-            <h2 className="font-display text-3xl font-semibold text-primary leading-tight mb-6">
-              Rendre chaque occasion inoubliable
-            </h2>
-            <div className="space-y-4 text-muted-foreground text-sm leading-relaxed">
-              <p>
-                Chez Bénin Cadeau, nous croyons que chaque cadeau est une occasion de créer un souvenir
-                durable. C'est pourquoi nous sélectionsons soigneusement nos produits pour garantir
-                qualité, originalité et signification.
-              </p>
-              <p>
-                Notre équipe passionnée se charge de l'emballage et de la livraison de vos cadeaux
-                avec le plus grand soin, pour que chaque boîte déballée soit un moment de joie pure.
-              </p>
-              <p>
-                Nous proposons aussi des solutions sur mesure pour les entreprises — goodies personnalisés,
-                cadeaux d'entreprise et récompenses collaborateurs.
-              </p>
-            </div>
-            <button
-              onClick={() => navigate("catalogue")}
-              className="mt-6 inline-flex items-center gap-2 bg-primary text-white font-bold px-5 py-3 rounded-xl hover:bg-primary/90 transition-colors text-sm cursor-pointer"
-            >
-              Découvrir nos cadeaux
-            </button>
-          </motion.div>
-          
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="grid grid-cols-2 gap-4"
-          >
-            <div className="rounded-2xl overflow-hidden aspect-[3/4] bg-muted shadow-lg">
-              <img
-                src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=400&h=500&fit=crop&auto=format"
-                alt="Coffret cadeau Bénin Cadeau"
-                className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
-              />
-            </div>
-            <div className="rounded-2xl overflow-hidden aspect-square bg-muted shadow-lg mt-8">
-              <img
-                src="https://images.unsplash.com/photo-1713998525908-69c60daae07d?w=400&h=400&fit=crop&auto=format"
-                alt="Bouquet et parfum"
-                className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
-              />
-            </div>
-          </motion.div>
         </div>
-      </section>
+      </Container>
 
-      {/* Values */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-12"
-        >
-          <p className="text-accent font-semibold text-sm uppercase tracking-wider mb-2">Nos engagements</p>
-          <h2 className="font-display text-3xl font-semibold text-primary">Ce qui nous différencie</h2>
-        </motion.div>
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
-          variants={{
-            hidden: {},
-            visible: { transition: { staggerChildren: 0.12 } }
-          }}
-          className="grid sm:grid-cols-3 gap-6"
-        >
-          {[
-            {
-              icon: <Gift size={32} className="text-accent mx-auto mb-4" />,
-              title: "Sélection curatée",
-              desc: "Chaque produit dans notre catalogue est sélectionné pour sa qualité et son caractère unique. Pas de produits génériques — que des cadeaux qui marquent.",
-            },
-            {
-              icon: <Truck size={32} className="text-accent mx-auto mb-4" />,
-              title: "Livraison express",
-              desc: "Livraison le jour-même ou le lendemain à Cotonou. Parce qu'un cadeau urgent ne doit jamais être en retard.",
-            },
-            {
-              icon: <Sparkles size={32} className="text-accent mx-auto mb-4" />,
-              title: "Personnalisation",
-              desc: "Ajoutez un message personnel, un prénom à graver ou une couleur souhaitée. Chaque cadeau devient unique.",
-            },
-          ].map(({ icon, title, desc }) => (
-            <motion.div
-              key={title}
-              variants={{
-                hidden: { opacity: 0, y: 25 },
-                visible: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 90, damping: 12 } }
-              }}
-              whileHover={{ y: -8, transition: { duration: 0.2 } }}
-              className="bg-card border border-border rounded-2xl p-6 text-center hover:shadow-premium transition-all duration-300"
+      {/* CTA */}
+      <Container className="py-10 md:py-12">
+        <div className="flex flex-col gap-6 rounded-2xl bg-primary p-6 text-primary-foreground md:flex-row md:items-center md:justify-between md:p-10">
+          <div className="flex gap-4">
+            <span className="hidden size-12 shrink-0 place-items-center rounded-xl bg-sun text-primary sm:grid">
+              <Gift className="size-6" />
+            </span>
+            <div>
+              <h2 className="text-xl font-bold md:text-2xl">Prêt à faire plaisir ?</h2>
+              <p className="mt-1 max-w-xl text-sm text-primary-foreground/75 md:text-base">
+                Parcourez notre catalogue ou écrivez-nous sur WhatsApp pour une demande sur mesure.
+              </p>
+            </div>
+          </div>
+          <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
+            <Button variant="sun" size="lg" onClick={() => navigate("catalogue")}>
+              Voir le catalogue <ArrowRight />
+            </Button>
+            <Button
+              variant="outline"
+              size="lg"
+              className="border-primary-foreground/30 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground"
+              asChild
             >
-              {icon}
-              <h3 className="font-display text-lg font-semibold text-primary mb-3">{title}</h3>
-              <p className="text-muted-foreground text-sm leading-relaxed">{desc}</p>
-            </motion.div>
-          ))}
-        </motion.div>
-      </section>
-    </div>
+              <a
+                href={whatsappLink("Bonjour Bénin Cadeau, j'aimerais avoir des informations sur vos cadeaux.")}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <MessageCircle /> WhatsApp
+              </a>
+            </Button>
+          </div>
+        </div>
+      </Container>
+    </>
   );
 }

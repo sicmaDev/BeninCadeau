@@ -1,7 +1,25 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { User, Lock, Eye, EyeOff, LogOut, CheckCircle, Loader2 } from "lucide-react";
+import { LogOut, CheckCircle2, Loader2, Package, ArrowRight, UserRound, Phone, MapPin, Search } from "lucide-react";
+import { Container, PageHeader } from "@/components/site";
+import { Button } from "@/app/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/app/components/ui/card";
+import { Input } from "@/app/components/ui/input";
+import { Label } from "@/app/components/ui/label";
+import { Separator } from "@/app/components/ui/separator";
+import { Skeleton } from "@/app/components/ui/skeleton";
+import { Avatar, AvatarFallback } from "@/app/components/ui/avatar";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/app/components/ui/alert-dialog";
 import { useAuth, useRouter } from "@/lib/context";
 import { toast } from "sonner";
 
@@ -72,144 +90,209 @@ export default function AccountPage() {
     }
   };
 
-  if (loading) {
+  if (loading || !user) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <div className="text-center">
-          <Loader2 size={32} className="animate-spin text-primary mx-auto mb-3" />
-          <p className="text-xs text-muted-foreground">Chargement...</p>
-        </div>
+      <div>
+        <PageHeader
+          art="account"
+          crumbs={[{ label: "Mon compte" }]}
+          title="Mon compte"
+          description={loading ? "Chargement de votre espace client..." : "Redirection vers la connexion..."}
+        />
+        <Container className="py-6 md:py-8">
+          <div className="grid gap-6 lg:grid-cols-[340px_1fr]">
+            <Card className="p-6">
+              <div className="flex items-center gap-4">
+                <Skeleton className="size-14 rounded-full" />
+                <div className="flex-1 space-y-2">
+                  <Skeleton className="h-4 w-3/4" />
+                  <Skeleton className="h-3 w-1/2" />
+                </div>
+              </div>
+              <Skeleton className="h-9 w-full" />
+              <Skeleton className="h-9 w-full" />
+            </Card>
+            <Card className="p-6">
+              <Skeleton className="h-5 w-1/3" />
+              <div className="grid gap-4 sm:grid-cols-2">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <Skeleton key={i} className="h-9 w-full" />
+                ))}
+              </div>
+              <Skeleton className="h-9 w-48" />
+            </Card>
+          </div>
+        </Container>
       </div>
     );
   }
 
-  if (!user) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <div className="text-center">
-          <Loader2 size={32} className="animate-spin text-primary mx-auto mb-3" />
-          <p className="text-xs text-muted-foreground">Redirection vers la connexion...</p>
-        </div>
-      </div>
-    );
-  }
+  const initials = user.name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w.charAt(0).toUpperCase())
+    .join("") || "?";
 
   return (
-    <div className="max-w-2xl mx-auto px-4 sm:px-6 py-12 font-body">
-      {/* Profil Header Card */}
-      <div className="bg-card border border-border rounded-2xl p-6 shadow-md mb-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
-          <div className="w-16 h-16 bg-primary text-white font-display text-2xl font-bold rounded-2xl flex items-center justify-center shadow-md">
-            {user.name.charAt(0).toUpperCase()}
-          </div>
-          <div>
-            <h1 className="font-display text-xl font-bold text-primary">{user.name}</h1>
-            <p className="text-muted-foreground text-sm">{user.email}</p>
-          </div>
-        </div>
-        <button
-          onClick={() => setShowLogoutConfirm(true)}
-          className="flex items-center gap-2 text-muted-foreground hover:text-destructive text-sm font-semibold border border-border px-4 py-2 rounded-xl hover:bg-red-50/50 transition-all cursor-pointer"
-        >
-          <LogOut size={16} />
-          Déconnexion
-        </button>
-      </div>
+    <div>
+      <PageHeader
+        art="account"
+        crumbs={[{ label: "Mon compte" }]}
+        title={`Bonjour, ${user.name.split(" ")[0]}`}
+        description="Gérez vos informations personnelles et retrouvez vos commandes."
+      />
 
-      {/* Profil Detail Settings Card */}
-      <div className="bg-card border border-border rounded-2xl p-8 shadow-md">
-        <div className="border-b border-border pb-4 mb-6">
-          <h2 className="font-display text-lg font-bold text-primary">Informations du Profil</h2>
-          <p className="text-xs text-muted-foreground mt-1">Mettez à jour vos coordonnées personnelles et votre adresse de livraison par défaut.</p>
-        </div>
+      <Container className="py-6 md:py-8">
+        <div className="grid gap-6 lg:grid-cols-[340px_1fr]">
+          {/* Carte profil */}
+          <Card className="lg:sticky lg:top-[124px] lg:self-start">
+            <CardHeader>
+              <div className="flex items-center gap-4">
+                <Avatar className="size-14">
+                  <AvatarFallback className="bg-primary text-lg font-semibold text-primary-foreground">{initials}</AvatarFallback>
+                </Avatar>
+                <div className="min-w-0">
+                  <CardTitle className="truncate text-lg font-semibold">{user.name}</CardTitle>
+                  <CardDescription className="truncate">{user.email}</CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {user.phone && (
+                <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Phone className="size-4 shrink-0" /> {user.phone}
+                </p>
+              )}
+              {user.address && (
+                <p className="flex items-start gap-2 text-sm text-muted-foreground">
+                  <MapPin className="mt-0.5 size-4 shrink-0" /> {user.address}
+                </p>
+              )}
+              <Separator />
+              <nav className="grid gap-2">
+                <Button variant="outline" className="w-full justify-start" onClick={() => navigate("my-orders")}>
+                  <Package />
+                  <span className="flex-1 text-left">Mes commandes</span>
+                  <ArrowRight />
+                </Button>
+                <Button variant="outline" className="w-full justify-start" onClick={() => navigate("track-order")}>
+                  <Search />
+                  <span className="flex-1 text-left">Suivre une commande</span>
+                  <ArrowRight />
+                </Button>
+                <Button
+                  variant="ghost"
+                  className="w-full justify-start text-destructive hover:bg-destructive/10 hover:text-destructive"
+                  onClick={() => setShowLogoutConfirm(true)}
+                >
+                  <LogOut />
+                  <span className="flex-1 text-left">Déconnexion</span>
+                </Button>
+              </nav>
+            </CardContent>
+          </Card>
 
-        <div className="grid sm:grid-cols-2 gap-5 mb-6">
-          <div>
-            <label className="block text-xs font-semibold text-foreground mb-1.5 uppercase tracking-wider">Nom complet</label>
-            <input
-              value={profile.name}
-              onChange={(e) => setProfile((p) => ({ ...p, name: e.target.value }))}
-              className="w-full px-4 py-3 bg-input-background border border-border rounded-xl text-sm outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-foreground mb-1.5 uppercase tracking-wider">Téléphone</label>
-            <input
-              value={profile.phone}
-              onChange={(e) => setProfile((p) => ({ ...p, phone: e.target.value }))}
-              placeholder="+229 97 00 00 00"
-              className="w-full px-4 py-3 bg-input-background border border-border rounded-xl text-sm outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all"
-            />
-          </div>
-          <div className="sm:col-span-2">
-            <label className="block text-xs font-semibold text-foreground mb-1.5 uppercase tracking-wider">Adresse Email</label>
-            <input
-              value={profile.email}
-              onChange={(e) => setProfile((p) => ({ ...p, email: e.target.value }))}
-              className="w-full px-4 py-3 bg-input-background border border-border rounded-xl text-sm outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all"
-            />
-          </div>
-          <div className="sm:col-span-2">
-            <label className="block text-xs font-semibold text-foreground mb-1.5 uppercase tracking-wider">Adresse de livraison par défaut</label>
-            <input
-              value={profile.address}
-              onChange={(e) => setProfile((p) => ({ ...p, address: e.target.value }))}
-              placeholder="Cotonou, Quartier Akpakpa, Rue..."
-              className="w-full px-4 py-3 bg-input-background border border-border rounded-xl text-sm outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all"
-            />
-          </div>
+          {/* Informations du profil */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-lg font-semibold">
+                <UserRound className="size-5 text-primary" /> Informations du profil
+              </CardTitle>
+              <CardDescription>
+                Mettez à jour vos coordonnées personnelles et votre adresse de livraison par défaut.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <form
+                className="grid gap-4 sm:grid-cols-2"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleSaveProfile();
+                }}
+              >
+                <div className="space-y-2">
+                  <Label htmlFor="pf-name">Nom complet</Label>
+                  <Input
+                    id="pf-name"
+                    value={profile.name}
+                    onChange={(e) => setProfile((p) => ({ ...p, name: e.target.value }))}
+                    autoComplete="name"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="pf-phone">Téléphone</Label>
+                  <Input
+                    id="pf-phone"
+                    value={profile.phone}
+                    onChange={(e) => setProfile((p) => ({ ...p, phone: e.target.value }))}
+                    placeholder="+229 97 00 00 00"
+                    autoComplete="tel"
+                  />
+                </div>
+                <div className="space-y-2 sm:col-span-2">
+                  <Label htmlFor="pf-email">Adresse email</Label>
+                  <Input
+                    id="pf-email"
+                    type="email"
+                    value={profile.email}
+                    onChange={(e) => setProfile((p) => ({ ...p, email: e.target.value }))}
+                    autoComplete="email"
+                  />
+                </div>
+                <div className="space-y-2 sm:col-span-2">
+                  <Label htmlFor="pf-address">Adresse de livraison par défaut</Label>
+                  <Input
+                    id="pf-address"
+                    value={profile.address}
+                    onChange={(e) => setProfile((p) => ({ ...p, address: e.target.value }))}
+                    placeholder="Cotonou, Quartier Akpakpa, Rue..."
+                    autoComplete="street-address"
+                  />
+                </div>
+                <div className="flex flex-col gap-2 pt-2 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="text-xs text-muted-foreground">Ces informations pré-remplissent vos prochaines commandes.</p>
+                  <Button type="submit" disabled={loadingProfileSave} variant={profileSaved ? "secondary" : "default"} className="w-full sm:w-auto">
+                    {loadingProfileSave ? (
+                      <Loader2 className="animate-spin" />
+                    ) : profileSaved ? (
+                      <><CheckCircle2 /> Modifications enregistrées !</>
+                    ) : (
+                      <>Sauvegarder les modifications</>
+                    )}
+                  </Button>
+                </div>
+              </form>
+            </CardContent>
+          </Card>
         </div>
-
-        <button
-          onClick={handleSaveProfile}
-          disabled={loadingProfileSave}
-          className={`flex items-center justify-center gap-2 font-bold px-6 py-3 rounded-xl transition-all text-sm cursor-pointer shadow ${
-            profileSaved ? "bg-accent text-primary" : "bg-primary text-white hover:bg-primary/90 disabled:opacity-70 active:scale-98"
-          }`}
-        >
-          {loadingProfileSave ? (
-            <Loader2 size={16} className="animate-spin" />
-          ) : profileSaved ? (
-            <><CheckCircle size={16} /> Modifications Enregistrées !</>
-          ) : (
-            <>Sauvegarder les modifications</>
-          )}
-        </button>
-      </div>
+      </Container>
 
       {/* Dialogue de confirmation de déconnexion */}
-      {showLogoutConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-sm w-full border border-slate-200 shadow-2xl text-center">
-            <div className="w-12 h-12 bg-red-50 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4 border border-red-100">
-              <LogOut size={20} />
-            </div>
-            <h3 className="font-display font-bold text-slate-900 text-lg mb-2">Se déconnecter ?</h3>
-            <p className="text-xs text-slate-500 mb-6 leading-relaxed">Êtes-vous sûr de vouloir vous déconnecter de votre compte Bénin Cadeau ?</p>
-            
-            <div className="flex gap-3 justify-center">
-              <button
-                onClick={async () => {
-                  setShowLogoutConfirm(false);
-                  try {
-                    await fetch("/api/auth/logout", { method: "POST" });
-                  } catch (e) {}
-                  window.location.href = "/";
-                }}
-                className="flex-1 bg-[#1A2B6D] hover:bg-[#1A2B6D]/90 text-white font-bold py-3 rounded-xl text-xs transition-colors cursor-pointer shadow-md"
-              >
-                Oui, me déconnecter
-              </button>
-              <button
-                onClick={() => setShowLogoutConfirm(false)}
-                className="flex-1 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold py-3 rounded-xl border border-slate-200 text-xs transition-colors cursor-pointer"
-              >
-                Annuler
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <AlertDialog open={showLogoutConfirm} onOpenChange={setShowLogoutConfirm}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Se déconnecter ?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Êtes-vous sûr de vouloir vous déconnecter de votre compte Bénin Cadeau ?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Annuler</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={async () => {
+                setShowLogoutConfirm(false);
+                try {
+                  await fetch("/api/auth/logout", { method: "POST" });
+                } catch (e) {}
+                window.location.href = "/";
+              }}
+            >
+              Oui, me déconnecter
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

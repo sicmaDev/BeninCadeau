@@ -1,7 +1,14 @@
 import React from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { CheckCircle, Package, Phone, ArrowRight, Mail, Clock, XCircle, AlertTriangle } from "lucide-react";
+import { CheckCircle2, Package, Phone, ArrowRight, Clock, XCircle, AlertTriangle, MessageCircle, Search, Home } from "lucide-react";
+import { whatsappLink } from "@/components/brand";
+import { Container, PageHeader } from "@/components/site";
+import { Button } from "@/app/components/ui/button";
+import { Badge } from "@/app/components/ui/badge";
+import { Separator } from "@/app/components/ui/separator";
+import { Alert, AlertDescription, AlertTitle } from "@/app/components/ui/alert";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/app/components/ui/card";
 import { prisma } from "@/utils/db";
 import { sendPaymentConfirmationEmail } from "@/utils/emails";
 import { OrderStatus } from "@prisma/client";
@@ -18,8 +25,6 @@ interface PageProps {
     close?: string;
   }>;
 }
-
-const WHATSAPP_NUMBER = "2290163904000";
 
 export const dynamic = "force-dynamic";
 
@@ -152,172 +157,238 @@ export default async function OrderConfirmationPage({ params, searchParams }: Pa
 
   const name = order.clientName;
   const email = order.clientEmail;
+  const firstName = name.split(" ")[0];
 
   // Message WhatsApp
-  const whatsappMsg = encodeURIComponent(
+  const whatsappHref = whatsappLink(
     `Bonjour Bénin Cadeau, je vous contacte concernant ma commande ${order.orderNumber} d'un montant de ${order.totalAmount} FCFA.`
   );
 
+  const firstImage = (raw: unknown): string => {
+    let list: unknown = raw;
+    if (typeof raw === "string") {
+      try { list = JSON.parse(raw); } catch { list = [raw]; }
+    }
+    return Array.isArray(list) && typeof list[0] === "string" && list[0] ? list[0] : "/1-19.png";
+  };
+
+  const fmt = (n: number) => new Intl.NumberFormat("fr-FR").format(n) + " FCFA";
+
+  const statusUi = {
+    APPROVED: {
+      title: "Paiement validé",
+      icon: CheckCircle2,
+      badgeVariant: "default" as const,
+      badgeLabel: "Payée",
+      alertVariant: "default" as const,
+    },
+    PENDING: {
+      title: "Paiement en attente",
+      icon: Clock,
+      badgeVariant: "secondary" as const,
+      badgeLabel: "En attente de paiement",
+      alertVariant: "default" as const,
+    },
+    FAILED: {
+      title: "Paiement non effectué",
+      icon: XCircle,
+      badgeVariant: "destructive" as const,
+      badgeLabel: "Annulée / Échouée",
+      alertVariant: "destructive" as const,
+    },
+  }[paymentState];
+  const StatusIcon = statusUi.icon;
+
+  const itemsSubtotal = order.orderItems.reduce((s, item) => s + item.price * item.quantity, 0);
+
   return (
-    <div className="max-w-2xl mx-auto px-4 sm:px-6 py-16 font-body text-center">
-      {/* Dynamic Header & Icon depending on paymentState */}
-      {paymentState === "APPROVED" && (
-        <>
-          <div className="w-24 h-24 bg-emerald-50 border border-emerald-200 rounded-full flex items-center justify-center mx-auto mb-6 shadow-md">
-            <CheckCircle size={48} className="text-emerald-600" />
-          </div>
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-primary mb-3">
-            Paiement validé !
-          </h1>
-          <p className="text-muted-foreground text-lg mb-8">
-            Merci {name.split(" ")[0]}, votre paiement a été accepté et votre commande est en cours de préparation 🎉. Un e-mail de confirmation de paiement a été envoyé à <strong>{email}</strong>.
-          </p>
-        </>
-      )}
+    <div>
+      <PageHeader
+        art="payment"
+        crumbs={[{ label: "Confirmation" }]}
+        title={statusUi.title}
+        description={
+          <>
+            Commande <span className="font-semibold text-foreground">{order.orderNumber}</span> · {fmt(order.totalAmount)}
+          </>
+        }
+      />
 
-      {paymentState === "PENDING" && (
-        <>
-          <div className="w-24 h-24 bg-amber-50 border border-amber-200 rounded-full flex items-center justify-center mx-auto mb-6 shadow-md">
-            <Clock size={48} className="text-amber-600 animate-pulse" />
-          </div>
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-primary mb-3">
-            Paiement en attente
-          </h1>
-          <p className="text-muted-foreground text-lg mb-8">
-            Merci {name.split(" ")[0]}, votre commande est bien enregistrée mais le paiement n'est pas encore finalisé ⏳. Un e-mail de confirmation de commande a été envoyé à <strong>{email}</strong>.
-          </p>
+      <Container className="py-6 md:py-8">
+        <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
+          <div className="flex flex-col gap-6">
+            {/* Statut */}
+            <Alert variant={statusUi.alertVariant} className={paymentState === "APPROVED" ? "border-primary/30 bg-secondary/50" : undefined}>
+              <StatusIcon />
+              <AlertTitle>{statusUi.title}</AlertTitle>
+              <AlertDescription>
+                {paymentState === "APPROVED" && (
+                  <p>
+                    Merci {firstName}, votre paiement a été accepté et votre commande est en cours de préparation. Un e-mail de confirmation de paiement a été envoyé à <strong className="text-foreground">{email}</strong>.
+                  </p>
+                )}
+                {paymentState === "PENDING" && (
+                  <p>
+                    Merci {firstName}, votre commande est bien enregistrée mais le paiement n&apos;est pas encore finalisé. Un e-mail de confirmation de commande a été envoyé à <strong className="text-foreground">{email}</strong>.
+                  </p>
+                )}
+                {paymentState === "FAILED" && (
+                  <p>Désolé {firstName}, le paiement de votre commande n&apos;a pas pu aboutir ou a été annulé.</p>
+                )}
+              </AlertDescription>
+            </Alert>
 
-          <div className="bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl p-5 mb-8 text-left text-sm space-y-2 shadow-sm">
-            <div className="flex items-center gap-2 font-bold text-amber-800 text-base">
-              <AlertTriangle size={20} className="text-amber-600 flex-shrink-0" />
-              <span>Action requise pour valider votre commande</span>
-            </div>
-            <p className="text-amber-800 leading-relaxed">
-              Votre règlement via FedaPay n'a pas été complété. Si vous avez fermé la fenêtre de paiement ou si la transaction s'est interrompue, cliquez sur le bouton ci-dessous pour finaliser votre paiement.
-            </p>
-          </div>
-        </>
-      )}
+            {paymentState === "PENDING" && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-lg font-semibold">
+                    <AlertTriangle className="size-5 text-primary" />
+                    Action requise pour valider votre commande
+                  </CardTitle>
+                  <CardDescription>
+                    Votre règlement via FedaPay n&apos;a pas été complété. Si vous avez fermé la fenêtre de paiement ou si la transaction s&apos;est interrompue, cliquez sur le bouton ci-dessous pour finaliser votre paiement.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <RepayButton orderNumber={order.orderNumber} text="Finaliser mon paiement sur FedaPay" className="w-full sm:w-auto" />
+                </CardContent>
+              </Card>
+            )}
 
-      {paymentState === "FAILED" && (
-        <>
-          <div className="w-24 h-24 bg-red-50 border border-red-200 rounded-full flex items-center justify-center mx-auto mb-6 shadow-md">
-            <XCircle size={48} className="text-red-600" />
-          </div>
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-primary mb-3">
-            Paiement non effectué
-          </h1>
-          <p className="text-muted-foreground text-lg mb-8">
-            Désolé {name.split(" ")[0]}, le paiement de votre commande n'a pas pu aboutir ou a été annulé ❌
-          </p>
+            {paymentState === "FAILED" && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-lg font-semibold">
+                    <XCircle className="size-5 text-destructive" />
+                    Paiement interrompu ou décliné
+                  </CardTitle>
+                  <CardDescription>
+                    La transaction FedaPay a échoué ou a été annulée. Aucun débit n&apos;a été effectué sur votre compte. Vous pouvez réessayer de régler votre commande.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <RepayButton orderNumber={order.orderNumber} text="Réessayer le paiement" className="w-full sm:w-auto" />
+                </CardContent>
+              </Card>
+            )}
 
-          <div className="bg-red-50 border border-red-200 text-red-900 rounded-2xl p-5 mb-8 text-left text-sm space-y-2 shadow-sm">
-            <div className="flex items-center gap-2 font-bold text-red-800 text-base">
-              <XCircle size={20} className="text-red-600 flex-shrink-0" />
-              <span>Paiement interrompu ou décliné</span>
-            </div>
-            <p className="text-red-800 leading-relaxed">
-              La transaction FedaPay a échoué ou a été annulée. Aucun débit n'a été effectué sur votre compte. Vous pouvez réessayer de régler votre commande.
-            </p>
-          </div>
-        </>
-      )}
+            {/* Détails de la commande */}
+            <Card>
+              <CardHeader className="flex flex-wrap items-center justify-between gap-3">
+                <div className="space-y-1.5">
+                  <CardTitle className="text-lg font-semibold">Détails de la commande</CardTitle>
+                  <CardDescription>
+                    {order.orderItems.length} produit{order.orderItems.length > 1 ? "s" : ""}
+                    {order.shippingZone ? ` · Livraison ${order.shippingZone.name}` : ""}
+                  </CardDescription>
+                </div>
+                <Badge variant={statusUi.badgeVariant}>{statusUi.badgeLabel}</Badge>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {order.orderItems.length > 0 && (
+                  <ul className="divide-y rounded-lg border">
+                    {order.orderItems.map((item) => (
+                      <li key={item.id} className="flex items-center gap-3 p-3">
+                        <div className="size-14 shrink-0 overflow-hidden rounded-md border bg-muted">
+                          <img src={firstImage(item.product.images)} alt={item.product.name} className="size-full object-cover" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="line-clamp-2 text-sm font-medium leading-snug">{item.product.name}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {item.quantity} × {fmt(item.price)}
+                          </p>
+                        </div>
+                        <p className="shrink-0 text-sm font-semibold">{fmt(item.price * item.quantity)}</p>
+                      </li>
+                    ))}
+                  </ul>
+                )}
 
-      {/* Order Summary Box */}
-      <div className="bg-secondary rounded-2xl px-6 py-5 mb-8 inline-block w-full text-center">
-        <p className="text-sm text-muted-foreground mb-1">Numéro de commande</p>
-        <div className="flex items-center justify-center gap-2 mb-1">
-          <p className="font-display text-3xl font-bold text-primary tracking-wider">{order.orderNumber}</p>
-          <CopyOrderNumberButton orderNumber={order.orderNumber} />
+                <dl className="space-y-2 text-sm">
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-muted-foreground">Articles</dt>
+                    <dd>{fmt(itemsSubtotal)}</dd>
+                  </div>
+                  {order.shippingZone && (
+                    <div className="flex justify-between gap-4">
+                      <dt className="text-muted-foreground">Livraison · {order.shippingZone.name}</dt>
+                      <dd>{fmt(order.shippingFee)}</dd>
+                    </div>
+                  )}
+                  <Separator />
+                  <div className="flex items-end justify-between gap-4 pt-1">
+                    <dt className="text-muted-foreground">Montant total</dt>
+                    <dd className="text-2xl font-bold">{fmt(order.totalAmount)}</dd>
+                  </div>
+                </dl>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Colonne latérale */}
+          <div className="flex flex-col gap-6 lg:sticky lg:top-[124px] lg:self-start">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg font-semibold">Numéro de commande</CardTitle>
+                <CardDescription>Conservez-le précieusement pour suivre votre commande.</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex items-center justify-between gap-3 rounded-lg border bg-muted/50 p-3">
+                  <p className="break-all font-mono text-lg font-semibold">{order.orderNumber}</p>
+                  <CopyOrderNumberButton orderNumber={order.orderNumber} />
+                </div>
+                {(paymentState === "APPROVED" || paymentState === "PENDING") && (
+                  <ul className="space-y-2 text-sm text-muted-foreground">
+                    <li className="flex items-start gap-2">
+                      <Package className="mt-0.5 size-4 shrink-0 text-primary" />
+                      <span>
+                        Pour suivre l&apos;avancement de votre commande en temps réel, copiez le numéro de commande et collez-le sur notre page de suivi.
+                      </span>
+                    </li>
+                  </ul>
+                )}
+                <div className="grid gap-2">
+                  {(paymentState === "APPROVED" || paymentState === "PENDING") && (
+                    <Button asChild className="w-full">
+                      <Link href="/suivi-commande">
+                        <Search /> Aller au suivi de commande
+                      </Link>
+                    </Button>
+                  )}
+                  <Button asChild variant="outline" className="w-full">
+                    <Link href="/compte">
+                      Suivre ma commande <ArrowRight />
+                    </Link>
+                  </Button>
+                  <Button asChild variant="ghost" className="w-full">
+                    <Link href="/">
+                      <Home /> Retour à l&apos;accueil
+                    </Link>
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-lg font-semibold">
+                  <MessageCircle className="size-5 text-primary" /> Une question ?
+                </CardTitle>
+                <CardDescription>
+                  Vous avez une question sur votre commande <span className="font-medium text-foreground">{order.orderNumber}</span> ?
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Button asChild variant="outline" className="w-full">
+                  <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
+                    <Phone /> Contacter l&apos;équipe sur WhatsApp
+                  </a>
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
         </div>
-        <div className="mt-2 flex items-center justify-center gap-3">
-          <p className="text-sm font-semibold text-primary/80">
-            Montant : {new Intl.NumberFormat("fr-FR").format(order.totalAmount)} FCFA
-          </p>
-          {paymentState === "APPROVED" && (
-            <span className="bg-emerald-100 text-emerald-800 text-xs px-2.5 py-1 rounded-full font-bold border border-emerald-200">
-              Payée ✓
-            </span>
-          )}
-          {paymentState === "PENDING" && (
-            <span className="bg-amber-100 text-amber-800 text-xs px-2.5 py-1 rounded-full font-bold border border-amber-200">
-              En attente de paiement
-            </span>
-          )}
-          {paymentState === "FAILED" && (
-            <span className="bg-red-100 text-red-800 text-xs px-2.5 py-1 rounded-full font-bold border border-red-200">
-              Annulée / Échouée
-            </span>
-          )}
-        </div>
-      </div>
-
-      {/* Instructions de suivi de la commande (pour paiement validé ou en attente) */}
-      {(paymentState === "APPROVED" || paymentState === "PENDING") && (
-        <div className="bg-blue-50/50 border border-blue-100 rounded-2xl p-6 mb-8 text-left shadow-sm">
-          <h3 className="font-display text-base font-bold text-primary mb-2.5 flex items-center gap-2">
-            <Package size={20} className="text-primary" />
-            Suivi de votre commande
-          </h3>
-          <p className="text-sm text-slate-600 leading-relaxed mb-4">
-            Pour suivre l'avancement de votre commande en temps réel et en toute tranquillité, 
-            veuillez <strong>copier le numéro de commande ci-dessus</strong> (en cliquant sur l'icône à côté du code) 
-            et le coller sur notre page de suivi.
-            <br />
-            <span className="text-primary font-semibold">💡 Pensez à copier ce code et à le conserver précieusement.</span>
-          </p>
-          <Link
-            href="/suivi-commande"
-            className="inline-flex items-center gap-2 bg-primary text-white font-bold px-5 py-3 rounded-xl hover:bg-primary/90 transition-all text-sm cursor-pointer"
-          >
-            Aller au suivi de commande
-            <ArrowRight size={16} />
-          </Link>
-        </div>
-      )}
-
-      {/* Action Buttons depending on status */}
-      {(paymentState === "PENDING" || paymentState === "FAILED") && (
-        <div className="mb-8 flex flex-col sm:flex-row gap-3 justify-center items-center">
-          <RepayButton
-            orderNumber={order.orderNumber}
-            text={paymentState === "PENDING" ? "Finaliser mon paiement sur FedaPay" : "Réessayer le paiement"}
-            className="w-full sm:w-auto"
-          />
-        </div>
-      )}
-
-      {/* WhatsApp contact */}
-      <div className="bg-[#25D366]/10 border border-[#25D366]/30 rounded-2xl p-5 mb-8">
-        <p className="text-sm text-foreground mb-3">
-          Vous avez une question sur votre commande <strong>{order.orderNumber}</strong> ?
-        </p>
-        <a
-          href={`https://wa.me/${WHATSAPP_NUMBER}?text=${whatsappMsg}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 bg-[#25D366] text-white font-bold px-5 py-3 rounded-xl hover:bg-[#22c55e] transition-colors text-sm cursor-pointer shadow-sm"
-        >
-          <Phone size={16} />
-          Contacter l'équipe sur WhatsApp
-        </a>
-      </div>
-
-      {/* CTA */}
-      <div className="flex flex-col sm:flex-row gap-3 justify-center">
-        <Link
-          href="/compte"
-          className="inline-flex items-center justify-center gap-2 bg-primary text-white font-bold px-6 py-3 rounded-xl hover:bg-primary/90 transition-colors text-sm cursor-pointer"
-        >
-          Suivre ma commande <ArrowRight size={16} />
-        </Link>
-        <Link
-          href="/"
-          className="inline-flex items-center justify-center gap-2 bg-secondary text-primary font-semibold px-6 py-3 rounded-xl hover:bg-accent hover:text-primary transition-colors text-sm cursor-pointer"
-        >
-          Retour à l'accueil
-        </Link>
-      </div>
+      </Container>
     </div>
   );
 }

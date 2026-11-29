@@ -23,20 +23,10 @@ export default async function Page() {
     },
   });
 
-  const emojis: Record<string, string> = {
-    anniversaire: "🎂",
-    mariage: "💍",
-    naissance: "👶",
-    entreprise: "🏢",
-    "saint-valentin": "❤️",
-    fete: "🎉",
-  };
   const categories = dbCategories.map((cat) => ({
     id: cat.id.toString(),
     name: cat.name,
-    emoji: emojis[cat.slug.toLowerCase()] || "🎁",
     slug: cat.slug,
-    description: "",
   }));
 
   const products = dbProducts.map((p) => mapDbProductToClientProduct(p));

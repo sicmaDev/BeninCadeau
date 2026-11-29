@@ -1,177 +1,153 @@
 "use client";
 
 import { useState } from "react";
-import { ShoppingCart, User, Menu, X, Search, Package } from "lucide-react";
-import { useRouter } from "../lib/context";
-import { useCart } from "../lib/context";
-import { useAuth } from "../lib/context";
+import { Search, ShoppingBag, User, Truck, Phone, LogOut, Package, X } from "lucide-react";
+import { useRouter, useCart, useAuth, type PageName } from "../lib/context";
+import { Button } from "@/app/components/ui/button";
+import { Input } from "@/app/components/ui/input";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/app/components/ui/dropdown-menu";
+import { cn } from "@/app/components/ui/utils";
+import InstallAppButton from "./InstallApp";
+import { Container } from "./site";
+import { PHONE_DISPLAY } from "./brand";
+
+const LINKS: { label: string; page: PageName; match: PageName[] }[] = [
+  { label: "Accueil", page: "home", match: ["home"] },
+  { label: "Catalogue", page: "catalogue", match: ["catalogue", "product"] },
+  { label: "Suivi de commande", page: "track-order", match: ["track-order"] },
+  { label: "À propos", page: "about", match: ["about"] },
+  { label: "Contact", page: "contact", match: ["contact"] },
+];
 
 export default function Navbar() {
   const { page: activePage, navigate } = useRouter();
   const { cartCount } = useCart();
-  const { user } = useAuth();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [searchVal, setSearchVal] = useState("");
+  const { user, logout } = useAuth();
+  const [query, setQuery] = useState("");
+  const [mobileSearch, setMobileSearch] = useState(false);
 
-  const handleSearch = (e: React.FormEvent) => {
+  const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (searchVal.trim()) {
-      navigate("catalogue", { search: searchVal.trim() });
-      setSearchOpen(false);
-      setSearchVal("");
-    }
+    if (!query.trim()) return;
+    navigate("catalogue", { search: query.trim() });
+    setQuery("");
+    setMobileSearch(false);
   };
 
+  const searchForm = (
+    <form onSubmit={submit} className="relative w-full">
+      <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+      <Input
+        autoFocus
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder="Rechercher un cadeau…"
+        className="h-10 rounded-full bg-muted pl-9"
+        aria-label="Rechercher un cadeau"
+      />
+    </form>
+  );
+
   return (
-    <header className="sticky top-0 z-50 bg-primary shadow-md">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo */}
-          <button
-            onClick={() => navigate("home")}
-            className="flex items-center gap-2 flex-shrink-0 cursor-pointer"
-          >
-            <img src="/1-19.png" alt="Bénin Cadeau" className="w-12 h-12 object-contain" />
-            <span className="text-white font-display text-lg font-semibold hidden sm:block">
-              Bénin Cadeau
-            </span>
-          </button>
-
-          {/* Desktop nav & Actions grouped on the right */}
-          <div className="flex items-center gap-6">
-            <nav className="hidden md:flex items-center gap-6">
-              <button
-                onClick={() => navigate("home")}
-                className={`text-sm font-medium transition-colors cursor-pointer ${
-                  activePage === "home" ? "text-accent font-bold" : "text-white/80 hover:text-accent"
-                }`}
-              >
-                Accueil
-              </button>
-              <button
-                onClick={() => navigate("catalogue")}
-                className={`text-sm font-medium transition-colors cursor-pointer ${
-                  activePage === "catalogue" ? "text-accent font-bold" : "text-white/80 hover:text-accent"
-                }`}
-              >
-                Catalogue
-              </button>
-              <button
-                onClick={() => navigate("my-orders")}
-                className={`text-sm font-medium transition-colors cursor-pointer ${
-                  activePage === "my-orders" ? "text-accent font-bold" : "text-white/80 hover:text-accent"
-                }`}
-              >
-                Mes commandes
-              </button>
-              <button
-                onClick={() => navigate("about")}
-                className={`text-sm font-medium transition-colors cursor-pointer ${
-                  activePage === "about" ? "text-accent font-bold" : "text-white/80 hover:text-accent"
-                }`}
-              >
-                À propos
-              </button>
-              <button
-                onClick={() => navigate("contact")}
-                className={`text-sm font-medium transition-colors cursor-pointer ${
-                  activePage === "contact" ? "text-accent font-bold" : "text-white/80 hover:text-accent"
-                }`}
-              >
-                Contact
-              </button>
-              <button
-                onClick={() => navigate("track-order")}
-                className={`flex items-center gap-1.5 text-sm font-medium transition-colors cursor-pointer px-3 py-1.5 rounded-lg border ${
-                  activePage === "track-order"
-                    ? "border-accent text-accent font-bold bg-white/10"
-                    : "border-white/30 text-white/80 hover:text-accent hover:border-accent hover:bg-white/10"
-                }`}
-              >
-                <Package size={14} />
-                Suivre ma commande
-              </button>
-            </nav>
-
-            {/* Actions */}
-            <div className="flex items-center gap-1 sm:gap-2">
-              {/* Cart */}
-              <button
-                onClick={() => navigate("cart")}
-                className={`relative p-2 transition-colors rounded-lg hover:bg-white/10 cursor-pointer ${
-                  activePage === "cart" ? "text-accent" : "text-white/80 hover:text-accent"
-                }`}
-                aria-label="Panier"
-              >
-                <ShoppingCart size={20} />
-                {cartCount > 0 && (
-                  <span className="absolute -top-1 -right-1 w-5 h-5 bg-accent text-primary text-xs font-bold rounded-full flex items-center justify-center">
-                    {cartCount > 9 ? "9+" : cartCount}
-                  </span>
-                )}
-              </button>
-
-              {/* Account */}
-              <button
-                onClick={() => {
-                  if (user) {
-                    navigate("account");
-                  } else {
-                    window.location.href = "/connexion?redirect=/compte";
-                  }
-                }}
-                className={`p-2 transition-colors rounded-lg hover:bg-white/10 cursor-pointer ${
-                  activePage === "account" ? "text-accent" : "text-white/80 hover:text-accent"
-                }`}
-                aria-label="Mon compte"
-              >
-                <User size={20} />
-              </button>
-
-              {/* Mobile menu */}
-              <button
-                onClick={() => setMenuOpen(!menuOpen)}
-                className="md:hidden p-2 text-white/80 hover:text-accent transition-colors rounded-lg hover:bg-white/10 cursor-pointer"
-                aria-label="Menu"
-              >
-                {menuOpen ? <X size={20} /> : <Menu size={20} />}
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Mobile menu */}
-        {menuOpen && (
-          <div className="md:hidden border-t border-white/20 py-3 space-y-1">
-            {[
-              { label: "Accueil", page: "home" as const },
-              { label: "Catalogue", page: "catalogue" as const },
-              { label: "Mes commandes", page: "my-orders" as const },
-              { label: "Mon panier", page: "cart" as const },
-              { label: user ? "Mon profil" : "Connexion", page: "account" as const },
-              { label: "À propos", page: "about" as const },
-              { label: "Contact", page: "contact" as const },
-              { label: "Suivre ma commande", page: "track-order" as const },
-            ].map(({ label, page, params }) => {
-              const isActive = activePage === page;
-              return (
-                <button
-                  key={label}
-                  onClick={() => { navigate(page, params); setMenuOpen(false); }}
-                  className={`block w-full text-left px-3 py-2 rounded-lg text-sm transition-colors cursor-pointer ${
-                    isActive
-                      ? "bg-white/10 text-accent font-bold border-l-2 border-accent rounded-l-none"
-                      : "text-white/80 hover:text-white hover:bg-white/10"
-                  }`}
-                >
-                  {label}
-                </button>
-              );
-            })}
-          </div>
-        )}
+    <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur">
+      {/* Bandeau d'infos */}
+      <div className="hidden bg-primary text-primary-foreground md:block">
+        <Container className="flex h-9 items-center justify-between text-xs">
+          <p className="flex items-center gap-2">
+            <Truck className="size-3.5 text-sun" /> Livraison en 24h à Cotonou, 48h partout au Bénin
+          </p>
+          <a href="tel:+2290163904000" className="flex items-center gap-2 hover:text-sun">
+            <Phone className="size-3.5 text-sun" /> {PHONE_DISPLAY}
+          </a>
+        </Container>
       </div>
+
+      <Container className="flex h-[72px] items-center gap-4">
+        <button onClick={() => navigate("home")} className="flex shrink-0 items-center gap-2" aria-label="Bénin Cadeau, accueil">
+          <img src="/1-19.png" alt="" className="size-11 object-contain" />
+          <span className="text-lg font-bold tracking-tight text-primary">Bénin Cadeau</span>
+        </button>
+
+        <nav className="mx-auto hidden items-center gap-1 rounded-full bg-muted p-1 lg:flex">
+          {LINKS.map(({ label, page, match }) => {
+            const active = match.includes(activePage);
+            return (
+              <button
+                key={page}
+                onClick={() => navigate(page)}
+                className={cn(
+                  "rounded-full px-4 py-2 text-sm font-medium transition-all",
+                  active ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-background hover:text-foreground"
+                )}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="ml-auto flex items-center gap-1 lg:ml-0">
+          <Button variant="ghost" size="icon" className="rounded-full" onClick={() => setMobileSearch((v) => !v)} aria-label="Rechercher">
+            {mobileSearch ? <X /> : <Search />}
+          </Button>
+          <div className="lg:hidden">
+            <InstallAppButton variant="icon" />
+          </div>
+
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="hidden rounded-full lg:inline-flex" aria-label="Mon compte">
+                <User />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-52">
+              {user ? (
+                <>
+                  <DropdownMenuLabel className="truncate">{user.name}</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => navigate("account")}>
+                    <User /> Mon profil
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => navigate("my-orders")}>
+                    <Package /> Mes commandes
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => logout()}>
+                    <LogOut /> Se déconnecter
+                  </DropdownMenuItem>
+                </>
+              ) : (
+                <>
+                  <DropdownMenuItem onClick={() => (window.location.href = "/connexion?redirect=/compte")}>
+                    <User /> Se connecter
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => navigate("my-orders")}>
+                    <Package /> Mes commandes
+                  </DropdownMenuItem>
+                </>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          <Button onClick={() => navigate("cart")} className="relative hidden rounded-full pl-4 lg:inline-flex" aria-label="Panier">
+            <ShoppingBag /> Panier
+            {cartCount > 0 && (
+              <span className="grid h-5 min-w-5 place-items-center rounded-full bg-sun px-1 text-xs font-bold text-ink">
+                {cartCount > 99 ? "99+" : cartCount}
+              </span>
+            )}
+          </Button>
+        </div>
+      </Container>
+
+      {mobileSearch && <Container className="pb-3 lg:max-w-2xl">{searchForm}</Container>}
     </header>
   );
 }

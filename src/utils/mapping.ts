@@ -24,6 +24,7 @@ export function mapDbProductToClientProduct(product: any): ClientProduct {
     price: product.price,
     originalPrice: undefined, // Le schéma Prisma n'a pas de prix d'origine
     category: product.category?.slug || "autres",
+    categoryName: product.category?.name,
     images,
     stock: product.stock,
     deliveryDays: product.estimatedDelivery || "2-3 jours",

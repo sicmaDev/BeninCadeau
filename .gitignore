@@ -47,3 +47,7 @@ next-env.d.ts
 # template de référence (ne pas versionner - trop lourd)
 /ciseco-template-next/ 
 
+
+# fichiers locaux de travail
+/.claude/
+/captures-audit/

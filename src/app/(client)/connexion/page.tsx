@@ -1,11 +1,24 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { User, Lock, Eye, EyeOff, Loader2 } from "lucide-react";
+import { Eye, EyeOff, Loader2, ArrowLeft, AlertCircle, Check } from "lucide-react";
 import { useAuth, useRouter } from "@/lib/context";
 import { useSearchParams } from "next/navigation";
+import { Button } from "@/app/components/ui/button";
+import { Input } from "@/app/components/ui/input";
+import { Label } from "@/app/components/ui/label";
+import { Alert, AlertDescription } from "@/app/components/ui/alert";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/app/components/ui/tabs";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/app/components/ui/card";
 
 type AuthTab = "login" | "register";
+
+const BENEFITS = [
+  "Retrouvez l'historique de vos commandes",
+  "Enregistrez votre adresse de livraison par défaut",
+  "Commandez plus rapidement",
+  "Suivez la livraison de vos cadeaux",
+];
 
 export default function ConnexionPage() {
   const { user, login, register } = useAuth();
@@ -15,7 +28,7 @@ export default function ConnexionPage() {
 
   const [authTab, setAuthTab] = useState<AuthTab>("login");
   const [showPwd, setShowPwd] = useState(false);
-  
+
   const [loginForm, setLoginForm] = useState({ email: "", password: "" });
   const [regForm, setRegForm] = useState({ name: "", email: "", password: "" });
   const [loginError, setLoginError] = useState("");
@@ -62,129 +75,211 @@ export default function ConnexionPage() {
     }
   };
 
+  const passwordToggle = (
+    <button
+      type="button"
+      onClick={() => setShowPwd(!showPwd)}
+      aria-label={showPwd ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+      className="absolute right-1 top-1/2 grid size-8 -translate-y-1/2 cursor-pointer place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+    >
+      {showPwd ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+    </button>
+  );
+
+  const errorAlert = loginError && (
+    <Alert variant="destructive" role="alert">
+      <AlertCircle />
+      <AlertDescription>{loginError}</AlertDescription>
+    </Alert>
+  );
+
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-slate-50 font-body py-12 px-4 sm:px-6">
-      <div className="bg-white border border-slate-200/80 shadow-xl rounded-2xl p-8 max-w-md w-full">
-        <div className="text-center mb-8">
-          <button 
-            onClick={() => navigate("home")}
-            className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4 border border-slate-100 hover:scale-105 transition-transform"
-          >
-            <img src="/1-19.png" alt="Bénin Cadeau" className="w-16 h-16 object-contain" />
-          </button>
-          <h1 className="font-display text-2xl font-bold text-primary tracking-tight">Mon Compte</h1>
-          <p className="text-muted-foreground text-xs mt-1.5">Connectez-vous à l'espace client Bénin Cadeau</p>
+    <div className="flex min-h-screen flex-col bg-muted">
+      {/* Barre supérieure */}
+      <div className="mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
+        <button
+          onClick={() => navigate("home")}
+          className="flex cursor-pointer items-center gap-2.5"
+          aria-label="Bénin Cadeau, accueil"
+        >
+          <span className="grid size-10 place-items-center rounded-full border bg-card">
+            <img src="/1-19.png" alt="" className="size-7 object-contain" />
+          </span>
+          <span className="text-lg font-bold tracking-tight text-foreground">Bénin Cadeau</span>
+        </button>
+        <Button variant="ghost" size="sm" onClick={() => navigate("home")}>
+          <ArrowLeft />
+          <span className="hidden sm:inline">Retour à l&apos;accueil</span>
+          <span className="sm:hidden">Accueil</span>
+        </Button>
+      </div>
+
+      <div className="flex flex-1 items-center justify-center px-4 pb-10 pt-2 sm:px-6">
+        <div className="grid w-full max-w-md overflow-hidden rounded-xl border bg-card shadow-sm lg:max-w-5xl lg:grid-cols-2">
+          {/* Panneau de marque (desktop) */}
+          <aside className="hidden flex-col justify-between gap-8 bg-primary p-10 text-primary-foreground lg:flex">
+            <div className="flex items-center gap-3">
+              <span className="grid size-12 place-items-center rounded-full bg-card">
+                <img src="/1-19.png" alt="" className="size-9 object-contain" />
+              </span>
+              <span className="text-lg font-bold">Bénin Cadeau</span>
+            </div>
+            <div>
+              <h2 className="text-2xl font-bold tracking-tight">Votre espace client</h2>
+              <p className="mt-2 text-sm text-primary-foreground/75">
+                Des cadeaux qui font plaisir, livrés en 24h à Cotonou et sous 48h partout au Bénin.
+              </p>
+              <ul className="mt-6 space-y-3 text-sm">
+                {BENEFITS.map((b) => (
+                  <li key={b} className="flex items-center gap-3">
+                    <span className="grid size-6 shrink-0 place-items-center rounded-full bg-sun text-primary">
+                      <Check className="size-3.5" />
+                    </span>
+                    {b}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <p className="text-xs text-primary-foreground/60">© {new Date().getFullYear()} Bénin Cadeau</p>
+          </aside>
+
+          {/* Formulaire */}
+          <Card className="gap-6 rounded-none border-0 py-8 shadow-none">
+            <CardHeader className="px-6 sm:px-8">
+              <CardTitle className="text-2xl font-bold tracking-tight">
+                {authTab === "login" ? "Bon retour parmi nous" : "Créer un compte"}
+              </CardTitle>
+              <CardDescription>
+                {authTab === "login"
+                  ? "Connectez-vous à l'espace client Bénin Cadeau."
+                  : "Inscrivez-vous en quelques secondes pour suivre vos commandes."}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="px-6 sm:px-8">
+              <Tabs
+                value={authTab}
+                onValueChange={(v) => {
+                  setAuthTab(v as AuthTab);
+                  setLoginError("");
+                }}
+                className="gap-4"
+              >
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="login">Connexion</TabsTrigger>
+                  <TabsTrigger value="register">Inscription</TabsTrigger>
+                </TabsList>
+
+                {errorAlert}
+
+                <TabsContent value="login">
+                  <form onSubmit={handleLogin} className="flex flex-col gap-4">
+                    <div className="grid gap-2">
+                      <Label htmlFor="lg-email">Email</Label>
+                      <Input
+                        id="lg-email"
+                        type="email"
+                        required
+                        autoComplete="email"
+                        value={loginForm.email}
+                        onChange={(e) => setLoginForm((f) => ({ ...f, email: e.target.value }))}
+                        placeholder="kossi@exemple.bj"
+                        className="h-11"
+                      />
+                    </div>
+                    <div className="grid gap-2">
+                      <Label htmlFor="lg-pwd">Mot de passe</Label>
+                      <div className="relative">
+                        <Input
+                          id="lg-pwd"
+                          type={showPwd ? "text" : "password"}
+                          required
+                          autoComplete="current-password"
+                          value={loginForm.password}
+                          onChange={(e) => setLoginForm((f) => ({ ...f, password: e.target.value }))}
+                          placeholder="••••••••"
+                          className="h-11 pr-10"
+                        />
+                        {passwordToggle}
+                      </div>
+                    </div>
+                    <Button type="submit" size="lg" disabled={loadingAuth} className="mt-2 w-full">
+                      {loadingAuth && <Loader2 className="animate-spin" />}
+                      Se connecter
+                    </Button>
+                  </form>
+                </TabsContent>
+
+                <TabsContent value="register">
+                  <form onSubmit={handleRegister} className="flex flex-col gap-4">
+                    <div className="grid gap-2">
+                      <Label htmlFor="rg-name">Nom complet *</Label>
+                      <Input
+                        id="rg-name"
+                        type="text"
+                        required
+                        autoComplete="name"
+                        value={regForm.name}
+                        onChange={(e) => setRegForm((f) => ({ ...f, name: e.target.value }))}
+                        placeholder="Kossi Adjovi"
+                        className="h-11"
+                      />
+                    </div>
+                    <div className="grid gap-2">
+                      <Label htmlFor="rg-email">Email *</Label>
+                      <Input
+                        id="rg-email"
+                        type="email"
+                        required
+                        autoComplete="email"
+                        value={regForm.email}
+                        onChange={(e) => setRegForm((f) => ({ ...f, email: e.target.value }))}
+                        placeholder="kossi@exemple.bj"
+                        className="h-11"
+                      />
+                    </div>
+                    <div className="grid gap-2">
+                      <Label htmlFor="rg-pwd">Mot de passe *</Label>
+                      <div className="relative">
+                        <Input
+                          id="rg-pwd"
+                          type={showPwd ? "text" : "password"}
+                          required
+                          autoComplete="new-password"
+                          value={regForm.password}
+                          onChange={(e) => setRegForm((f) => ({ ...f, password: e.target.value }))}
+                          placeholder="Minimum 8 caractères"
+                          className="h-11 pr-10"
+                        />
+                        {passwordToggle}
+                      </div>
+                    </div>
+                    <Button type="submit" size="lg" disabled={loadingAuth} className="mt-2 w-full">
+                      {loadingAuth && <Loader2 className="animate-spin" />}
+                      Créer mon compte
+                    </Button>
+                  </form>
+                </TabsContent>
+              </Tabs>
+            </CardContent>
+            <CardFooter className="justify-center px-6 text-center text-sm text-muted-foreground sm:px-8">
+              {authTab === "login" ? (
+                <p>
+                  Pas encore de compte ?{" "}
+                  <button type="button" onClick={() => { setAuthTab("register"); setLoginError(""); }} className="cursor-pointer font-semibold text-primary hover:underline">
+                    Inscrivez-vous
+                  </button>
+                </p>
+              ) : (
+                <p>
+                  Déjà inscrit ?{" "}
+                  <button type="button" onClick={() => { setAuthTab("login"); setLoginError(""); }} className="cursor-pointer font-semibold text-primary hover:underline">
+                    Connectez-vous
+                  </button>
+                </p>
+              )}
+            </CardFooter>
+          </Card>
         </div>
-
-        {/* Tabs */}
-        <div className="flex bg-slate-100 rounded-xl p-1 mb-6 border border-slate-200/40">
-          {(["login", "register"] as AuthTab[]).map((tab) => (
-            <button
-              key={tab}
-              onClick={() => { setAuthTab(tab); setLoginError(""); }}
-              className={`flex-1 py-2.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                authTab === tab ? "bg-white text-primary shadow-sm" : "text-slate-400 hover:text-slate-600"
-              }`}
-            >
-              {tab === "login" ? "Connexion" : "Inscription"}
-            </button>
-          ))}
-        </div>
-
-        {loginError && (
-          <div className="bg-red-50 text-destructive rounded-xl px-4 py-3 text-xs mb-5 border border-red-100">
-            {loginError}
-          </div>
-        )}
-
-        {authTab === "login" ? (
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider">Email</label>
-              <input
-                type="email"
-                required
-                value={loginForm.email}
-                onChange={(e) => setLoginForm((f) => ({ ...f, email: e.target.value }))}
-                placeholder="kossi@exemple.bj"
-                className="w-full px-4 py-3.5 bg-slate-50/50 border border-slate-200 rounded-xl text-sm outline-none focus:bg-white focus:ring-2 focus:ring-[#1A2B6D]/20 focus:border-[#1A2B6D] transition-all"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider">Mot de passe</label>
-              <div className="relative">
-                <input
-                  type={showPwd ? "text" : "password"}
-                  required
-                  value={loginForm.password}
-                  onChange={(e) => setLoginForm((f) => ({ ...f, password: e.target.value }))}
-                  placeholder="••••••••"
-                  className="w-full px-4 py-3.5 bg-slate-50/50 border border-slate-200 rounded-xl text-sm outline-none focus:bg-white focus:ring-2 focus:ring-[#1A2B6D]/20 focus:border-[#1A2B6D] pr-12 transition-all"
-                />
-                <button type="button" onClick={() => setShowPwd(!showPwd)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors">
-                  {showPwd ? <EyeOff size={18} /> : <Eye size={18} />}
-                </button>
-              </div>
-            </div>
-            <button 
-              type="submit" 
-              disabled={loadingAuth}
-              className="w-full bg-[#1A2B6D] hover:bg-[#1A2B6D]/90 text-white font-bold py-3.5 rounded-xl transition-all disabled:opacity-75 flex items-center justify-center gap-2 cursor-pointer shadow-md active:scale-98"
-            >
-              {loadingAuth && <Loader2 size={16} className="animate-spin" />}
-              Se connecter
-            </button>
-          </form>
-        ) : (
-          <form onSubmit={handleRegister} className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider">Nom complet *</label>
-              <input
-                type="text"
-                required
-                value={regForm.name}
-                onChange={(e) => setRegForm((f) => ({ ...f, name: e.target.value }))}
-                placeholder="Kossi Adjovi"
-                className="w-full px-4 py-3.5 bg-slate-50/50 border border-slate-200 rounded-xl text-sm outline-none focus:bg-white focus:ring-2 focus:ring-[#1A2B6D]/20 focus:border-[#1A2B6D] transition-all"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider">Email *</label>
-              <input
-                type="email"
-                required
-                value={regForm.email}
-                onChange={(e) => setRegForm((f) => ({ ...f, email: e.target.value }))}
-                placeholder="kossi@exemple.bj"
-                className="w-full px-4 py-3.5 bg-slate-50/50 border border-slate-200 rounded-xl text-sm outline-none focus:bg-white focus:ring-2 focus:ring-[#1A2B6D]/20 focus:border-[#1A2B6D] transition-all"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider">Mot de passe *</label>
-              <div className="relative">
-                <input
-                  type={showPwd ? "text" : "password"}
-                  required
-                  value={regForm.password}
-                  onChange={(e) => setRegForm((f) => ({ ...f, password: e.target.value }))}
-                  placeholder="Minimum 8 caractères"
-                  className="w-full px-4 py-3.5 bg-slate-50/50 border border-slate-200 rounded-xl text-sm outline-none focus:bg-white focus:ring-2 focus:ring-[#1A2B6D]/20 focus:border-[#1A2B6D] pr-12 transition-all"
-                />
-                <button type="button" onClick={() => setShowPwd(!showPwd)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors">
-                  {showPwd ? <EyeOff size={18} /> : <Eye size={18} />}
-                </button>
-              </div>
-            </div>
-            <button 
-              type="submit" 
-              disabled={loadingAuth}
-              className="w-full bg-[#1A2B6D] hover:bg-[#1A2B6D]/90 text-white font-bold py-3.5 rounded-xl transition-all disabled:opacity-75 flex items-center justify-center gap-2 cursor-pointer shadow-md active:scale-98"
-            >
-              {loadingAuth && <Loader2 size={16} className="animate-spin" />}
-              Créer mon compte
-            </button>
-          </form>
-        )}
       </div>
     </div>
   );

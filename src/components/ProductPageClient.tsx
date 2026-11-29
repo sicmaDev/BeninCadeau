@@ -1,10 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { ShoppingCart, ChevronLeft, ChevronRight, Minus, Plus, Truck, Package, ArrowLeft, Phone, CheckCircle } from "lucide-react";
+import { ShoppingBag, Minus, Plus, Truck, Gift, ShieldCheck, PenLine, Check, MessageCircle } from "lucide-react";
 import type { Product } from "@/lib/context";
 import { useRouter, useCart } from "@/lib/context";
 import ProductCard, { formatPrice } from "@/components/ProductCard";
+import { Container, PageHeader, SectionHeader } from "@/components/site";
+import { whatsappLink } from "@/components/brand";
+import { Button } from "@/app/components/ui/button";
+import { Badge } from "@/app/components/ui/badge";
+import { Label } from "@/app/components/ui/label";
+import { Textarea } from "@/app/components/ui/textarea";
+import { Separator } from "@/app/components/ui/separator";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/app/components/ui/tabs";
+import { cn } from "@/app/components/ui/utils";
 
 interface Props {
   product: Product;
@@ -20,206 +29,182 @@ export default function ProductPageClient({ product, relatedProducts }: Props) {
   const [message, setMessage] = useState("");
   const [added, setAdded] = useState(false);
 
+  const soldOut = product.stock <= 0;
+  const images = product.images.length ? product.images : ["/1-19.png"];
+
   const handleAddToCart = () => {
     addToCart(product, quantity, message);
     setAdded(true);
     setTimeout(() => setAdded(false), 2000);
   };
 
-  const whatsappMsg = encodeURIComponent(
+  const whatsappHref = whatsappLink(
     `Bonjour Bénin Cadeau, je souhaite commander : ${product.name} (x${quantity})${message ? `. Message : ${message}` : "."}`
   );
 
-  return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 font-body">
-      {/* Breadcrumb */}
-      <button
-        onClick={() => navigate("catalogue")}
-        className="flex items-center gap-1.5 text-muted-foreground hover:text-primary text-sm mb-8 transition-colors"
-      >
-        <ArrowLeft size={16} />
-        Retour au catalogue
-      </button>
+  const stock =
+    product.stock > 5
+      ? { label: "En stock", className: "border-emerald-200 bg-emerald-50 text-emerald-700" }
+      : product.stock > 0
+        ? { label: `Plus que ${product.stock} en stock`, className: "border-orange-200 bg-orange-50 text-orange-700" }
+        : { label: "Rupture de stock", className: "border-red-200 bg-red-50 text-red-700" };
 
-      <div className="grid lg:grid-cols-2 gap-10 mb-16">
-        {/* Image gallery */}
-        <div>
-          <div className="relative rounded-2xl overflow-hidden aspect-square bg-muted mb-4">
-            <img
-              src={product.images[selectedImage] || "/1-19.png"}
-              alt={product.name}
-              className="w-full h-full object-cover"
-            />
-            {product.images.length > 1 && (
-              <>
-                <button
-                  onClick={() => setSelectedImage((i) => (i - 1 + product.images.length) % product.images.length)}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/90 rounded-full flex items-center justify-center shadow hover:bg-white transition-colors"
-                >
-                  <ChevronLeft size={18} />
-                </button>
-                <button
-                  onClick={() => setSelectedImage((i) => (i + 1) % product.images.length)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/90 rounded-full flex items-center justify-center shadow hover:bg-white transition-colors"
-                >
-                  <ChevronRight size={18} />
-                </button>
-              </>
-            )}
-            {product.originalPrice && (
-              <div className="absolute top-4 left-4 bg-destructive text-white text-sm font-bold px-3 py-1.5 rounded-full">
-                -{Math.round((1 - product.price / product.originalPrice) * 100)}%
+  return (
+    <div className="pb-24 lg:pb-0">
+      <PageHeader
+        crumbs={[
+          { label: "Catalogue", page: "catalogue" },
+          ...(product.categoryName ? [{ label: product.categoryName, page: "catalogue" as const, params: { category: product.category } }] : []),
+          { label: product.name },
+        ]}
+        title={product.name}
+        description={product.categoryName}
+      />
+      <Container className="py-6 md:py-8">
+        <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
+          {/* Galerie */}
+          <div>
+            <div className="relative aspect-square overflow-hidden rounded-xl border bg-muted">
+              <img src={images[selectedImage]} alt={product.name} className="size-full object-cover" />
+              {product.isPersonalizable && (
+                <Badge variant="secondary" className="absolute left-3 top-3 shadow-sm"><PenLine /> Personnalisable</Badge>
+              )}
+            </div>
+            {images.length > 1 && (
+              <div className="mt-3 grid grid-cols-5 gap-2">
+                {images.map((img, i) => (
+                  <button
+                    key={i}
+                    onClick={() => setSelectedImage(i)}
+                    className={cn(
+                      "aspect-square overflow-hidden rounded-lg border-2 transition-colors",
+                      i === selectedImage ? "border-primary" : "border-transparent opacity-70 hover:opacity-100"
+                    )}
+                  >
+                    <img src={img} alt={`Vue ${i + 1}`} className="size-full object-cover" />
+                  </button>
+                ))}
               </div>
             )}
           </div>
-          {product.images.length > 1 && (
-            <div className="flex gap-3 overflow-x-auto pb-1">
-              {product.images.map((img, i) => (
-                <button
-                  key={i}
-                  onClick={() => setSelectedImage(i)}
-                  className={`flex-shrink-0 w-20 h-20 rounded-xl overflow-hidden border-2 transition-all ${
-                    i === selectedImage ? "border-primary shadow-md" : "border-transparent opacity-60 hover:opacity-80"
-                  }`}
-                >
-                  <img src={img} alt={`Vue ${i + 1}`} className="w-full h-full object-cover" />
-                </button>
+
+          {/* Infos */}
+          <div className="flex flex-col">
+            {product.categoryName && <p className="text-sm font-medium text-muted-foreground">{product.categoryName}</p>}
+            <h2 className="mt-1 text-2xl font-bold tracking-tight md:text-3xl">{product.name}</h2>
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <span className="text-2xl font-bold text-primary md:text-3xl">{formatPrice(product.price)}</span>
+              {product.originalPrice && <span className="text-muted-foreground line-through">{formatPrice(product.originalPrice)}</span>}
+              <Badge variant="outline" className={stock.className}>{stock.label}</Badge>
+            </div>
+
+            <p className="mt-4 line-clamp-4 text-muted-foreground">{product.description}</p>
+
+            <Separator className="my-6" />
+
+            {product.isPersonalizable && (
+              <div className="mb-6 space-y-2">
+                <Label htmlFor="perso">Votre personnalisation <span className="font-normal text-muted-foreground">(facultatif)</span></Label>
+                <Textarea
+                  id="perso"
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  placeholder="Ex : Prénom à graver : Marie, couleur souhaitée : rose"
+                  rows={3}
+                  className="resize-none"
+                />
+              </div>
+            )}
+
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <Label className="mb-2 block">Quantité</Label>
+                <div className="flex w-fit items-center rounded-md border">
+                  <Button variant="ghost" size="icon" onClick={() => setQuantity((q) => Math.max(1, q - 1))} aria-label="Diminuer">
+                    <Minus />
+                  </Button>
+                  <span className="w-10 text-center font-semibold">{quantity}</span>
+                  <Button variant="ghost" size="icon" onClick={() => setQuantity((q) => Math.min(Math.max(product.stock, 1), q + 1))} aria-label="Augmenter">
+                    <Plus />
+                  </Button>
+                </div>
+              </div>
+              <div className="text-right">
+                <p className="text-sm text-muted-foreground">Total</p>
+                <p className="text-xl font-bold">{formatPrice(product.price * quantity)}</p>
+              </div>
+            </div>
+
+            <div className="mt-6 hidden gap-3 lg:flex">
+              <Button size="xl" className="flex-1" onClick={handleAddToCart} disabled={soldOut}>
+                {added ? <Check /> : <ShoppingBag />} {added ? "Ajouté au panier" : soldOut ? "Épuisé" : "Ajouter au panier"}
+              </Button>
+              <Button size="xl" variant="outline" className="flex-1" asChild>
+                <a href={whatsappHref} target="_blank" rel="noopener noreferrer"><MessageCircle /> Commander sur WhatsApp</a>
+              </Button>
+            </div>
+            <Button variant="outline" className="mt-4 lg:hidden" asChild>
+              <a href={whatsappHref} target="_blank" rel="noopener noreferrer"><MessageCircle /> Commander sur WhatsApp</a>
+            </Button>
+
+            <div className="mt-6 grid grid-cols-3 gap-2 rounded-xl border bg-muted/50 p-3 text-center">
+              {[
+                { icon: Truck, text: `Livré en ${product.deliveryDays}` },
+                { icon: ShieldCheck, text: "Paiement sécurisé" },
+                { icon: Gift, text: "Emballage cadeau" },
+              ].map(({ icon: Icon, text }) => (
+                <div key={text} className="flex flex-col items-center gap-1.5 px-1">
+                  <Icon className="size-5 text-primary" />
+                  <span className="text-xs font-medium">{text}</span>
+                </div>
               ))}
             </div>
-          )}
-        </div>
-
-        {/* Product info */}
-        <div>
-          <p className="text-accent font-semibold text-sm uppercase tracking-wider mb-2">{product.category}</p>
-          <h1 className="font-display text-2xl sm:text-3xl font-semibold text-primary leading-tight mb-4">
-            {product.name}
-          </h1>
-
-          {/* Price */}
-          <div className="flex items-baseline gap-3 mb-6">
-            <span className="font-display text-3xl font-bold text-primary">{formatPrice(product.price)}</span>
-            {product.originalPrice && (
-              <span className="text-muted-foreground text-lg line-through">{formatPrice(product.originalPrice)}</span>
-            )}
-          </div>
-
-          {/* Badges */}
-          <div className="flex flex-wrap gap-2 mb-6">
-            <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border ${
-              product.stock > 5 ? "bg-secondary text-accent border-accent/20" :
-              product.stock > 0 ? "bg-amber-100 text-amber-700 border-amber-200" : "bg-red-100 text-red-700 border-red-200"
-            }`}>
-              <span className={`w-1.5 h-1.5 rounded-full ${product.stock > 5 ? "bg-accent" : product.stock > 0 ? "bg-amber-500" : "bg-red-500"}`} />
-              {product.stock > 5 ? "En stock" : product.stock > 0 ? `Dernières pièces (${product.stock})` : "Rupture de stock"}
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700">
-              <Truck size={12} />
-              Livraison {product.deliveryDays}
-            </span>
-            {product.isPersonalizable && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-secondary text-primary">
-                ✏️ Personnalisable
-              </span>
-            )}
-          </div>
-
-          {/* Description */}
-          <p className="text-muted-foreground leading-relaxed mb-8 text-sm whitespace-pre-line">{product.description}</p>
-
-          {/* Personalization field */}
-          {product.isPersonalizable && (
-            <div className="mb-6">
-              <label className="block text-sm font-semibold text-foreground mb-2">
-                Votre message ou demande de personnalisation <span className="text-muted-foreground font-normal">(facultatif)</span>
-              </label>
-              <textarea
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                placeholder="Ex : Prénom à graver : Marie, couleur souhaitée : rose"
-                rows={3}
-                className="w-full px-4 py-3 bg-input-background border border-border rounded-xl text-sm text-foreground outline-none focus:ring-2 focus:ring-accent focus:border-transparent resize-none"
-              />
-            </div>
-          )}
-
-          {/* Quantity */}
-          <div className="flex items-center gap-4 mb-6">
-            <span className="text-sm font-semibold text-foreground">Quantité :</span>
-            <div className="flex items-center border border-border rounded-xl overflow-hidden bg-card">
-              <button
-                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                className="px-3 py-2.5 hover:bg-muted transition-colors text-foreground"
-              >
-                <Minus size={16} />
-              </button>
-              <span className="px-4 py-2.5 font-semibold text-sm min-w-[3rem] text-center text-foreground">{quantity}</span>
-              <button
-                onClick={() => setQuantity((q) => Math.min(product.stock, q + 1))}
-                className="px-3 py-2.5 hover:bg-muted transition-colors text-foreground"
-              >
-                <Plus size={16} />
-              </button>
-            </div>
-          </div>
-
-          {/* Total */}
-          <div className="bg-secondary rounded-xl px-4 py-3 flex items-center justify-between mb-6">
-            <span className="text-sm text-foreground font-medium">Total</span>
-            <span className="font-display text-xl font-bold text-primary">
-              {formatPrice(product.price * quantity)}
-            </span>
-          </div>
-
-          {/* Actions */}
-          <div className="flex flex-col sm:flex-row gap-3">
-            <button
-              onClick={handleAddToCart}
-              disabled={product.stock === 0}
-              className={`flex-1 flex items-center justify-center gap-2 py-3.5 rounded-xl font-bold text-sm transition-all ${
-                added
-                  ? "bg-accent text-primary"
-                  : "bg-primary text-white hover:bg-primary/90 active:scale-95"
-              } disabled:opacity-50 disabled:cursor-not-allowed`}
-            >
-              {added ? <CheckCircle size={18} /> : <ShoppingCart size={18} />}
-              {added ? "Ajouté !" : "Ajouter au panier"}
-            </button>
-            <a
-              href={`https://wa.me/2290163904000?text=${whatsappMsg}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex-1 flex items-center justify-center gap-2 py-3.5 rounded-xl font-bold text-sm bg-[#25D366] text-white hover:bg-[#22c55e] transition-colors"
-            >
-              <Phone size={18} />
-              Commander via WhatsApp
-            </a>
-          </div>
-
-          {/* Info pills */}
-          <div className="grid grid-cols-2 gap-3 mt-6">
-            {[
-              { icon: <Truck size={16} />, text: `Livraison ${product.deliveryDays}` },
-              { icon: <Package size={16} />, text: "Emballage cadeau inclus" },
-            ].map(({ icon, text }) => (
-              <div key={text} className="flex items-center gap-2 text-muted-foreground text-xs">
-                <span className="text-accent">{icon}</span>
-                {text}
-              </div>
-            ))}
           </div>
         </div>
-      </div>
 
-      {/* Related products */}
+        <Tabs defaultValue="description" className="mt-10">
+          <TabsList>
+            <TabsTrigger value="description">Description</TabsTrigger>
+            <TabsTrigger value="livraison">Livraison et paiement</TabsTrigger>
+          </TabsList>
+          <TabsContent value="description" className="mt-4 rounded-xl border p-5 md:p-6">
+            <p className="whitespace-pre-line leading-relaxed text-muted-foreground">{product.description}</p>
+          </TabsContent>
+          <TabsContent value="livraison" className="mt-4 rounded-xl border p-5 md:p-6">
+            <ul className="space-y-3 text-sm text-muted-foreground">
+              <li className="flex gap-3"><Truck className="size-5 shrink-0 text-primary" /> Délai de livraison de ce produit : {product.deliveryDays}. 24h à Cotonou, 48h dans le reste du Bénin.</li>
+              <li className="flex gap-3"><ShieldCheck className="size-5 shrink-0 text-primary" /> Paiement par MTN MoMo, Moov Money ou carte bancaire via FedaPay.</li>
+              <li className="flex gap-3"><Gift className="size-5 shrink-0 text-primary" /> Emballage cadeau inclus, suivi de la commande avec votre numéro.</li>
+            </ul>
+          </TabsContent>
+        </Tabs>
+      </Container>
+
       {relatedProducts.length > 0 && (
-        <section>
-          <h2 className="font-display text-2xl font-semibold text-primary mb-6">Vous aimerez aussi</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-            {relatedProducts.map((p) => <ProductCard key={p.id} product={p} />)}
-          </div>
+        <section className="border-t bg-muted/60 py-10 md:py-12">
+          <Container>
+            <SectionHeader title="Vous aimerez aussi" />
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
+              {relatedProducts.map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
+          </Container>
         </section>
       )}
+
+      {/* Barre d'achat mobile, au-dessus de la navigation du bas */}
+      <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+64px)] z-40 border-t bg-background/95 px-4 py-3 backdrop-blur lg:hidden">
+        <div className="mx-auto flex max-w-xl items-center gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-xs text-muted-foreground">{quantity} × {product.name}</p>
+            <p className="font-bold">{formatPrice(product.price * quantity)}</p>
+          </div>
+          <Button size="lg" className="ml-auto" onClick={handleAddToCart} disabled={soldOut}>
+            {added ? <Check /> : <ShoppingBag />} {added ? "Ajouté" : soldOut ? "Épuisé" : "Ajouter au panier"}
+          </Button>
+        </div>
+      </div>
     </div>
   );
 }

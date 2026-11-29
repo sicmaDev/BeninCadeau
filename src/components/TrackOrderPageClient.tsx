@@ -1,9 +1,35 @@
 "use client";
 
 import { useState } from "react";
-import { Search, Package, Truck, CheckCircle, Clock, XCircle, AlertCircle, Home } from "lucide-react";
-import { motion } from "framer-motion";
+import {
+  AlertCircle,
+  CalendarDays,
+  CheckCircle2,
+  Clock,
+  CreditCard,
+  Loader2,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Package,
+  PackageSearch,
+  RefreshCw,
+  Search,
+  Truck,
+  User,
+  XCircle,
+} from "lucide-react";
 import { useRouter } from "@/lib/context";
+import { whatsappLink } from "@/components/brand";
+import { Container, EmptyState, PageHeader } from "@/components/site";
+import { cn } from "@/app/components/ui/utils";
+import { Button } from "@/app/components/ui/button";
+import { Badge } from "@/app/components/ui/badge";
+import { Input } from "@/app/components/ui/input";
+import { Label } from "@/app/components/ui/label";
+import { Separator } from "@/app/components/ui/separator";
+import { Alert, AlertDescription } from "@/app/components/ui/alert";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/app/components/ui/card";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -29,58 +55,22 @@ interface TrackedOrder {
 
 const STATUS_CONFIG: Record<
   OrderStatus,
-  { label: string; color: string; bg: string; icon: React.ElementType; step: number }
+  { label: string; variant: "default" | "secondary" | "destructive" | "outline"; icon: React.ElementType; step: number }
 > = {
-  EN_ATTENTE: {
-    label: "En attente",
-    color: "text-amber-600",
-    bg: "bg-amber-50 border-amber-200",
-    icon: Clock,
-    step: 1,
-  },
-  PAYEE: {
-    label: "Payée",
-    color: "text-blue-600",
-    bg: "bg-blue-50 border-blue-200",
-    icon: CheckCircle,
-    step: 2,
-  },
-  EN_PREPARATION: {
-    label: "En préparation",
-    color: "text-violet-600",
-    bg: "bg-violet-50 border-violet-200",
-    icon: Package,
-    step: 3,
-  },
-  EXPEDIEE: {
-    label: "Expédiée",
-    color: "text-cyan-600",
-    bg: "bg-cyan-50 border-cyan-200",
-    icon: Truck,
-    step: 4,
-  },
-  LIVREE: {
-    label: "Livrée ✓",
-    color: "text-emerald-600",
-    bg: "bg-emerald-50 border-emerald-200",
-    icon: CheckCircle,
-    step: 5,
-  },
-  ANNULEE: {
-    label: "Annulée",
-    color: "text-rose-600",
-    bg: "bg-rose-50 border-rose-200",
-    icon: XCircle,
-    step: 0,
-  },
+  EN_ATTENTE: { label: "En attente", variant: "secondary", icon: Clock, step: 1 },
+  PAYEE: { label: "Payée", variant: "default", icon: CreditCard, step: 2 },
+  EN_PREPARATION: { label: "En préparation", variant: "default", icon: Package, step: 3 },
+  EXPEDIEE: { label: "Expédiée", variant: "default", icon: Truck, step: 4 },
+  LIVREE: { label: "Livrée", variant: "default", icon: CheckCircle2, step: 5 },
+  ANNULEE: { label: "Annulée", variant: "destructive", icon: XCircle, step: 0 },
 };
 
 const STEPS = [
-  { key: "EN_ATTENTE", label: "En attente", icon: Clock },
-  { key: "PAYEE", label: "Payée", icon: CheckCircle },
-  { key: "EN_PREPARATION", label: "En préparation", icon: Package },
-  { key: "EXPEDIEE", label: "Expédiée", icon: Truck },
-  { key: "LIVREE", label: "Livrée", icon: CheckCircle },
+  { key: "EN_ATTENTE", label: "Commande reçue", text: "Votre commande a bien été enregistrée.", icon: Clock },
+  { key: "PAYEE", label: "Paiement confirmé", text: "Le paiement de la commande est validé.", icon: CreditCard },
+  { key: "EN_PREPARATION", label: "En préparation", text: "Nous préparons et emballons votre cadeau.", icon: Package },
+  { key: "EXPEDIEE", label: "Expédiée", text: "Votre colis est en route vers le destinataire.", icon: Truck },
+  { key: "LIVREE", label: "Livrée", text: "Le cadeau a été remis. Merci pour votre confiance !", icon: CheckCircle2 },
 ];
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -94,8 +84,6 @@ function formatDate(dateStr: string) {
     minute: "2-digit",
   });
 }
-
-
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
@@ -136,235 +124,229 @@ export default function TrackOrderPageClient() {
   const isCancelled = order?.status === "ANNULEE";
 
   return (
-    <div className="font-body min-h-screen bg-background">
+    <>
+      <PageHeader
+        art="delivery"
+        crumbs={[{ label: "Suivre ma commande" }]}
+        title="Suivre ma commande"
+        description="Saisissez votre numéro de commande pour connaître l'état de votre livraison. Aucune connexion requise."
+      />
 
-      {/* Banner */}
-      <section className="relative h-[250px] sm:h-[300px] flex items-center justify-center overflow-hidden">
-        <div className="absolute inset-0 z-0">
-          <motion.img
-            initial={{ scale: 1.15, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 1.2, ease: "easeOut" }}
-            src="/images/track_order_banner.png"
-            alt="Suivre ma commande"
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/60 to-black/80" />
-        </div>
-        <div className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 text-center text-white">
-          <motion.h1
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="font-display text-3xl sm:text-5xl lg:text-6xl font-bold mb-3 sm:mb-4 tracking-tight"
-          >
-            Suivre ma commande
-          </motion.h1>
+      <Container className="py-6 md:py-8">
+        <div className="grid items-start gap-6 lg:grid-cols-[1fr_360px]">
+          {/* Colonne principale */}
+          <div className="flex flex-col gap-6">
+            <Card className="gap-4 py-6">
+              <CardHeader>
+                <CardTitle className="text-lg font-semibold">Rechercher une commande</CardTitle>
+                <CardDescription>Le numéro figure dans votre e-mail de confirmation (format : BC-OR…).</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handleSearch} className="grid gap-2">
+                  <Label htmlFor="order-code">Numéro de commande</Label>
+                  <div className="flex flex-col gap-3 sm:flex-row">
+                    <div className="relative flex-1">
+                      <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                      <Input
+                        id="order-code"
+                        type="text"
+                        value={code}
+                        onChange={(e) => setCode(e.target.value.toUpperCase())}
+                        placeholder="Ex : BC-OR42"
+                        autoComplete="off"
+                        className="h-11 pl-9 font-mono tracking-wider"
+                      />
+                    </div>
+                    <Button type="submit" size="lg" disabled={loading || !code.trim()} className="h-11">
+                      {loading ? <Loader2 className="animate-spin" /> : <Search />}
+                      {loading ? "Recherche..." : "Rechercher"}
+                    </Button>
+                  </div>
+                </form>
+                {error && (
+                  <Alert variant="destructive" className="mt-4">
+                    <AlertCircle />
+                    <AlertDescription>{error}</AlertDescription>
+                  </Alert>
+                )}
+              </CardContent>
+            </Card>
 
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            className="flex items-center justify-center gap-3 text-base sm:text-lg font-medium text-white mb-3 sm:mb-4 drop-shadow-sm"
-          >
-            <button
-              onClick={() => navigate("home")}
-              className="hover:opacity-85 transition-opacity cursor-pointer flex items-center"
-              aria-label="Accueil"
-            >
-              <Home size={20} className="fill-current text-white" />
-            </button>
-            <span className="text-white/80 font-normal">/</span>
-            <span className="text-white font-semibold">Suivre ma commande</span>
-          </motion.div>
-
-          <motion.p
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-            className="text-white/85 text-xs sm:text-sm md:text-base font-medium max-w-xl mx-auto opacity-95 tracking-wide"
-          >
-            Connaître l'état de votre livraison en temps réel
-          </motion.p>
-        </div>
-      </section>
-
-      {/* Content */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.5 }}
-        className="max-w-2xl mx-auto px-4 py-12"
-      >
-
-        {/* Search form */}
-        <form
-          onSubmit={handleSearch}
-          className="bg-white rounded-2xl shadow-md border border-slate-100 p-6 mb-6"
-        >
-          <label
-            htmlFor="order-code"
-            className="block text-sm font-semibold text-foreground mb-2"
-          >
-            Numéro de commande
-          </label>
-          <div className="flex gap-3">
-            <div className="relative flex-1">
-              <Search
-                size={18}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
-              />
-              <input
-                id="order-code"
-                type="text"
-                value={code}
-                onChange={(e) => setCode(e.target.value.toUpperCase())}
-                placeholder="Ex : BC-OR42"
-                autoComplete="off"
-                className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-foreground font-mono text-sm tracking-wider focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all"
-              />
-            </div>
-            <button
-              type="submit"
-              disabled={loading || !code.trim()}
-              className="px-6 py-3 bg-primary text-white font-semibold rounded-xl hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center gap-2 whitespace-nowrap"
-            >
-              {loading ? (
-                <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-              ) : (
-                <Search size={16} />
-              )}
-              {loading ? "Recherche..." : "Rechercher"}
-            </button>
-          </div>
-          <p className="text-xs text-slate-400 mt-2">
-            Vous trouverez ce numéro dans votre email de confirmation (format : BC-OR…)
-          </p>
-        </form>
-
-        {/* Error */}
-        {error && (
-          <div className="flex items-start gap-3 bg-red-50 border border-red-200 text-red-700 rounded-2xl px-5 py-4 mb-6 animate-fade-in">
-            <AlertCircle size={20} className="flex-shrink-0 mt-0.5" />
-            <p className="text-sm font-medium">{error}</p>
-          </div>
-        )}
-
-        {/* Order result */}
-        {order && statusCfg && (
-          <div className="bg-white rounded-2xl shadow-md border border-slate-100 overflow-hidden animate-fade-in">
-
-            {/* Status banner */}
-            <div className={`px-6 py-4 border-b ${statusCfg.bg} flex items-center justify-between`}>
-              <div className="flex items-center gap-3">
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${statusCfg.color} bg-white/70`}>
-                  <statusCfg.icon size={22} />
-                </div>
-                <div>
-                  <p className="text-xs text-slate-500 font-medium uppercase tracking-wide">
-                    Statut actuel
-                  </p>
-                  <p className={`text-base font-bold ${statusCfg.color}`}>
+            {order && statusCfg ? (
+              <Card className="gap-0 overflow-hidden py-0">
+                <CardHeader className="flex flex-col gap-3 border-b bg-muted/60 py-5 sm:flex-row sm:items-center sm:justify-between [.border-b]:pb-5">
+                  <div>
+                    <p className="text-xs font-medium text-muted-foreground">Commande</p>
+                    <CardTitle className="mt-1 font-mono text-xl font-bold tracking-wide">{order.orderNumber}</CardTitle>
+                  </div>
+                  <Badge variant={statusCfg.variant} className="px-3 py-1 text-sm">
+                    <statusCfg.icon className="size-4" />
                     {statusCfg.label}
-                  </p>
-                </div>
-              </div>
-              <span className="font-mono text-sm font-bold text-slate-600">
-                {order.orderNumber}
-              </span>
-            </div>
+                  </Badge>
+                </CardHeader>
 
-            {/* Progress steps (only for non-cancelled orders) */}
-            {!isCancelled && (
-              <div className="px-6 pt-5 pb-2">
-                <div className="flex items-center justify-between relative">
-                  {/* Track line */}
-                  <div className="absolute top-4 left-4 right-4 h-0.5 bg-slate-200 z-0" />
-                  <div
-                    className="absolute top-4 left-4 h-0.5 bg-primary z-0 transition-all duration-700"
-                    style={{
-                      width: `${Math.max(0, ((currentStep - 1) / (STEPS.length - 1)) * 100)}%`,
-                    }}
-                  />
+                <CardContent className="grid gap-6 py-6 md:grid-cols-[1.1fr_1fr] md:gap-8">
+                  {/* Timeline */}
+                  <div>
+                    <h2 className="font-semibold">Progression</h2>
+                    {isCancelled ? (
+                      <Alert variant="destructive" className="mt-4">
+                        <XCircle />
+                        <AlertDescription>
+                          Cette commande a été annulée. Contactez-nous si vous avez des questions.
+                        </AlertDescription>
+                      </Alert>
+                    ) : (
+                      <ol className="mt-4">
+                        {STEPS.map((step, idx) => {
+                          const StepIcon = step.icon;
+                          const done = currentStep > idx + 1;
+                          const active = currentStep === idx + 1;
+                          const reached = done || active;
+                          const last = idx === STEPS.length - 1;
+                          return (
+                            <li key={step.key} className="relative flex gap-4 pb-5 last:pb-0">
+                              {!last && (
+                                <span
+                                  aria-hidden="true"
+                                  className={cn(
+                                    "absolute left-4 top-9 bottom-0 w-0.5 -translate-x-1/2",
+                                    done ? "bg-primary" : "bg-border"
+                                  )}
+                                />
+                              )}
+                              <span
+                                className={cn(
+                                  "relative z-10 grid size-8 shrink-0 place-items-center rounded-full border",
+                                  done && "border-primary bg-primary text-primary-foreground",
+                                  active && "border-primary bg-secondary text-primary ring-4 ring-primary/10",
+                                  !reached && "bg-muted text-muted-foreground"
+                                )}
+                              >
+                                {done ? <CheckCircle2 className="size-4" /> : <StepIcon className="size-4" />}
+                              </span>
+                              <div className="pt-1">
+                                <p className={cn("flex flex-wrap items-center gap-2 text-sm font-semibold", !reached && "text-muted-foreground")}>
+                                  {step.label}
+                                  {active && <Badge variant="secondary">Étape actuelle</Badge>}
+                                </p>
+                                <p className="mt-0.5 text-sm text-muted-foreground">{step.text}</p>
+                              </div>
+                            </li>
+                          );
+                        })}
+                      </ol>
+                    )}
+                  </div>
 
-                  {STEPS.map((step, idx) => {
-                    const StepIcon = step.icon;
-                    const done = currentStep > idx + 1;
-                    const active = currentStep === idx + 1;
-                    return (
-                      <div key={step.key} className="flex flex-col items-center z-10 gap-1.5">
-                        <div
-                          className={`w-8 h-8 rounded-full flex items-center justify-center border-2 transition-all duration-300 ${
-                            done
-                              ? "bg-primary border-primary text-white"
-                              : active
-                              ? "bg-white border-primary text-primary shadow-md scale-110"
-                              : "bg-white border-slate-200 text-slate-300"
-                          }`}
-                        >
-                          <StepIcon size={14} />
+                  {/* Détails */}
+                  <div>
+                    <h2 className="font-semibold">Détails</h2>
+                    <dl className="mt-4 divide-y rounded-lg border">
+                      {[
+                        { icon: User, label: "Client", value: order.clientName },
+                        { icon: MapPin, label: "Zone de livraison", value: order.shippingZone?.name || "–" },
+                        { icon: MapPin, label: "Adresse de livraison", value: order.shippingAddress },
+                        { icon: CalendarDays, label: "Date de commande", value: formatDate(order.createdAt) },
+                        { icon: RefreshCw, label: "Dernière mise à jour", value: formatDate(order.updatedAt) },
+                      ].map(({ icon: Icon, label, value }) => (
+                        <div key={label} className="flex items-start gap-3 p-3">
+                          <Icon className="mt-0.5 size-4 shrink-0 text-primary" />
+                          <div className="min-w-0">
+                            <dt className="text-xs text-muted-foreground">{label}</dt>
+                            <dd className="mt-0.5 break-words text-sm font-medium">{value}</dd>
+                          </div>
                         </div>
-                        <span
-                          className={`text-[10px] font-medium text-center leading-tight max-w-[52px] ${
-                            done || active ? "text-primary" : "text-slate-400"
-                          }`}
-                        >
-                          {step.label}
-                        </span>
-                      </div>
-                    );
-                  })}
+                      ))}
+                    </dl>
+                  </div>
+                </CardContent>
+
+                <Separator />
+                <div className="flex flex-col gap-3 bg-muted/60 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="text-sm text-muted-foreground">Une question sur cette commande ?</p>
+                  <Button variant="outline" asChild>
+                    <a
+                      href={whatsappLink(`Bonjour Bénin Cadeau, j'ai une question sur ma commande ${order.orderNumber}.`)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <MessageCircle /> Nous écrire sur WhatsApp
+                    </a>
+                  </Button>
                 </div>
-              </div>
+              </Card>
+            ) : (
+              <EmptyState
+                icon={PackageSearch}
+                title={loading ? "Recherche en cours..." : "Aucune commande affichée"}
+                description="Saisissez votre numéro de commande ci-dessus : l'état de la livraison, les étapes et les détails s'afficheront ici."
+                className="bg-card"
+                action={
+                  <Button variant="outline" onClick={() => navigate("catalogue")}>
+                    Voir le catalogue
+                  </Button>
+                }
+              />
             )}
-
-            {/* Cancelled notice */}
-            {isCancelled && (
-              <div className="mx-6 mt-4 flex items-center gap-3 bg-red-50 border border-red-100 rounded-xl px-4 py-3">
-                <XCircle size={18} className="text-red-500 flex-shrink-0" />
-                <p className="text-sm text-red-700 font-medium">
-                  Cette commande a été annulée. Contactez-nous si vous avez des questions.
-                </p>
-              </div>
-            )}
-
-            {/* Order details */}
-            <div className="px-6 py-5 space-y-4">
-              {/* Info grid */}
-              <div className="grid grid-cols-2 gap-3">
-                <div className="bg-slate-50 rounded-xl p-3">
-                  <p className="text-xs text-slate-400 font-medium mb-0.5">Client</p>
-                  <p className="text-sm font-semibold text-foreground">{order.clientName}</p>
-                </div>
-                <div className="bg-slate-50 rounded-xl p-3">
-                  <p className="text-xs text-slate-400 font-medium mb-0.5">Zone de livraison</p>
-                  <p className="text-sm font-semibold text-foreground">
-                    {order.shippingZone?.name || "–"}
-                  </p>
-                </div>
-                <div className="bg-slate-50 rounded-xl p-3">
-                  <p className="text-xs text-slate-400 font-medium mb-0.5">Date de commande</p>
-                  <p className="text-sm font-semibold text-foreground">
-                    {formatDate(order.createdAt)}
-                  </p>
-                </div>
-                <div className="bg-slate-50 rounded-xl p-3">
-                  <p className="text-xs text-slate-400 font-medium mb-0.5">Dernière mise à jour</p>
-                  <p className="text-sm font-semibold text-foreground">
-                    {formatDate(order.updatedAt)}
-                  </p>
-                </div>
-              </div>
-
-              {/* Delivery address */}
-              <div className="bg-slate-50 rounded-xl p-3">
-                <p className="text-xs text-slate-400 font-medium mb-0.5">Adresse de livraison</p>
-                <p className="text-sm font-semibold text-foreground">{order.shippingAddress}</p>
-              </div>
-            </div>
           </div>
-        )}
-      </motion.div>
-    </div>
+
+          {/* Colonne d'aide */}
+          <div className="flex flex-col gap-4">
+            <Card className="gap-4 py-6">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-base font-semibold">
+                  <Mail className="size-4 text-primary" /> Où trouver mon numéro ?
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ul className="space-y-3 text-sm text-muted-foreground">
+                  <li className="flex gap-2">
+                    <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" />
+                    Dans l&apos;e-mail de confirmation reçu après votre commande.
+                  </li>
+                  <li className="flex gap-2">
+                    <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" />
+                    Sur la page de confirmation affichée après le paiement.
+                  </li>
+                  <li className="flex gap-2">
+                    <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" />
+                    Dans « Mes commandes » si vous avez un compte client.
+                  </li>
+                </ul>
+                <p className="mt-4 rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">
+                  Format : <span className="font-mono font-semibold text-foreground">BC-OR…</span>
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card className="gap-4 py-6">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-base font-semibold">
+                  <MessageCircle className="size-4 text-primary" /> Besoin d&apos;aide ?
+                </CardTitle>
+                <CardDescription>
+                  Numéro introuvable ou question sur la livraison ? Écrivez-nous, nous vérifions pour vous.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="flex flex-col gap-2">
+                <Button variant="sun" className="w-full" asChild>
+                  <a
+                    href={whatsappLink("Bonjour Bénin Cadeau, j'aimerais avoir des nouvelles de ma commande.")}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <MessageCircle /> Écrire sur WhatsApp
+                  </a>
+                </Button>
+                <Button variant="ghost" className="w-full" onClick={() => navigate("contact")}>
+                  Autres moyens de contact
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </Container>
+    </>
   );
 }

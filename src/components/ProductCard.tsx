@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, Plus } from "lucide-react";
+import { Plus, PenLine, Truck } from "lucide-react";
 import type { Product } from "../lib/context";
 import { useRouter, useCart } from "../lib/context";
 
@@ -11,105 +11,72 @@ interface Props {
 export const formatPrice = (price: number) =>
   new Intl.NumberFormat("fr-FR").format(price) + " FCFA";
 
+// Carte produit : la photo occupe toute la carte, le nom et le prix sont posés
+// sur un dégradé sombre en bas, avec un simple bouton « + » pour le panier.
 export default function ProductCard({ product }: Props) {
   const { navigate } = useRouter();
   const { addToCart } = useCart();
-
-  const handleAddToCart = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    addToCart(product, 1, "");
-  };
+  const soldOut = product.stock <= 0;
+  const lowStock = product.stock > 0 && product.stock <= 5;
 
   return (
-    <div
-      className="group bg-card rounded-2xl overflow-hidden border border-border hover:shadow-xl transition-all duration-300 hover:-translate-y-1 cursor-pointer flex flex-col h-full"
+    <article
       onClick={() => navigate("product", { slug: product.slug })}
+      className="group relative aspect-[3/4] cursor-pointer overflow-hidden rounded-2xl bg-muted shadow-sm transition-shadow hover:shadow-xl"
     >
-      {/* Image Container */}
-      <div className="relative aspect-square bg-muted overflow-hidden flex-shrink-0">
-        <img
-          src={product.images[0] || "/1-19.png"}
-          alt={product.name}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-          loading="lazy"
-        />
-        {product.originalPrice && (
-          <span className="absolute top-2.5 left-2.5 bg-destructive text-white text-[10px] sm:text-xs font-bold px-2 py-0.5 sm:py-1 rounded-full shadow-sm">
-            -{Math.round((1 - product.price / product.originalPrice) * 100)}%
+      <img
+        src={product.images[0] || "/1-19.png"}
+        alt={product.name}
+        loading="lazy"
+        className="absolute inset-0 size-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+
+      <div className="absolute inset-x-2.5 top-2.5 flex items-start justify-between gap-2 sm:inset-x-3 sm:top-3">
+        {product.isPersonalizable ? (
+          <span className="flex items-center gap-1 rounded-full bg-white/90 px-2 py-1 text-[11px] font-semibold text-primary backdrop-blur">
+            <PenLine className="size-3" /> <span className="max-sm:hidden">Personnalisable</span>
+          </span>
+        ) : (
+          <span />
+        )}
+        {(soldOut || lowStock) && (
+          <span className={`rounded-full px-2 py-1 text-[11px] font-semibold text-white ${soldOut ? "bg-black/70" : "bg-ribbon"}`}>
+            {soldOut ? "Épuisé" : `Plus que ${product.stock}`}
           </span>
         )}
-        {product.stock <= 5 && product.stock > 0 && (
-          <span className="absolute top-2.5 right-2.5 bg-accent text-primary text-[10px] sm:text-xs font-bold px-2 py-0.5 sm:py-1 rounded-full shadow-sm">
-            Dernières pièces
-          </span>
-        )}
-        {product.isPersonalizable && (
-          <span className="absolute bottom-2.5 left-2.5 bg-primary/85 text-white text-[10px] sm:text-xs px-2 py-0.5 rounded-full backdrop-blur-sm shadow-sm">
-            ✏️ Personnalisable
-          </span>
-        )}
-        {/* Hover overlay for desktop */}
-        <div className="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity hidden sm:flex items-center justify-center gap-2">
+      </div>
+
+      <div className="absolute inset-x-0 bottom-0 p-3 text-white sm:p-4">
+        <h3 className="line-clamp-2 text-sm font-semibold leading-snug sm:text-base" title={product.name}>
+          {product.name}
+        </h3>
+        <p className="mt-1 flex items-center gap-1 text-[11px] text-white/70 sm:text-xs">
+          <Truck className="size-3.5" /> {product.deliveryDays}
+        </p>
+        <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-white/20 pt-2.5">
+          <div className="min-w-0">
+            <p className="truncate text-base font-bold leading-none sm:text-lg">
+              {new Intl.NumberFormat("fr-FR").format(product.price)}
+              <span className="ml-1 text-[11px] font-medium text-white/70">FCFA</span>
+            </p>
+            {product.originalPrice && (
+              <p className="mt-0.5 text-[11px] text-white/60 line-through">{formatPrice(product.originalPrice)}</p>
+            )}
+          </div>
           <button
+            disabled={soldOut}
             onClick={(e) => {
               e.stopPropagation();
-              navigate("product", { slug: product.slug });
+              addToCart(product, 1, "");
             }}
-            className="bg-white text-primary rounded-full p-2.5 shadow-lg hover:bg-accent transition-colors cursor-pointer"
-            aria-label="Voir le produit"
+            className="grid size-9 shrink-0 place-items-center rounded-full bg-sun text-ink shadow-lg transition-transform hover:scale-110 active:scale-95 disabled:opacity-50 sm:size-10"
+            aria-label={`Ajouter ${product.name} au panier`}
           >
-            <Eye size={18} />
-          </button>
-          <button
-            onClick={handleAddToCart}
-            className="bg-primary text-white rounded-full p-2.5 shadow-lg hover:bg-accent hover:text-primary transition-colors cursor-pointer"
-            aria-label="Ajouter au panier"
-          >
-            <Plus size={18} />
+            <Plus className="size-5" strokeWidth={2.5} />
           </button>
         </div>
       </div>
-
-      {/* Info Container */}
-      <div className="p-3.5 sm:p-4 flex flex-col flex-1 justify-between">
-        <div>
-          <h3
-            className="font-semibold text-foreground text-sm sm:text-base leading-snug mb-2 line-clamp-2 overflow-hidden text-ellipsis break-words"
-            title={product.name}
-          >
-            {product.name}
-          </h3>
-        </div>
-
-        <div className="mt-2 pt-1">
-          <div className="flex items-center justify-between gap-1">
-            <div className="flex flex-col">
-              <p className="text-primary font-bold text-sm sm:text-base leading-none">
-                {new Intl.NumberFormat("fr-FR").format(product.price)}{" "}
-                <span className="text-[10px] sm:text-xs font-normal text-muted-foreground">FCFA</span>
-              </p>
-              {product.originalPrice && (
-                <p className="text-muted-foreground text-[10px] line-through mt-0.5">
-                  {new Intl.NumberFormat("fr-FR").format(product.originalPrice)}{" "}
-                  <span className="text-[9px] font-normal">FCFA</span>
-                </p>
-              )}
-            </div>
-
-            <button
-              onClick={handleAddToCart}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-primary text-white hover:bg-accent hover:text-primary transition-all active:scale-95 flex items-center justify-center shadow-sm flex-shrink-0 cursor-pointer"
-              aria-label="Ajouter au panier"
-            >
-              <Plus size={18} className="stroke-[2.5]" />
-            </button>
-          </div>
-
-          <p className="text-muted-foreground text-[10px] sm:text-xs mt-1.5 line-clamp-1">
-            🚚 Livraison en {product.deliveryDays}
-          </p>
-        </div>
-      </div>
-    </div>
+    </article>
   );
 }

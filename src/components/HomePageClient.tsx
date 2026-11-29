@@ -1,871 +1,440 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import { motion, useInView, animate, AnimatePresence } from "framer-motion";
-import { ArrowRight, Star, Truck, Shield, Gift, Phone, ChevronLeft, ChevronRight, Clock, Cake, Heart, Baby, Briefcase, PartyPopper, Sparkles, ShoppingBag } from "lucide-react";
-import type { Product, PageName } from "@/lib/context";
-import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from "../app/components/ui/carousel";
+import { useEffect, useState } from "react";
+import {
+  ArrowRight,
+  Truck,
+  ShieldCheck,
+  Gift,
+  MessageCircle,
+  PenLine,
+  ShoppingBag,
+  CreditCard,
+  PackageCheck,
+  Building2,
+  Check,
+  Search,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
+import type { Product } from "@/lib/context";
 import { useRouter } from "@/lib/context";
 import ProductCard, { formatPrice } from "@/components/ProductCard";
+import { GiftsIllustration, FlowLines, BlueBackdrop, Star, DeliveryIllustration } from "@/components/decor";
+import { Button } from "@/app/components/ui/button";
+import { Badge } from "@/app/components/ui/badge";
+import { Card, CardContent } from "@/app/components/ui/card";
+import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from "@/app/components/ui/carousel";
+import { Container, SectionHeader } from "@/components/site";
+import { getCategoryIcon, getCategoryImage, whatsappLink } from "@/components/brand";
 
 interface Category {
   id: string;
   name: string;
-  emoji: string;
   slug: string;
-  description: string;
+  count: number;
 }
 
 interface Props {
   categories: Category[];
   products: Product[];
+  totalProducts: number;
 }
 
-// ── Hero Carousel ──────────────────────────────────────────────────────────
+const HERO_IMAGE = "https://images.unsplash.com/photo-1513885535751-8b9238bd345a?w=1200&auto=format&fit=crop&q=80";
 
-const HERO_SLIDES = [
-  {
-    id: 1,
-    image: "https://images.unsplash.com/photo-1608825154649-2e9bb4cd4211?w=1600&h=900&fit=crop&auto=format",
-    tag: "Livraison rapide à Cotonou",
-    title: "Offrez ce qui vient",
-    accent: "du cœur",
-    sub: "Bénin Cadeau vous propose une sélection unique de cadeaux pour toutes vos occasions — anniversaires, mariages, naissances et bien plus.",
-    cta: "Découvrir les cadeaux",
-    ctaPage: "catalogue" as const,
-  },
-  {
-    id: 2,
-    image: "https://images.unsplash.com/photo-1681183183825-cf959ebdc3c2?w=1600&h=900&fit=crop&auto=format",
-    tag: "Saint-Valentin & Romance",
-    title: "Exprimez votre amour",
-    accent: "avec élégance",
-    sub: "Bouquets premium, coffrets parfum, peluches géantes… Faites de chaque geste une déclaration mémorable.",
-    cta: "Voir les cadeaux romantiques",
-    ctaPage: "catalogue" as const,
-    ctaParams: { category: "saint-valentin" },
-  },
-  {
-    id: 3,
-    image: "https://images.unsplash.com/photo-1770989064308-78baffbaa47e?w=1600&h=900&fit=crop&auto=format",
-    tag: "Solutions corporate disponibles",
-    title: "Cadeaux d'entreprise",
-    accent: "sur mesure",
-    sub: "Goodies personnalisés, récompenses collaborateurs et coffrets prestige pour vos clients et partenaires.",
-    cta: "Voir les offres entreprise",
-    ctaPage: "catalogue" as const,
-    ctaParams: { category: "entreprise" },
-  },
-];
-
-function HeroCarousel() {
+function Hero({ categories, products, totalProducts }: Props) {
   const { navigate } = useRouter();
-  const [current, setCurrent] = useState(0);
-  const intervalRef = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
+  const [query, setQuery] = useState("");
+  const featured = products.find((p) => p.images[0] && p.images[0] !== "/1-19.png");
 
-  const touchStartX = useRef(0);
-  const touchEndX = useRef(0);
-
-  const goTo = (idx: number) => setCurrent(idx);
-  const prev = () => goTo((current - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
-  const next = () => goTo((current + 1) % HERO_SLIDES.length);
-
-  useEffect(() => {
-    intervalRef.current = setInterval(next, 5500);
-    return () => clearInterval(intervalRef.current);
-  }, [current]);
-
-  const handleTouchStart = (e: React.TouchEvent) => {
-    touchStartX.current = e.targetTouches[0].clientX;
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    navigate("catalogue", query.trim() ? { search: query.trim() } : {});
   };
-
-  const handleTouchMove = (e: React.TouchEvent) => {
-    touchEndX.current = e.targetTouches[0].clientX;
-  };
-
-  const handleTouchEnd = () => {
-    if (!touchStartX.current || !touchEndX.current) return;
-    const diff = touchStartX.current - touchEndX.current;
-    if (diff > 40) {
-      next();
-    } else if (diff < -40) {
-      prev();
-    }
-    touchStartX.current = 0;
-    touchEndX.current = 0;
-  };
-
-  const slide = HERO_SLIDES[current];
 
   return (
-    <section
-      onTouchStart={handleTouchStart}
-      onTouchMove={handleTouchMove}
-      onTouchEnd={handleTouchEnd}
-      className="relative w-full overflow-hidden"
-      style={{ height: "clamp(520px, 80vh, 780px)" }}
-    >
-      {HERO_SLIDES.map((s, i) => (
-        <div
-          key={s.id}
-          className="absolute inset-0 transition-opacity duration-1000"
-          style={{ opacity: i === current ? 1 : 0, zIndex: i === current ? 1 : 0 }}
-        >
-          <motion.img
-            initial={{ scale: 1.08 }}
-            animate={{ scale: i === current ? 1 : 1.08 }}
-            transition={{ duration: 5.5, ease: "linear" }}
-            src={s.image}
-            alt=""
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0" style={{ background: "linear-gradient(105deg, rgba(26,43,109,0.92) 0%, rgba(26,43,109,0.70) 45%, rgba(26,43,109,0.20) 100%)" }} />
-        </div>
-      ))}
+    <section className="relative isolate overflow-hidden text-primary-foreground">
+      <BlueBackdrop />
+      <Star className="absolute left-[8%] top-16 size-5 text-sun/70" />
+      <Star className="absolute right-[45%] top-10 hidden size-4 text-white/40 lg:block" />
+      <Star className="absolute bottom-24 left-[46%] hidden size-6 text-sun/60 lg:block" />
 
-      <div className="relative z-10 h-full max-w-7xl mx-auto px-6 sm:px-16 md:px-24 flex flex-col justify-center">
-        <div className="max-w-2xl">
-          <motion.span
-            key={`tag-${current}`}
-            initial={{ opacity: 0, x: -30 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ type: "spring", stiffness: 120, damping: 14 }}
-            className="inline-flex items-center gap-2 text-accent text-xs font-bold uppercase tracking-widest mb-5"
-          >
-            <span className="w-5 h-px bg-accent inline-block" />
-            {slide.tag}
-          </motion.span>
+      <Container className="relative grid items-center gap-10 pb-20 pt-10 md:pb-28 md:pt-14 lg:grid-cols-[1.05fr_1fr] lg:gap-6">
+        <div>
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium backdrop-blur">
+            <Gift className="size-3.5 text-sun" /> Cadeaux livrés partout au Bénin
+          </span>
+          <h1 className="mt-5 text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-[56px]">
+            Offrez un cadeau qui{" "}
+            <span className="relative whitespace-nowrap text-sun">
+              fait sourire
+              <svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true" className="absolute -bottom-2 left-0 h-3 w-full">
+                <path d="M4 14 C 80 4, 200 2, 296 10" fill="none" strokeWidth="5" strokeLinecap="round" className="stroke-sun/60" />
+              </svg>
+            </span>
+          </h1>
+          <p className="mt-5 max-w-xl text-base text-primary-foreground/80 sm:text-lg">
+            Coffrets, fleurs, objets personnalisés et paniers garnis. Nous emballons avec soin et livrons en 24h à Cotonou.
+          </p>
 
-          <motion.h1
-            key={`h-${current}`}
-            initial={{ opacity: 0, y: 30, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ type: "spring", stiffness: 100, damping: 12, delay: 0.15 }}
-            className="font-display text-3xl sm:text-5xl lg:text-[3.5rem] text-white font-semibold leading-[1.15] mb-5"
-          >
-            {slide.title}{" "}
-            <em className="text-accent not-italic">{slide.accent}</em>
-          </motion.h1>
+          <form onSubmit={submit} className="mt-7 flex max-w-xl items-center gap-2 rounded-full bg-white p-1.5 pl-4 shadow-xl">
+            <Search className="size-5 shrink-0 text-muted-foreground" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Que voulez-vous offrir ?"
+              className="h-10 min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground sm:text-base"
+            />
+            <Button type="submit" variant="sun" className="h-10 rounded-full px-5">
+              Rechercher
+            </Button>
+          </form>
 
-          <motion.p
-            key={`p-${current}`}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-            className="text-white/75 text-sm sm:text-lg leading-relaxed mb-9 max-w-lg"
-          >
-            {slide.sub}
-          </motion.p>
-
-          <motion.div
-            key={`cta-${current}`}
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ type: "spring", stiffness: 150, damping: 10, delay: 0.45 }}
-            className="flex flex-col sm:flex-row gap-3"
-          >
-            <button
-              onClick={() => navigate(slide.ctaPage, (slide as any).ctaParams)}
-              className="group inline-flex items-center justify-center gap-2 bg-accent text-primary font-bold px-7 py-3.5 rounded-xl hover:bg-white transition-colors text-sm shadow-lg cursor-pointer"
-            >
-              {slide.cta}
-              <ArrowRight size={17} className="group-hover:translate-x-1 transition-transform" />
-            </button>
-            <a
-              href="https://wa.me/22955250000"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 border border-white/30 text-white font-semibold px-6 py-3.5 rounded-xl hover:bg-white/10 transition-colors text-sm backdrop-blur-sm"
-            >
-              <Phone size={15} /> Nous écrire
-            </a>
-          </motion.div>
-
-          {/* Puces de navigation placées sous les deux boutons */}
-          <div className="flex gap-2 items-center justify-center sm:justify-start mt-6">
-            {HERO_SLIDES.map((_, i) => (
+          <div className="mt-4 flex flex-wrap gap-2">
+            {categories.slice(0, 4).map((cat) => (
               <button
-                key={i}
-                onClick={() => goTo(i)}
-                className={`rounded-full transition-all duration-300 cursor-pointer ${
-                  i === current ? "w-8 h-2 bg-accent" : "w-2.5 h-2 bg-white/40 hover:bg-white/70"
-                }`}
-                aria-label={`Diapositive ${i + 1}`}
-              />
+                key={cat.id}
+                onClick={() => navigate("catalogue", { category: cat.slug })}
+                className="rounded-full border border-white/20 bg-white/5 px-3 py-1 text-xs font-medium text-primary-foreground/85 transition-colors hover:border-sun hover:bg-sun hover:text-ink"
+              >
+                {cat.name}
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-8 flex flex-wrap gap-x-8 gap-y-4">
+            {[
+              { icon: Gift, value: `${totalProducts} cadeaux`, label: "en boutique" },
+              { icon: Truck, value: "24h", label: "livraison Cotonou" },
+              { icon: ShieldCheck, value: "MoMo · Moov", label: "paiement sécurisé" },
+            ].map(({ icon: Icon, value, label }) => (
+              <div key={label} className="flex items-center gap-3">
+                <span className="grid size-10 place-items-center rounded-full bg-white/10 text-sun"><Icon className="size-5" /></span>
+                <div>
+                  <p className="text-sm font-bold">{value}</p>
+                  <p className="text-xs text-primary-foreground/65">{label}</p>
+                </div>
+              </div>
             ))}
           </div>
         </div>
-      </div>
 
-      {/* Arrow controls (uniquement visibles sur grand écran desktop lg+) */}
-      <button onClick={prev} className="hidden lg:flex absolute left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/35 backdrop-blur-sm border border-white/20 text-white items-center justify-center hover:bg-black/50 transition-colors cursor-pointer" aria-label="Précédent">
-        <ChevronLeft size={20} />
-      </button>
-      <button onClick={next} className="hidden lg:flex absolute right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/35 backdrop-blur-sm border border-white/20 text-white items-center justify-center hover:bg-black/50 transition-colors cursor-pointer" aria-label="Suivant">
-        <ChevronRight size={20} />
-      </button>
+        {/* Composition visuelle */}
+        <div className="relative mx-auto h-[360px] w-full max-w-[520px] sm:h-[440px] lg:h-[480px]">
+          <div className="absolute right-[4%] top-[4%] size-[78%] rounded-full bg-sun" />
+          <div className="absolute right-[2%] top-0 size-[76%] overflow-hidden rounded-[58%_42%_47%_53%/48%_44%_56%_52%] border-[6px] border-white/20 shadow-2xl">
+            <img src={HERO_IMAGE} alt="Coffrets cadeaux emballés" className="size-full object-cover" />
+          </div>
+          <GiftsIllustration onDark className="absolute -bottom-2 -left-2 w-[56%] drop-shadow-xl" />
+
+          {featured && (
+            <button
+              onClick={() => navigate("product", { slug: featured.slug })}
+              className="absolute left-0 top-[6%] flex w-64 animate-float items-center gap-3 rounded-xl bg-white p-2.5 text-left text-foreground shadow-xl"
+            >
+              <img src={featured.images[0]} alt="" className="size-14 shrink-0 rounded-lg object-cover" />
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-semibold">{featured.name}</span>
+                <span className="block text-sm font-bold text-primary">{formatPrice(featured.price)}</span>
+              </span>
+            </button>
+          )}
+          <div className="absolute bottom-[14%] right-0 flex animate-float-slow items-center gap-2.5 rounded-xl bg-white px-3.5 py-2.5 text-foreground shadow-xl">
+            <span className="grid size-9 place-items-center rounded-full bg-secondary text-primary"><Truck className="size-4" /></span>
+            <span>
+              <span className="block text-sm font-semibold">Livré en 24h</span>
+              <span className="block text-xs text-muted-foreground">à Cotonou</span>
+            </span>
+          </div>
+          <div className="absolute right-[38%] top-[-2%] hidden items-center gap-2 rounded-full bg-ribbon px-3 py-1.5 text-xs font-bold text-white shadow-lg sm:flex">
+            <PenLine className="size-3.5" /> Personnalisable
+          </div>
+        </div>
+      </Container>
     </section>
   );
 }
 
-function StatCounter({
-  value,
-  suffix = "",
-  decimals = 0,
-  duration = 2,
-}: {
-  value: number;
-  suffix?: string;
-  decimals?: number;
-  duration?: number;
-}) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-50px" });
-
-  useEffect(() => {
-    if (!inView) return;
-    const node = ref.current;
-    if (!node) return;
-
-    const controls = animate(0, value, {
-      duration,
-      ease: "easeOut",
-      onUpdate(current) {
-        node.textContent = current.toFixed(decimals) + suffix;
-      },
-    });
-
-    return () => controls.stop();
-  }, [inView, value, suffix, decimals, duration]);
-
-  return <span ref={ref}>0{suffix}</span>;
-}
-
-const statsContainerVariants = {
-  hidden: {},
-  visible: {
-    transition: {
-      staggerChildren: 0.12,
-    },
-  },
-};
-
-const statCardVariants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      type: "spring" as const,
-      stiffness: 100,
-      damping: 15,
-    },
-  },
-};
-
-const categoriesContainerVariants = {
-  hidden: {},
-  visible: {
-    transition: {
-      staggerChildren: 0.08,
-    },
-  },
-};
-
-const categoryCardVariants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      type: "spring" as const,
-      stiffness: 100,
-      damping: 15,
-    },
-  },
-};
-
-const CATEGORY_RESOURCES: Record<string, string> = {
-  anniversaire: "https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=600&auto=format&fit=crop&q=80",
-  mariage: "https://images.unsplash.com/photo-1519741497674-611481863552?w=600&auto=format&fit=crop&q=80",
-  naissance: "https://images.unsplash.com/photo-1519689680058-324335c77eba?w=600&auto=format&fit=crop&q=80",
-  entreprise: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=600&auto=format&fit=crop&q=80",
-  "saint-valentin": "https://images.unsplash.com/photo-1518199266791-5375a83190b7?w=600&auto=format&fit=crop&q=80",
-  fete: "https://images.unsplash.com/photo-1513151233558-d860c5398176?w=600&auto=format&fit=crop&q=80",
-  "cadeaux-personnalises": "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=600&auto=format&fit=crop&q=80",
-  "occasions-speciales": "https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=600&auto=format&fit=crop&q=80",
-  "paniers-ravitaillement": "https://images.unsplash.com/photo-1607344645866-009c320c5ab8?w=600&auto=format&fit=crop&q=80",
-};
-
-export function getCategoryIcon(slug: string, name: string) {
-  const text = `${slug} ${name}`.toLowerCase();
-  if (text.includes("anniv")) return Cake;
-  if (text.includes("mariag") || text.includes("wedding")) return Sparkles;
-  if (text.includes("naiss") || text.includes("bébé") || text.includes("baby")) return Baby;
-  if (text.includes("entreprise") || text.includes("pro") || text.includes("corporate") || text.includes("business")) return Briefcase;
-  if (text.includes("valentin") || text.includes("amour") || text.includes("love")) return Heart;
-  if (text.includes("fêt") || text.includes("celebration") || text.includes("noel") || text.includes("party")) return PartyPopper;
-  return Gift;
-}
-
-function PopularProductsMobileCarousel({ products }: { products: Product[] }) {
-  // Sur mobile, afficher exactement les 4 produits les plus vendus
-  const mobileProducts = products.slice(0, 4);
-  const [api, setApi] = useState<CarouselApi | null>(null);
-  const [current, setCurrent] = useState(0);
-
+// Fait défiler un carrousel tout seul, sauf si l'utilisateur interagit.
+function useAutoplay(api: CarouselApi | undefined, delay = 3500) {
   useEffect(() => {
     if (!api) return;
-
-    const onSelect = () => {
-      setCurrent(api.selectedScrollSnap());
+    let timer = setInterval(() => api.scrollNext(), delay);
+    const reset = () => {
+      clearInterval(timer);
+      timer = setInterval(() => api.scrollNext(), delay);
     };
-
-    api.on("select", onSelect);
-    onSelect();
-
-    const interval = setInterval(() => {
-      api.scrollNext();
-    }, 3500);
-
+    api.on("pointerDown", reset);
     return () => {
-      api.off("select", onSelect);
-      clearInterval(interval);
+      clearInterval(timer);
+      api.off("pointerDown", reset);
     };
-  }, [api]);
-
-  return (
-    <div className="sm:hidden relative">
-      <Carousel
-        opts={{
-          loop: true,
-          align: "start",
-        }}
-        setApi={setApi}
-        className="w-full"
-      >
-        <CarouselContent className="-ml-0">
-          {mobileProducts.map((product) => (
-            <CarouselItem key={product.id} className="pl-0 basis-full shrink-0 grow-0">
-              <div className="px-1">
-                <ProductCard product={product} />
-              </div>
-            </CarouselItem>
-          ))}
-        </CarouselContent>
-
-        {/* Navigation & Puces pour le carrousel mobile */}
-        <div className="flex items-center justify-between mt-5 px-3">
-          <button
-            onClick={() => api?.scrollPrev()}
-            className="w-9 h-9 rounded-full bg-white border border-border shadow-sm flex items-center justify-center text-primary active:scale-90 transition-transform cursor-pointer"
-            aria-label="Produit précédent"
-          >
-            <ChevronLeft size={18} />
-          </button>
-
-          {/* Dots Indicator (4 puces) */}
-          <div className="flex items-center gap-2">
-            {mobileProducts.map((_, idx) => (
-              <button
-                key={idx}
-                onClick={() => api?.scrollTo(idx)}
-                className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
-                  current === idx ? "w-7 bg-accent" : "w-2.5 bg-primary/20 hover:bg-primary/40"
-                }`}
-                aria-label={`Aller au produit ${idx + 1}`}
-              />
-            ))}
-          </div>
-
-          <button
-            onClick={() => api?.scrollNext()}
-            className="w-9 h-9 rounded-full bg-white border border-border shadow-sm flex items-center justify-center text-primary active:scale-90 transition-transform cursor-pointer"
-            aria-label="Produit suivant"
-          >
-            <ChevronRight size={18} />
-          </button>
-        </div>
-      </Carousel>
-    </div>
-  );
+  }, [api, delay]);
 }
 
-const HOW_IT_WORKS_STEPS = [
-  {
-    step: "01",
-    icon: <Gift size={32} />,
-    title: "Choisissez votre cadeau",
-    desc: "Parcourez notre catalogue et trouvez le cadeau parfait. Filtrez par occasion, budget ou catégorie.",
-  },
-  {
-    step: "02",
-    icon: <Shield size={32} />,
-    title: "Payez en toute sécurité",
-    desc: "Réglez votre commande via MTN MoMo, Moov Money ou carte bancaire. Paiement 100% sécurisé via FedaPay.",
-  },
-  {
-    step: "03",
-    icon: <Truck size={32} />,
-    title: "Recevez à domicile",
-    desc: "Votre commande est préparée avec soin et livrée rapidement à votre adresse partout au Bénin.",
-  },
-];
-
-function HowItWorksCarousel() {
-  const [api, setApi] = useState<CarouselApi | null>(null);
-  const [current, setCurrent] = useState(0);
-
-  useEffect(() => {
-    if (!api) return;
-
-    const onSelect = () => {
-      setCurrent(api.selectedScrollSnap());
-    };
-
-    api.on("select", onSelect);
-    onSelect();
-
-    const interval = setInterval(() => {
-      api.scrollNext();
-    }, 4000);
-
-    return () => {
-      api.off("select", onSelect);
-      clearInterval(interval);
-    };
-  }, [api]);
-
+function Benefits() {
+  const [api, setApi] = useState<CarouselApi>();
+  useAutoplay(api, 3000);
+  const items = [
+    { icon: Truck, title: "Livraison rapide", text: "24h à Cotonou, 48h ailleurs" },
+    { icon: ShieldCheck, title: "Paiement sécurisé", text: "MoMo, Moov, carte via FedaPay" },
+    { icon: Gift, title: "Emballage soigné", text: "Prêt à offrir" },
+    { icon: MessageCircle, title: "Service client", text: "Réponse sur WhatsApp" },
+  ];
   return (
-    <div className="relative">
-      <Carousel
-        opts={{
-          loop: true,
-          align: "start",
-        }}
-        setApi={setApi}
-        className="w-full"
-      >
-        <CarouselContent className="-ml-4 py-2">
-          {HOW_IT_WORKS_STEPS.map(({ step, icon, title, desc }) => (
-            <CarouselItem key={step} className="pl-4 basis-full sm:basis-1/2 lg:basis-1/3">
-              <div className="bg-card border border-border/80 rounded-3xl p-8 flex flex-col items-center text-center h-full shadow-sm hover:shadow-md transition-all duration-300 hover:border-accent">
-                <div className="relative mb-6">
-                  <div className="w-20 h-20 bg-primary text-accent rounded-2xl flex items-center justify-center shadow-lg">
-                    {icon}
-                  </div>
-                  <span className="absolute -top-2 -right-2 w-8 h-8 bg-accent text-primary font-bold text-xs rounded-full flex items-center justify-center shadow-md">
-                    {step}
-                  </span>
+    <Container className="relative z-10 -mt-6 md:-mt-10">
+      <Carousel setApi={setApi} opts={{ loop: true, align: "start", breakpoints: { "(min-width: 1024px)": { active: false } } }}>
+        <CarouselContent className="-ml-3 py-2">
+          {items.map(({ icon: Icon, title, text }) => (
+            <CarouselItem key={title} className="basis-[80%] pl-3 sm:basis-1/2 lg:basis-1/4">
+              <div className="flex h-full items-center gap-3 rounded-xl border bg-card p-4 shadow-md">
+                <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-secondary text-primary">
+                  <Icon className="size-5" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold">{title}</p>
+                  <p className="text-xs text-muted-foreground">{text}</p>
                 </div>
-                <h3 className="font-display text-xl font-bold text-primary mb-3">{title}</h3>
-                <p className="text-muted-foreground text-sm leading-relaxed">{desc}</p>
               </div>
             </CarouselItem>
           ))}
         </CarouselContent>
-
-        {/* Contrôles et puces de navigation */}
-        <div className="flex items-center justify-between mt-8 px-4 max-w-xs mx-auto">
-          <button
-            onClick={() => api?.scrollPrev()}
-            className="w-10 h-10 rounded-full bg-white border border-border shadow-sm flex items-center justify-center text-primary active:scale-95 transition-transform cursor-pointer hover:bg-accent hover:text-primary"
-            aria-label="Étape précédente"
-          >
-            <ChevronLeft size={20} />
-          </button>
-
-          {/* Dots */}
-          <div className="flex items-center gap-2">
-            {HOW_IT_WORKS_STEPS.map((_, idx) => (
-              <button
-                key={idx}
-                onClick={() => api?.scrollTo(idx)}
-                className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
-                  current === idx ? "w-8 bg-accent" : "w-2.5 bg-primary/20 hover:bg-primary/40"
-                }`}
-                aria-label={`Aller à l'étape ${idx + 1}`}
-              />
-            ))}
-          </div>
-
-          <button
-            onClick={() => api?.scrollNext()}
-            className="w-10 h-10 rounded-full bg-white border border-border shadow-sm flex items-center justify-center text-primary active:scale-95 transition-transform cursor-pointer hover:bg-accent hover:text-primary"
-            aria-label="Étape suivante"
-          >
-            <ChevronRight size={20} />
-          </button>
-        </div>
       </Carousel>
-    </div>
+    </Container>
   );
 }
 
-function CategoriesCarousel({
-  categories,
-  onNavigate,
-}: {
-  categories: Category[];
-  onNavigate: (slug: string) => void;
-}) {
-  const [api, setApi] = useState<CarouselApi | null>(null);
-  const [current, setCurrent] = useState(0);
-
-  useEffect(() => {
-    if (!api) return;
-
-    const onSelect = () => {
-      setCurrent(api.selectedScrollSnap());
-    };
-
-    api.on("select", onSelect);
-    onSelect();
-
-    const interval = setInterval(() => {
-      api.scrollNext();
-    }, 3500);
-
-    return () => {
-      api.off("select", onSelect);
-      clearInterval(interval);
-    };
-  }, [api]);
+function Categories({ categories }: { categories: Category[] }) {
+  const { navigate } = useRouter();
+  const [api, setApi] = useState<CarouselApi>();
+  useAutoplay(api, 4000);
 
   return (
-    <div className="relative">
-      <Carousel
-        opts={{
-          loop: true,
-          align: "start",
-        }}
-        setApi={setApi}
-        className="w-full"
-      >
-        <CarouselContent className="-ml-4 py-4">
+    <Container className="py-10 md:py-12">
+      <SectionHeader
+        title="Acheter par occasion"
+        description="Trouvez vite le cadeau adapté au moment."
+        action={
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="icon" className="rounded-full" onClick={() => api?.scrollPrev()} aria-label="Précédent">
+              <ChevronLeft />
+            </Button>
+            <Button variant="outline" size="icon" className="rounded-full" onClick={() => api?.scrollNext()} aria-label="Suivant">
+              <ChevronRight />
+            </Button>
+          </div>
+        }
+      />
+      <Carousel setApi={setApi} opts={{ loop: true, align: "start" }}>
+        <CarouselContent className="-ml-3 md:-ml-4">
           {categories.map((cat) => {
-            const bgUrl =
-              CATEGORY_RESOURCES[cat.slug.toLowerCase()] ||
-              "https://images.unsplash.com/photo-1512909006721-3d6018887383?w=600&auto=format&fit=crop&q=80";
-
+            const Icon = getCategoryIcon(cat.slug, cat.name);
             return (
-              <CarouselItem
-                key={cat.id}
-                className="pl-4 basis-full sm:basis-1/2 md:basis-1/3 lg:basis-1/4"
-              >
-                <motion.button
-                  onClick={() => onNavigate(cat.slug)}
-                  whileHover={{
-                    y: -8,
-                    scale: 1.02,
-                    boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.25), 0 0 20px rgba(245, 166, 35, 0.4)",
-                  }}
-                  className="group flex flex-col items-center justify-center text-center p-6 rounded-3xl bg-card border border-border hover:border-accent transition-all duration-500 relative overflow-hidden cursor-pointer w-full h-[200px]"
+              <CarouselItem key={cat.id} className="basis-[62%] pl-3 sm:basis-[38%] md:basis-1/3 md:pl-4 lg:basis-1/4 xl:basis-1/5">
+                <button
+                  onClick={() => navigate("catalogue", { category: cat.slug })}
+                  className="group relative block aspect-[4/5] w-full overflow-hidden rounded-2xl bg-muted text-left"
                 >
-                  {/* Background Image with Zoom and dark gradient overlay */}
-                  <div className="absolute inset-0 z-0">
-                    <img
-                      src={bgUrl}
-                      alt={cat.name}
-                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110 group-hover:rotate-1"
-                      draggable={false}
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/25 group-hover:bg-black/60 transition-colors duration-500" />
-                  </div>
-
-                  {/* Content wrapper */}
-                  <div className="relative z-10 flex flex-col items-center justify-center h-full w-full">
-                    <span className="text-2xl mb-1.5">{cat.emoji}</span>
-                    <h3 className="font-display text-xl font-bold text-white group-hover:text-accent transition-colors duration-300 mb-1">
-                      {cat.name}
-                    </h3>
-                    <p className="text-white/80 text-xs leading-relaxed max-w-[220px] line-clamp-2">
-                      {cat.description || "Trouvez le cadeau parfait pour cette occasion."}
+                  <img
+                    src={getCategoryImage(cat.slug)}
+                    alt=""
+                    loading="lazy"
+                    className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-110"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
+                  <span className="absolute left-3 top-3 grid size-9 place-items-center rounded-full bg-sun text-ink shadow">
+                    <Icon className="size-4" />
+                  </span>
+                  <div className="absolute inset-x-0 bottom-0 p-4 text-white">
+                    <p className="font-semibold leading-tight">{cat.name}</p>
+                    <p className="mt-1 flex items-center gap-1 text-xs text-white/75">
+                      {cat.count > 0 ? `${cat.count} produit${cat.count > 1 ? "s" : ""}` : "Bientôt disponible"}
+                      <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" />
                     </p>
-
-                    <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-accent opacity-90 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300">
-                      Découvrir <ArrowRight size={13} className="group-hover:translate-x-1 transition-transform" />
-                    </span>
                   </div>
-                </motion.button>
+                </button>
               </CarouselItem>
             );
           })}
         </CarouselContent>
-
-        {/* Contrôles et puces de navigation */}
-        <div className="flex items-center justify-between mt-6 px-4 max-w-xs mx-auto">
-          <button
-            onClick={() => api?.scrollPrev()}
-            className="w-10 h-10 rounded-full bg-white border border-border shadow-sm flex items-center justify-center text-primary active:scale-95 transition-transform cursor-pointer hover:bg-accent hover:text-primary"
-            aria-label="Occasion précédente"
-          >
-            <ChevronLeft size={20} />
-          </button>
-
-          {/* Dots */}
-          <div className="flex items-center gap-2">
-            {categories.map((_, idx) => (
-              <button
-                key={idx}
-                onClick={() => api?.scrollTo(idx)}
-                className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
-                  current === idx ? "w-8 bg-accent" : "w-2.5 bg-primary/20 hover:bg-primary/40"
-                }`}
-                aria-label={`Aller à l'occasion ${idx + 1}`}
-              />
-            ))}
-          </div>
-
-          <button
-            onClick={() => api?.scrollNext()}
-            className="w-10 h-10 rounded-full bg-white border border-border shadow-sm flex items-center justify-center text-primary active:scale-95 transition-transform cursor-pointer hover:bg-accent hover:text-primary"
-            aria-label="Occasion suivante"
-          >
-            <ChevronRight size={20} />
-          </button>
-        </div>
       </Carousel>
-    </div>
+      <div className="mt-6 flex justify-center">
+        <Button variant="outline" onClick={() => navigate("catalogue")}>
+          Voir tout le catalogue <ArrowRight />
+        </Button>
+      </div>
+    </Container>
   );
 }
 
-export default function HomePageClient({ categories, products }: Props) {
+function BestSellers({ products }: { products: Product[] }) {
   const { navigate } = useRouter();
-  const popular = products.slice(0, 8);
-
-  const [api, setApi] = useState<CarouselApi | null>(null);
-
-  useEffect(() => {
-    if (!api) return;
-
-    const interval = setInterval(() => {
-      api.scrollNext();
-    }, 2000);
-
-    return () => clearInterval(interval);
-  }, [api]);
-
-  const stats = [
-    {
-      value: 500,
-      suffix: "+",
-      decimals: 0,
-      label: "Commandes livrées",
-      desc: "Partout en Afrique et  en Europe",
-      icon: (
-        <motion.div variants={{ hover: { x: [0, 8, -4, 4, 0], transition: { duration: 0.6 } } }}>
-          <Truck size={28} className="text-accent" />
-        </motion.div>
-      ),
-    },
-    {
-      value: categories.length,
-      suffix: "",
-      decimals: 0,
-      label: "Catégories de cadeaux",
-      desc: "Pour toutes vos occasions",
-      icon: (
-        <motion.div variants={{ hover: { scale: [1, 1.25, 0.9, 1.1, 1], rotate: [0, -10, 10, -5, 0], transition: { duration: 0.6 } } }}>
-          <Gift size={28} className="text-accent" />
-        </motion.div>
-      ),
-    },
-    {
-      value: 24,
-      suffix: "h",
-      decimals: 0,
-      label: "Délai de livraison",
-      desc: "Rapide et suivi en direct",
-      icon: (
-        <motion.div variants={{ hover: { rotate: 360, transition: { duration: 0.8, ease: "easeInOut" } } }}>
-          <Clock size={28} className="text-accent" />
-        </motion.div>
-      ),
-    },
-    {
-      value: 4.9,
-      suffix: "★",
-      decimals: 1,
-      label: "Note de satisfaction",
-      desc: "Basée sur les avis clients",
-      icon: (
-        <motion.div variants={{ hover: { scale: 1.25, rotate: 15, transition: { type: "spring", stiffness: 300, damping: 10 } } }}>
-          <Star size={28} className="text-accent" />
-        </motion.div>
-      ),
-    },
-  ];
-
+  if (products.length === 0) return null;
   return (
-    <div className="font-body">
-      {/* ── Hero Carousel ── */}
-      <HeroCarousel />
-
-      {/* ── Stats Bar ── */}
-      <section className="relative z-20 -mt-10 max-w-[1440px] mx-auto px-4 sm:px-6">
-        <div className="bg-card rounded-3xl border border-border shadow-premium p-8 md:p-10">
-          <motion.div
-            variants={statsContainerVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.15 }}
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-6 divide-y lg:divide-y-0 lg:divide-x divide-border"
-          >
-            {stats.map(({ value, suffix, decimals, label, desc, icon }, idx) => (
-              <motion.div
-                key={label}
-                variants={statCardVariants}
-                whileHover={{
-                  y: -6,
-                  scale: 1.02,
-                  boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.05)",
-                  transition: { type: "spring", stiffness: 300, damping: 20 }
-                }}
-                className={`flex items-start gap-4 transition-all duration-300 ${idx > 0 ? "pt-6 lg:pt-0 lg:pl-8" : ""
-                  }`}
-              >
-                <div className="w-12 h-12 rounded-2xl bg-secondary flex items-center justify-center flex-shrink-0">
-                  {icon}
-                </div>
-                <div>
-                  <h3 className="font-display text-2xl md:text-3xl font-bold text-primary leading-none mb-1">
-                    <StatCounter value={value} suffix={suffix} decimals={decimals} />
-                  </h3>
-                  <p className="text-foreground font-semibold text-sm mb-0.5">{label}</p>
-                  <p className="text-muted-foreground text-xs">{desc}</p>
-                </div>
-              </motion.div>
-            ))}
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ── Categories ─────────────────────────────────────────────────────── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-20 overflow-hidden">
-        <div className="text-center mb-12">
-          <p className="text-accent font-semibold text-sm uppercase tracking-wider mb-2">Parcourir par occasion</p>
-          <h2 className="font-display text-3xl sm:text-4xl font-semibold text-primary mb-3">Choisissez votre occasion</h2>
-          <p className="text-muted-foreground text-sm max-w-md mx-auto">
-            Célébrez chaque instant de la vie avec des cadeaux pensés spécialement pour chaque moment fort.
-          </p>
-        </div>
-
-        <CategoriesCarousel
-          categories={categories}
-          onNavigate={(slug) => navigate("catalogue", { category: slug })}
+    <section className="bg-muted/60 py-10 md:py-12">
+      <Container>
+        <SectionHeader
+          title="Les plus offerts"
+          description="Nos cadeaux préférés des clients."
+          action={
+            <Button variant="ghost" onClick={() => navigate("catalogue")}>
+              Tout voir <ArrowRight />
+            </Button>
+          }
         />
-      </section>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
+          {products.map((p) => (
+            <ProductCard key={p.id} product={p} />
+          ))}
+        </div>
+      </Container>
+    </section>
+  );
+}
 
-      {/* ── Popular Products ────────────────────────────────────────────────── */}
-      <section className="bg-muted/50 py-12 sm:py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="flex items-end justify-between mb-8 sm:mb-10">
-            <div>
-              <p className="text-accent font-semibold text-xs sm:text-sm uppercase tracking-wider mb-1.5 sm:mb-2">Nos coups de cœur</p>
-              <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-semibold text-primary">Produits populaires</h2>
-            </div>
-            <button
-              onClick={() => navigate("catalogue")}
-              className="hidden sm:flex items-center gap-2 text-primary font-semibold text-sm hover:text-accent transition-colors cursor-pointer"
-            >
-              Tout voir <ArrowRight size={16} />
-            </button>
-          </div>
-
-          {/* Carrousel Mobile Auto-défilant (1 produit à la fois, 4 top ventes) */}
-          <PopularProductsMobileCarousel products={popular} />
-
-          {/* Grille Desktop / Tablette (produits populaires) */}
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.1 }}
-            variants={{
-              hidden: {},
-              visible: { transition: { staggerChildren: 0.08 } }
-            }}
-            className="hidden sm:grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6"
+function Budgets() {
+  const { navigate } = useRouter();
+  const budgets: { label: string; params: Record<string, string> }[] = [
+    { label: "Moins de 10 000 F", params: { max: "10000" } },
+    { label: "10 000 – 25 000 F", params: { min: "10000", max: "25000" } },
+    { label: "25 000 – 50 000 F", params: { min: "25000", max: "50000" } },
+    { label: "Plus de 50 000 F", params: { min: "50000" } },
+  ];
+  return (
+    <Container className="py-10 md:py-12">
+      <SectionHeader title="Acheter par budget" description="Des idées pour toutes les bourses." />
+      <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+        {budgets.map((b) => (
+          <button
+            key={b.label}
+            onClick={() => navigate("catalogue", b.params)}
+            className="group flex items-center justify-between gap-2 rounded-xl border bg-card p-4 text-left transition-colors hover:border-primary hover:bg-secondary md:p-5"
           >
-            {popular.map((product) => (
-              <motion.div
-                key={product.id}
-                variants={{
-                  hidden: { opacity: 0, y: 25 },
-                  visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } }
-                }}
-                whileHover={{ y: -6, transition: { duration: 0.2 } }}
-              >
-                <ProductCard product={product} />
-              </motion.div>
+            <span className="text-sm font-semibold md:text-base">{b.label}</span>
+            <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
+          </button>
+        ))}
+      </div>
+    </Container>
+  );
+}
+
+function Personalization({ products }: { products: Product[] }) {
+  const { navigate } = useRouter();
+  const custom = products.find((p) => p.isPersonalizable && p.images[0] && p.images[0] !== "/1-19.png");
+  return (
+    <Container className="pb-10 md:pb-12">
+      <Card className="gap-0 overflow-hidden p-0 md:grid md:grid-cols-2">
+        <div className="relative aspect-[16/10] bg-muted md:aspect-auto md:min-h-80">
+          <img
+            src={custom?.images[0] || getCategoryImage("cadeaux-personnalises")}
+            alt={custom?.name || "Cadeau personnalisé"}
+            loading="lazy"
+            className="absolute inset-0 size-full object-cover"
+          />
+        </div>
+        <CardContent className="flex flex-col justify-center gap-4 p-6 md:p-10">
+          <Badge variant="secondary" className="w-fit"><PenLine /> Personnalisation</Badge>
+          <h2 className="text-2xl font-bold tracking-tight md:text-3xl">Un prénom, une date, un message</h2>
+          <p className="text-muted-foreground">
+            Gravure sur bracelets et gourdes, impression sur mugs et cadres. Indiquez votre texte au moment d'ajouter le produit au panier.
+          </p>
+          <ul className="space-y-2 text-sm">
+            {["Gravure durable", "Impression photo ou texte", "Aperçu sur WhatsApp si besoin"].map((t) => (
+              <li key={t} className="flex items-center gap-2"><Check className="size-4 text-primary" /> {t}</li>
             ))}
-          </motion.div>
+          </ul>
+          <Button className="w-fit" onClick={() => navigate("catalogue", { personnalisable: "1" })}>
+            Voir les cadeaux personnalisables <ArrowRight />
+          </Button>
+        </CardContent>
+      </Card>
+    </Container>
+  );
+}
 
-          <div className="text-center mt-8 sm:hidden">
-            <button
-              onClick={() => navigate("catalogue")}
-              className="inline-flex items-center gap-2 bg-primary text-white font-semibold px-6 py-3 rounded-xl hover:bg-primary/90 transition-colors text-sm w-full justify-center active:scale-98"
-            >
-              Voir tout le catalogue <ArrowRight size={16} />
-            </button>
+function HowItWorks() {
+  const steps = [
+    { icon: ShoppingBag, title: "Choisissez", text: "Par occasion, par budget ou avec la recherche." },
+    { icon: CreditCard, title: "Payez", text: "MTN MoMo, Moov Money ou carte bancaire via FedaPay." },
+    { icon: PackageCheck, title: "Recevez", text: "Livraison à l'adresse indiquée, suivi avec votre numéro de commande." },
+  ];
+  return (
+    <section className="relative overflow-hidden border-y bg-secondary/60 py-10 md:py-14">
+      <svg viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true" className="pointer-events-none absolute inset-0 size-full">
+        <path d="M-20 300 C 300 180, 600 380, 900 260 S 1300 120, 1460 200" fill="none" strokeWidth="2" className="stroke-sun/50" />
+        <path d="M-20 340 C 320 220, 620 420, 920 300 S 1320 160, 1460 240" fill="none" strokeWidth="1.5" strokeDasharray="6 10" className="stroke-primary/15" />
+      </svg>
+      <Container className="relative grid items-center gap-8 lg:grid-cols-[1fr_340px]">
+        <div>
+          <SectionHeader title="Comment ça marche" description="Commander prend moins de deux minutes." />
+          <div className="grid gap-4 md:grid-cols-3">
+            {steps.map(({ icon: Icon, title, text }, i) => (
+              <Card key={title} className="gap-0 py-5 shadow-sm">
+                <CardContent className="flex gap-4 px-5 md:flex-col md:gap-3">
+                  <span className="relative grid size-11 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
+                    <Icon className="size-5" />
+                    <span className="absolute -right-2 -top-2 grid size-5 place-items-center rounded-full bg-sun text-[11px] font-bold text-ink">{i + 1}</span>
+                  </span>
+                  <div>
+                    <p className="font-semibold">{title}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">{text}</p>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
           </div>
         </div>
-      </section>
+        <DeliveryIllustration className="mx-auto hidden w-full max-w-xs lg:block" />
+      </Container>
+    </section>
+  );
+}
 
-      {/* ── How it works ── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16">
-        <div className="text-center mb-12">
-          <p className="text-accent font-semibold text-sm uppercase tracking-wider mb-2">Simple & rapide</p>
-          <h2 className="font-display text-3xl sm:text-4xl font-semibold text-primary">Comment ça marche ?</h2>
-        </div>
-        
-        <HowItWorksCarousel />
-      </section>
-
-      {/* ── Banner CTA ── */}
-      <section className="mx-4 sm:mx-6 max-w-7xl lg:mx-auto mb-16 rounded-3xl overflow-hidden relative border border-white/15 shadow-xl">
-        <div className="absolute inset-0 bg-gradient-to-br from-[#1A2B6D] via-[#152357] to-[#0F1B47]" />
-        {/* Glow effects */}
-        <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-accent/20 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-primary/40 blur-3xl pointer-events-none" />
-
-        <div className="relative px-6 py-10 sm:px-10 sm:py-12 md:px-14 flex flex-col md:flex-row items-center justify-between gap-8 text-center md:text-left">
-          <div className="flex flex-col md:flex-row items-center md:items-start gap-4 sm:gap-6 max-w-2xl">
-            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-accent/15 border border-accent/30 text-accent flex items-center justify-center flex-shrink-0 shadow-lg">
-              <Briefcase className="w-7 h-7 sm:w-8 sm:h-8" />
-            </div>
-            <div>
-              <span className="inline-flex items-center gap-1.5 text-accent text-xs font-bold uppercase tracking-widest mb-2">
-                Offres B2B & Corporate
-              </span>
-              <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl text-white font-bold mb-2">
-                Une commande entreprise ?
-              </h2>
-              <p className="text-white/80 text-sm sm:text-base leading-relaxed">
-                Goodies personnalisés, coffrets de récompenses et cadeaux d'affaires prestige — contactez notre équipe pour un devis sur-mesure.
-              </p>
-            </div>
+function Corporate() {
+  const { navigate } = useRouter();
+  return (
+    <Container className="py-10 md:py-14">
+      <div className="relative isolate grid items-center gap-6 overflow-hidden rounded-2xl bg-primary p-6 text-primary-foreground md:p-10 lg:grid-cols-[1fr_auto_220px]">
+        <FlowLines className="-z-10" />
+        <div className="absolute -right-20 -top-20 -z-10 size-72 rounded-full bg-sun/20 blur-3xl" />
+        <div className="flex gap-4">
+          <span className="hidden size-12 shrink-0 place-items-center rounded-xl bg-sun text-ink sm:grid">
+            <Building2 className="size-6" />
+          </span>
+          <div>
+            <h2 className="text-xl font-bold md:text-2xl">Cadeaux d'entreprise</h2>
+            <p className="mt-1 max-w-xl text-sm text-primary-foreground/75 md:text-base">
+              Fin d'année, séminaires, clients, équipes : coffrets à votre image, devis selon vos quantités et livraison à chaque destinataire.
+            </p>
           </div>
-
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 w-full md:w-auto flex-shrink-0">
-            <a
-              href="https://wa.me/2290163904000"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 bg-[#25D366] text-white font-bold px-6 py-3.5 rounded-2xl hover:bg-[#22c55e] active:scale-95 transition-all text-sm w-full sm:w-auto shadow-md"
-            >
-              <Phone size={17} />
-              Devis WhatsApp
+        </div>
+        <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
+          <Button variant="sun" size="lg" onClick={() => navigate("contact")}>Demander un devis</Button>
+          <Button variant="outline" size="lg" className="border-primary-foreground/30 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground" asChild>
+            <a href={whatsappLink("Bonjour Bénin Cadeau, je souhaite un devis pour des cadeaux d'entreprise.")} target="_blank" rel="noopener noreferrer">
+              WhatsApp
             </a>
-            <button
-              onClick={() => navigate("catalogue", { category: "entreprise" })}
-              className="inline-flex items-center justify-center gap-2 bg-accent text-primary font-bold px-6 py-3.5 rounded-2xl hover:bg-white active:scale-95 transition-all text-sm w-full sm:w-auto shadow-md cursor-pointer"
-            >
-              Voir les offres <ArrowRight size={17} />
-            </button>
-          </div>
+          </Button>
         </div>
-      </section>
-    </div>
+        <GiftsIllustration onDark className="hidden w-full lg:block" />
+      </div>
+    </Container>
+  );
+}
+
+export default function HomePageClient({ categories, products, totalProducts }: Props) {
+  return (
+    <>
+      <Hero categories={categories} products={products} totalProducts={totalProducts} />
+      <Benefits />
+      <Categories categories={categories} />
+      <BestSellers products={products} />
+      <Budgets />
+      <Personalization products={products} />
+      <HowItWorks />
+      <Corporate />
+    </>
   );
 }

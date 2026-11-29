@@ -1,19 +1,24 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { CreditCard, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { Button } from "@/app/components/ui/button";
 
 interface RepayButtonProps {
   orderNumber: string;
   className?: string;
   text?: string;
+  size?: ComponentProps<typeof Button>["size"];
+  variant?: ComponentProps<typeof Button>["variant"];
 }
 
 export default function RepayButton({
   orderNumber,
   className = "",
   text = "Finaliser mon paiement sur FedaPay",
+  size = "lg",
+  variant = "default",
 }: RepayButtonProps) {
   const [loading, setLoading] = useState(false);
 
@@ -41,22 +46,18 @@ export default function RepayButton({
   };
 
   return (
-    <button
-      onClick={handleRepay}
-      disabled={loading}
-      className={`inline-flex items-center justify-center gap-2 bg-primary text-white font-bold px-6 py-3.5 rounded-xl hover:bg-primary/90 transition-colors text-sm cursor-pointer disabled:opacity-70 shadow-md ${className}`}
-    >
+    <Button type="button" onClick={handleRepay} disabled={loading} size={size} variant={variant} className={className}>
       {loading ? (
         <>
-          <Loader2 size={18} className="animate-spin" />
+          <Loader2 className="animate-spin" />
           Redirection vers FedaPay...
         </>
       ) : (
         <>
-          <CreditCard size={18} />
+          <CreditCard />
           {text}
         </>
       )}
-    </button>
+    </Button>
   );
 }

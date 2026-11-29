@@ -5,13 +5,13 @@ import HomePageClient from "@/components/HomePageClient";
 export const dynamic = "force-dynamic";
 
 export default async function Page() {
-  // Récupérer les catégories actives ordonnées
   const dbCategories = await prisma.category.findMany({
     where: { active: true },
     orderBy: { displayOrder: "asc" },
+    include: { _count: { select: { products: { where: { active: true } } } } },
   });
 
-  // Récupérer les 8 produits les plus vendus / actifs pour la page d'accueil
+  // Les 8 produits les plus vendus (puis les plus récents) pour la page d'accueil
   const dbProducts = await prisma.product.findMany({
     where: { active: true },
     take: 8,
@@ -29,25 +29,16 @@ export default async function Page() {
     },
   });
 
-  // Mapper les catégories
-  const emojis: Record<string, string> = {
-    anniversaire: "🎂",
-    mariage: "💍",
-    naissance: "👶",
-    entreprise: "🏢",
-    "saint-valentin": "❤️",
-    fete: "🎉",
-  };
+  const totalProducts = await prisma.product.count({ where: { active: true } });
+
   const categories = dbCategories.map((cat) => ({
     id: cat.id.toString(),
     name: cat.name,
-    emoji: emojis[cat.slug.toLowerCase()] || "🎁",
     slug: cat.slug,
-    description: "",
+    count: cat._count.products,
   }));
 
-  // Mapper les produits
   const products = dbProducts.map((p) => mapDbProductToClientProduct(p));
 
-  return <HomePageClient categories={categories} products={products} />;
+  return <HomePageClient categories={categories} products={products} totalProducts={totalProducts} />;
 }

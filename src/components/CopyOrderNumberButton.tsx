@@ -1,15 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { Copy, Check } from "lucide-react";
 import { toast } from "sonner";
+import { Button } from "@/app/components/ui/button";
 
 interface CopyOrderNumberButtonProps {
   orderNumber: string;
   className?: string;
+  size?: ComponentProps<typeof Button>["size"];
 }
 
-export default function CopyOrderNumberButton({ orderNumber, className = "" }: CopyOrderNumberButtonProps) {
+export default function CopyOrderNumberButton({ orderNumber, className = "", size = "sm" }: CopyOrderNumberButtonProps) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -24,23 +26,25 @@ export default function CopyOrderNumberButton({ orderNumber, className = "" }: C
   };
 
   return (
-    <button
+    <Button
       onClick={handleCopy}
       type="button"
+      variant="outline"
+      size={size}
       title="Copier le numéro de commande"
-      className={`inline-flex items-center gap-1.5 px-3 py-1.5 bg-background hover:bg-muted/80 text-muted-foreground hover:text-primary rounded-lg border border-border text-xs font-semibold transition-all cursor-pointer shadow-sm active:scale-95 ${className}`}
+      className={className}
     >
       {copied ? (
         <>
-          <Check size={14} className="text-emerald-600" />
-          <span className="text-emerald-600 font-bold">Copié !</span>
+          <Check className="text-primary" />
+          Copié !
         </>
       ) : (
         <>
-          <Copy size={14} />
-          <span>Copier</span>
+          <Copy />
+          Copier
         </>
       )}
-    </button>
+    </Button>
   );
 }

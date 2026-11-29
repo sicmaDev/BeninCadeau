@@ -3,8 +3,11 @@
 import { AppProvider } from "@/lib/context";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import MobileBottomNav from "@/components/MobileBottomNav";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import NavigationLoader from "@/components/NavigationLoader";
+import { PwaRegister, FloatingInstall } from "@/components/InstallApp";
+import { PageBackdrop } from "@/components/decor";
 import { Toaster } from "sonner";
 import { Suspense } from "react";
 import { usePathname } from "next/navigation";
@@ -19,46 +22,33 @@ export default function ClientLayout({
 
   return (
     <Suspense fallback={
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-2"></div>
-          <p className="text-xs text-muted-foreground">Chargement...</p>
-        </div>
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <img src="/1-19.png" alt="Chargement" className="size-14 animate-pulse object-contain" />
       </div>
     }>
       <AppProvider>
+        <PwaRegister />
         <NavigationLoader />
-        <div className="min-h-screen flex flex-col bg-background font-body">
+        <div className="relative isolate flex min-h-screen flex-col bg-background font-body text-foreground">
+          <PageBackdrop />
           {!isLoginPage && <Navbar />}
           <main className="flex-1">
             {children}
           </main>
           {!isLoginPage && <Footer />}
+          {!isLoginPage && <MobileBottomNav />}
           {!isLoginPage && <WhatsAppButton />}
+          <FloatingInstall />
           <Toaster
-            position="top-right"
+            position="top-center"
             toastOptions={{
-              style: {
-                fontFamily: "var(--font-body), DM Sans, sans-serif",
-                borderRadius: "16px",
-                background: "#FFFFFF",
-                color: "#111827",
-                border: "1px solid rgba(26, 43, 109, 0.12)",
-                boxShadow: "0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)",
+              classNames: {
+                toast: "!rounded-xl !border-border !bg-card !font-body !text-foreground !shadow-lg",
+                title: "!font-semibold",
+                description: "!text-muted-foreground",
+                actionButton: "!rounded-md !bg-primary !px-3 !py-2 !text-xs !font-semibold !text-primary-foreground",
+                cancelButton: "!rounded-md !bg-muted !text-foreground",
               },
-              actionButtonStyle: {
-                background: "#1A2B6D",
-                color: "#FFFFFF",
-                fontWeight: "700",
-                fontSize: "12px",
-                borderRadius: "10px",
-                padding: "8px 12px",
-              },
-              cancelButtonStyle: {
-                background: "rgba(26, 43, 109, 0.08)",
-                color: "#1A2B6D",
-                borderRadius: "10px",
-              }
             }}
           />
         </div>
