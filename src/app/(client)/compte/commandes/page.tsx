@@ -4,19 +4,17 @@ import { useState, useEffect } from "react";
 import {
   Eye,
   EyeOff,
-  Clock,
   Loader2,
   ChevronDown,
+  Search,
   ChevronLeft,
   ChevronRight,
   Package,
   ArrowLeft,
   ArrowRight,
-  Phone,
   Mail,
   CheckCircle2,
   MapPin,
-  MessageCircle,
   Gift,
   AlertCircle,
   Lock,
@@ -31,7 +29,6 @@ import {
   Sparkles,
   Tag,
 } from "lucide-react";
-import { whatsappLink } from "@/components/brand";
 import { Container, PageHeader } from "@/components/site";
 import { Star, FlowLines } from "@/components/decor";
 import { Reveal, Tilt } from "@/components/motion";
@@ -60,15 +57,6 @@ const STATUS_CONFIG: Record<string, { label: string; className: string; icon: ty
   ANNULEE:        { label: "Annulée", className: "border-destructive/30 bg-destructive/10 text-destructive", icon: XCircle, dot: "bg-destructive" },
 };
 
-// Étapes affichées dans la mini-frise de chaque commande.
-const STEPS = [
-  { key: "PAYEE", label: "Payée", icon: CreditCard },
-  { key: "EN_PREPARATION", label: "Préparation", icon: Gift },
-  { key: "EXPEDIEE", label: "Expédiée", icon: Truck },
-  { key: "LIVREE", label: "Livrée", icon: PackageCheck },
-];
-const STEP_INDEX: Record<string, number> = { EN_ATTENTE: 0, PAYEE: 1, EN_PREPARATION: 2, EXPEDIEE: 3, LIVREE: 4 };
-const PROGRESS_WIDTH = ["w-0", "w-1/3", "w-2/3", "w-full", "w-full"];
 
 const ITEMS_PER_PAGE = 5;
 
@@ -86,43 +74,6 @@ function firstImage(images: unknown): string | undefined {
   return undefined;
 }
 
-function OrderProgress({ status }: { status: string }) {
-  if (status === "ANNULEE") {
-    return (
-      <p className="flex items-center gap-2 rounded-xl bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive">
-        <XCircle className="size-4 shrink-0" /> Commande annulée. Vous pouvez relancer le paiement si besoin.
-      </p>
-    );
-  }
-  const current = STEP_INDEX[status] ?? 0;
-  return (
-    <div className="relative px-3">
-      <div className="absolute inset-x-6 top-4 h-1 rounded-full bg-muted">
-        <div className={cn("h-full rounded-full bg-gradient-to-r from-primary to-sun transition-all duration-700", PROGRESS_WIDTH[Math.max(0, current - 1)])} />
-      </div>
-      <ol className="relative grid grid-cols-4">
-        {STEPS.map(({ key, label, icon: Icon }, i) => {
-          const done = current >= i + 1;
-          const active = current === i + 1;
-          return (
-            <li key={key} className="flex flex-col items-center gap-1.5 text-center">
-              <span
-                className={cn(
-                  "grid size-8 place-items-center rounded-full border-2 transition-colors",
-                  done ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground",
-                  active && "ring-4 ring-sun/40"
-                )}
-              >
-                <Icon className="size-3.5" />
-              </span>
-              <span className={cn("text-[11px] font-medium leading-tight", done ? "text-foreground" : "text-muted-foreground")}>{label}</span>
-            </li>
-          );
-        })}
-      </ol>
-    </div>
-  );
-}
 
 // Composition illustrée : forme organique, illustration, pastilles flottantes.
 function ArtComposition({
@@ -263,6 +214,8 @@ export default function OrdersHistoryPage() {
 
   // Pagination State
   const [currentPage, setCurrentPage] = useState(1);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"all" | "pending" | "progress" | "delivered">("all");
 
   // Charger les commandes pour l'utilisateur connecté
   useEffect(() => {
@@ -714,18 +667,29 @@ export default function OrdersHistoryPage() {
   }
 
   // Calculs de pagination
-  const totalPages = Math.max(1, Math.ceil(activeOrders.length / ITEMS_PER_PAGE));
+  const GROUPS: Record<string, string[]> = {
+    pending: ["EN_ATTENTE"],
+    progress: ["PAYEE", "EN_PREPARATION", "EXPEDIEE"],
+    delivered: ["LIVREE"],
+  };
+  const query = search.trim().toLowerCase();
+  const filteredOrders = activeOrders.filter((o) => {
+    if (statusFilter !== "all" && !GROUPS[statusFilter].includes(o.status)) return false;
+    if (!query) return true;
+    return (
+      o.orderNumber.toLowerCase().includes(query) ||
+      (o.orderItems || []).some((it: any) => it.product?.name?.toLowerCase().includes(query))
+    );
+  });
+  const totalPages = Math.max(1, Math.ceil(filteredOrders.length / ITEMS_PER_PAGE));
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
-  const paginatedOrders = activeOrders.slice(startIndex, startIndex + ITEMS_PER_PAGE);
+  const paginatedOrders = filteredOrders.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
-  const pendingCount = activeOrders.filter((o) => o.status === "EN_ATTENTE").length;
-  const inProgressCount = activeOrders.filter((o) => ["PAYEE", "EN_PREPARATION", "EXPEDIEE"].includes(o.status)).length;
-  const deliveredCount = activeOrders.filter((o) => o.status === "LIVREE").length;
-
-  const stats = [
-    { label: "En attente", value: pendingCount, icon: Hourglass, tone: "bg-sun text-ink", muted: "text-ink/70", chip: "bg-ink/10" },
-    { label: "En cours", value: inProgressCount, icon: Truck, tone: "bg-primary text-primary-foreground", muted: "text-primary-foreground/70", chip: "bg-white/15" },
-    { label: "Livrées", value: deliveredCount, icon: PackageCheck, tone: "border bg-card text-foreground", muted: "text-muted-foreground", chip: "bg-secondary text-primary" },
+  const filters = [
+    { key: "all" as const, label: "Toutes", count: activeOrders.length, dot: "bg-muted-foreground" },
+    { key: "pending" as const, label: "En attente", count: activeOrders.filter((o) => GROUPS.pending.includes(o.status)).length, dot: "bg-sun" },
+    { key: "progress" as const, label: "En cours", count: activeOrders.filter((o) => GROUPS.progress.includes(o.status)).length, dot: "bg-primary" },
+    { key: "delivered" as const, label: "Livrées", count: activeOrders.filter((o) => GROUPS.delivered.includes(o.status)).length, dot: "bg-emerald-500" },
   ];
 
   return (
@@ -763,332 +727,202 @@ export default function OrdersHistoryPage() {
         }
       />
 
-      <Container className="py-6 md:py-10">
-        {/* Résumé */}
-        <div className="mb-6 grid grid-cols-3 gap-2.5 sm:gap-4 md:mb-8">
-          {stats.map(({ label, value, icon: Icon, tone, muted, chip }, i) => (
-            <Reveal key={label} index={i}>
-              <Tilt>
-                <div className={cn("relative h-full overflow-hidden rounded-2xl p-3 shadow-sm sm:p-5", tone)}>
-                  <svg viewBox="0 0 200 200" aria-hidden="true" className="pointer-events-none absolute -right-12 -top-12 size-32 opacity-20 sm:size-40">
-                    <circle cx="100" cy="100" r="80" fill="none" strokeWidth="2" strokeDasharray="5 8" className="stroke-current" />
-                  </svg>
-                  <div className="relative flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
-                    <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl sm:size-12", chip)}>
-                      <Icon className="size-4 sm:size-6" />
-                    </span>
-                    <div>
-                      <p className="text-2xl font-extrabold leading-none sm:text-3xl">{loadingOrders ? "–" : value}</p>
-                      <p className={cn("mt-1 text-xs font-medium sm:text-sm", muted)}>{label}</p>
-                    </div>
-                  </div>
-                </div>
-              </Tilt>
-            </Reveal>
-          ))}
-        </div>
-
-        <div className="grid gap-6 lg:grid-cols-[1fr_320px] lg:gap-8">
-          <div className="min-w-0">
-            <div className="mb-4 flex items-end justify-between gap-3">
-              <div>
-                <h2 className="text-xl font-extrabold tracking-tight md:text-2xl">Historique</h2>
-                <p className="text-sm text-muted-foreground">
-                  {activeOrders.length} commande{activeOrders.length > 1 ? "s" : ""} au total
-                </p>
-              </div>
-            </div>
-
-            {loadingOrders ? (
-              <div className="space-y-4">
-                {Array.from({ length: 3 }).map((_, i) => (
-                  <div key={i} className="rounded-2xl border bg-card p-4 md:p-6">
-                    <div className="flex items-center gap-4">
-                      <Skeleton className="size-14 rounded-xl" />
-                      <div className="flex-1 space-y-2">
-                        <Skeleton className="h-4 w-40" />
-                        <Skeleton className="h-3 w-56" />
-                      </div>
-                      <Skeleton className="h-6 w-24 rounded-full" />
-                    </div>
-                    <Skeleton className="mt-5 h-8 w-full rounded-full" />
-                  </div>
-                ))}
-                <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Loader2 className="size-4 animate-spin" /> Chargement de vos commandes...
-                </p>
-              </div>
-            ) : activeOrders.length > 0 ? (
-              <div className="space-y-4">
-                {paginatedOrders.map((order, idx) => {
-                  const statusConf = STATUS_CONFIG[order.status] || { label: order.status, className: "", icon: Package, dot: "bg-muted-foreground" };
-                  const StatusIcon = statusConf.icon;
-                  const orderDate = new Date(order.createdAt).toLocaleDateString("fr-FR", {
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric",
-                    hour: "2-digit",
-                    minute: "2-digit"
-                  });
-                  const isExpanded = expandedOrder === order.id;
-                  const thumbs: string[] = (order.orderItems || [])
-                    .map((item: any) => firstImage(item.product?.images))
-                    .filter(Boolean)
-                    .slice(0, 3);
-                  const itemTotal = (order.orderItems || []).reduce((s: number, it: any) => s + (it.quantity || 0), 0);
-
-                  return (
-                    <Reveal key={order.id} index={idx}>
-                      <article className={cn(
-                        "group relative overflow-hidden rounded-2xl border bg-card shadow-sm transition-shadow hover:shadow-lg",
-                        isExpanded && "shadow-lg ring-2 ring-primary/15"
-                      )}>
-                        <span aria-hidden="true" className={cn("absolute inset-y-0 left-0 w-1", statusConf.dot)} />
-
-                        {/* En-tête cliquable */}
-                        <button
-                          type="button"
-                          onClick={() => toggleExpand(order.id)}
-                          aria-expanded={isExpanded}
-                          className="flex w-full cursor-pointer flex-col gap-4 p-4 pl-5 text-left transition-colors hover:bg-muted/30 sm:flex-row sm:items-center sm:justify-between md:px-6"
-                        >
-                          <div className="flex min-w-0 items-center gap-3">
-                            {/* Vignettes produits */}
-                            <div className="flex shrink-0 -space-x-4">
-                              {thumbs.length > 0 ? (
-                                thumbs.map((src, i) => (
-                                  <img
-                                    key={i}
-                                    src={src}
-                                    alt=""
-                                    className="size-14 rounded-xl border-2 border-card bg-muted object-cover shadow-sm"
-                                  />
-                                ))
-                              ) : (
-                                <span className="grid size-14 place-items-center rounded-xl bg-secondary text-primary">
-                                  <Package className="size-6" />
-                                </span>
-                              )}
-                            </div>
-                            <div className="min-w-0">
-                              <p className="truncate font-bold text-foreground">{order.orderNumber}</p>
-                              <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
-                                <Clock className="size-3" />
-                                Passée le {orderDate}
-                              </p>
-                              <p className="mt-0.5 text-xs text-muted-foreground">
-                                {itemTotal} article{itemTotal > 1 ? "s" : ""}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="flex items-center justify-between gap-4 sm:justify-end">
-                            <Badge variant="outline" className={cn("gap-1 rounded-full px-2.5 py-1", statusConf.className)}>
-                              <StatusIcon className="size-3.5" />
-                              {statusConf.label}
-                            </Badge>
-                            <div className="flex items-center gap-3">
-                              <div className="text-right">
-                                <p className="text-xs text-muted-foreground">Montant total</p>
-                                <p className="text-lg font-extrabold text-primary">{formatPrice(order.totalAmount)}</p>
-                              </div>
-                              <span className={cn(
-                                "grid size-9 place-items-center rounded-full border transition-all",
-                                isExpanded ? "rotate-180 border-primary bg-primary text-primary-foreground" : "text-muted-foreground group-hover:border-primary group-hover:text-primary"
-                              )}>
-                                <ChevronDown className="size-4" />
-                              </span>
-                            </div>
-                          </div>
-                        </button>
-
-                        {/* Avancement */}
-                        <div className="px-4 pb-4 pl-5 md:px-6">
-                          <OrderProgress status={order.status} />
-                        </div>
-
-                        {/* Articles (toujours visibles) */}
-                        <div className="border-t bg-muted/40 px-4 py-3 pl-5 md:px-6">
-                          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Articles</p>
-                          <ul className="space-y-2">
-                            {order.orderItems.map((item: any, i: number) => {
-                              const img = firstImage(item.product?.images);
-                              return (
-                                <li key={i} className="flex items-center justify-between gap-3 text-sm">
-                                  <div className="flex min-w-0 items-center gap-2.5">
-                                    {img ? (
-                                      <img src={img} alt="" className="size-8 shrink-0 rounded-lg object-cover" />
-                                    ) : (
-                                      <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-secondary text-primary">
-                                        <Gift className="size-4" />
-                                      </span>
-                                    )}
-                                    <span className="line-clamp-1 text-foreground">{item.product.name}</span>
-                                    <Badge variant="secondary" className="shrink-0 rounded-full">x{item.quantity}</Badge>
-                                  </div>
-                                  <span className="shrink-0 font-semibold">{formatPrice(item.price * item.quantity)}</span>
-                                </li>
-                              );
-                            })}
-                          </ul>
-                        </div>
-
-                        {/* Détails supplémentaires */}
-                        {isExpanded && (
-                          <div className="animate-rise space-y-4 border-t p-4 pl-5 md:px-6">
-                            <div className="grid gap-3 text-sm sm:grid-cols-2">
-                              <div className="rounded-xl border bg-secondary/40 p-4">
-                                <p className="mb-2 flex items-center gap-2 text-xs font-semibold text-primary">
-                                  <span className="grid size-6 place-items-center rounded-full bg-primary text-primary-foreground"><MapPin className="size-3.5" /></span>
-                                  Destinataire & adresse
-                                </p>
-                                <p className="font-semibold">{order.clientName}</p>
-                                <p className="mt-0.5 text-muted-foreground">{order.shippingAddress}</p>
-                                <p className="mt-0.5 text-muted-foreground">Zone : {order.shippingZone?.name}</p>
-                              </div>
-                              <div className="rounded-xl border bg-sun-soft/60 p-4">
-                                <p className="mb-2 flex items-center gap-2 text-xs font-semibold text-ink">
-                                  <span className="grid size-6 place-items-center rounded-full bg-sun text-ink"><Phone className="size-3.5" /></span>
-                                  Contact & paiement
-                                </p>
-                                <p className="text-muted-foreground">Tél : {order.clientPhone}</p>
-                                <p className="break-all text-muted-foreground">Email : {order.clientEmail}</p>
-                                {order.transactionId && (
-                                  <p className="mt-1 break-all font-mono text-xs text-muted-foreground">Tx ID : {order.transactionId}</p>
-                                )}
-                              </div>
-                            </div>
-
-                            <div className="flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center">
-                              <div className="flex flex-wrap items-center gap-2">
-                                <CopyOrderNumberButton orderNumber={order.orderNumber} />
-                                <Button variant="outline" size="sm" asChild>
-                                  <a
-                                    href={whatsappLink(`Bonjour Bénin Cadeau, je souhaite des informations sur ma commande ${order.orderNumber}`)}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                  >
-                                    <MessageCircle /> Aide WhatsApp
-                                  </a>
-                                </Button>
-                              </div>
-                              {(order.status === "EN_ATTENTE" || order.status === "ANNULEE") && (
-                                <RepayButton
-                                  orderNumber={order.orderNumber}
-                                  text="Procéder au paiement"
-                                  size="default"
-                                  variant="sun"
-                                  className="w-full font-semibold sm:w-auto"
-                                />
-                              )}
-                            </div>
-                          </div>
-                        )}
-                      </article>
-                    </Reveal>
-                  );
-                })}
-
-                {/* Pagination */}
-                {totalPages > 1 && (
-                  <nav aria-label="Pagination" className="flex items-center justify-between gap-2 pt-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="rounded-full"
-                      onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                      disabled={currentPage === 1}
-                    >
-                      <ChevronLeft />
-                      <span className="hidden sm:inline">Précédent</span>
-                    </Button>
-                    <div className="flex flex-wrap items-center justify-center gap-1">
-                      {Array.from({ length: totalPages }, (_, i) => (
-                        <Button
-                          key={i}
-                          variant={currentPage === i + 1 ? "default" : "outline"}
-                          size="icon"
-                          className="size-9 rounded-full"
-                          onClick={() => setCurrentPage(i + 1)}
-                          aria-current={currentPage === i + 1 ? "page" : undefined}
-                        >
-                          {i + 1}
-                        </Button>
-                      ))}
-                    </div>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="rounded-full"
-                      onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                      disabled={currentPage === totalPages}
-                    >
-                      <span className="hidden sm:inline">Suivant</span>
-                      <ChevronRight />
-                    </Button>
-                  </nav>
-                )}
-              </div>
-            ) : (
-              <div className="grid items-center gap-6 rounded-3xl border bg-card p-6 shadow-sm md:grid-cols-[1fr_1.1fr] md:p-8">
-                <ArtComposition
-                  className="h-[240px] sm:h-[300px]"
-                  art="gifts"
-                  alt="Des cadeaux qui attendent d'être offerts"
-                  chips={[{ icon: Truck, title: "Livré en 24h", text: "à Cotonou" }]}
-                />
-                <div className="text-center md:text-left">
-                  <h3 className="text-2xl font-extrabold tracking-tight">Aucune commande trouvée</h3>
-                  <p className="mt-2 text-sm text-muted-foreground">Aucune commande trouvée pour l&apos;adresse e-mail renseignée.</p>
-                  <Button variant="sun" size="xl" className="mt-5 rounded-xl font-bold shadow-lg shadow-sun/30" onClick={() => navigate("catalogue")}>
-                    Découvrir le catalogue <ArrowRight />
-                  </Button>
-                </div>
-              </div>
-            )}
+      <Container className="max-w-5xl py-6 md:py-10">
+        {/* Recherche et filtres par statut */}
+        <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div className="relative md:w-80">
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setCurrentPage(1);
+              }}
+              placeholder="Rechercher un numéro ou un produit…"
+              className="h-10 rounded-full pl-9"
+              aria-label="Rechercher une commande"
+            />
           </div>
-
-          {/* Colonne latérale */}
-          <aside className="flex flex-col gap-4 lg:sticky lg:top-[124px] lg:self-start">
-            <div className="relative isolate overflow-hidden rounded-3xl bg-primary p-6 text-primary-foreground shadow-xl">
-              <FlowLines className="-z-10" />
-              <div className="absolute -right-16 -top-16 -z-10 size-48 rounded-full bg-sun/30 blur-2xl" />
-              <img src="/illustrations/contact-us.svg" alt="" aria-hidden="true" className="mx-auto -mt-2 w-40 animate-float drop-shadow-xl" />
-              <p className="mt-2 text-lg font-extrabold">Besoin d&apos;aide ?</p>
-              <p className="mt-1 text-sm text-primary-foreground/75">Une question sur une livraison ou un paiement ? Notre équipe vous répond.</p>
-              <div className="mt-4 grid gap-2">
-                <Button variant="sun" className="w-full rounded-xl font-semibold" asChild>
-                  <a href={whatsappLink()} target="_blank" rel="noopener noreferrer">
-                    <MessageCircle /> Nous écrire sur WhatsApp
-                  </a>
-                </Button>
-                {isAuthenticated && (
-                  <Button
-                    variant="ghost"
-                    className="w-full rounded-xl text-primary-foreground hover:bg-white/10 hover:text-primary-foreground"
-                    onClick={() => navigate("account")}
-                  >
-                    Mon compte <ArrowRight />
-                  </Button>
+          <div className="flex flex-wrap gap-2">
+            {filters.map((f) => (
+              <button
+                key={f.key}
+                onClick={() => {
+                  setStatusFilter(f.key);
+                  setCurrentPage(1);
+                }}
+                className={cn(
+                  "inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors",
+                  statusFilter === f.key ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:border-primary/40"
                 )}
-              </div>
-            </div>
-
-            <ul className="space-y-2.5 rounded-3xl border bg-card p-5 text-sm shadow-sm">
-              {[
-                { icon: Truck, text: "24h à Cotonou, 48h partout au Bénin" },
-                { icon: ShieldCheck, text: "Paiement FedaPay : MTN MoMo, Moov, carte" },
-                { icon: Gift, text: "Emballage cadeau soigné" },
-              ].map(({ icon: Icon, text }) => (
-                <li key={text} className="flex items-center gap-3">
-                  <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-secondary text-primary">
-                    <Icon className="size-4" />
-                  </span>
-                  <span className="text-muted-foreground">{text}</span>
-                </li>
-              ))}
-            </ul>
-          </aside>
+              >
+                <span className={cn("size-2 rounded-full", statusFilter === f.key ? "bg-sun" : f.dot)} />
+                {f.label}
+                <span className={cn("text-xs", statusFilter === f.key ? "text-primary-foreground/70" : "text-muted-foreground")}>
+                  {loadingOrders ? "–" : f.count}
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
+
+        {loadingOrders ? (
+          <div className="divide-y overflow-hidden rounded-2xl border bg-card">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="flex items-center gap-4 p-4">
+                <Skeleton className="size-12 rounded-lg" />
+                <div className="flex-1 space-y-2">
+                  <Skeleton className="h-4 w-32" />
+                  <Skeleton className="h-3 w-48" />
+                </div>
+                <Skeleton className="h-6 w-24 rounded-full" />
+              </div>
+            ))}
+          </div>
+        ) : filteredOrders.length > 0 ? (
+          <>
+            <ul className="divide-y overflow-hidden rounded-2xl border bg-card shadow-sm">
+              {paginatedOrders.map((order) => {
+                const statusConf = STATUS_CONFIG[order.status] || { label: order.status, className: "", icon: Package, dot: "bg-muted-foreground" };
+                const StatusIcon = statusConf.icon;
+                const orderDate = new Date(order.createdAt).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
+                const isExpanded = expandedOrder === order.id;
+                const thumbs: string[] = (order.orderItems || [])
+                  .map((item: any) => firstImage(item.product?.images))
+                  .filter(Boolean)
+                  .slice(0, 3);
+                const itemTotal = (order.orderItems || []).reduce((s: number, it: any) => s + (it.quantity || 0), 0);
+
+                return (
+                  <li key={order.id}>
+                    <button
+                      type="button"
+                      onClick={() => toggleExpand(order.id)}
+                      aria-expanded={isExpanded}
+                      className={cn("flex w-full items-center gap-3 p-4 text-left transition-colors hover:bg-muted/40 md:gap-4 md:px-5", isExpanded && "bg-muted/40")}
+                    >
+                      <div className="flex shrink-0 -space-x-3">
+                        {thumbs.length > 0 ? (
+                          thumbs.map((src, i) => (
+                            <img key={i} src={src} alt="" className="size-11 rounded-lg border-2 border-card bg-muted object-cover md:size-12" />
+                          ))
+                        ) : (
+                          <span className="grid size-11 place-items-center rounded-lg bg-secondary text-primary md:size-12">
+                            <Package className="size-5" />
+                          </span>
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-semibold">{order.orderNumber}</p>
+                        <p className="truncate text-xs text-muted-foreground">
+                          {orderDate} · {itemTotal} article{itemTotal > 1 ? "s" : ""}
+                        </p>
+                        <Badge variant="outline" className={cn("mt-1.5 gap-1 rounded-full md:hidden", statusConf.className)}>
+                          <StatusIcon className="size-3" /> {statusConf.label}
+                        </Badge>
+                      </div>
+                      <Badge variant="outline" className={cn("hidden gap-1 rounded-full md:inline-flex", statusConf.className)}>
+                        <StatusIcon className="size-3" /> {statusConf.label}
+                      </Badge>
+                      <p className="w-24 shrink-0 text-right font-bold text-primary md:w-28">{formatPrice(order.totalAmount)}</p>
+                      <ChevronDown className={cn("size-5 shrink-0 text-muted-foreground transition-transform", isExpanded && "rotate-180 text-primary")} />
+                    </button>
+
+                    {isExpanded && (
+                      <div className="animate-rise border-t bg-muted/20 px-4 py-4 md:px-5">
+                        <ul className="space-y-2.5">
+                          {order.orderItems.map((item: any, i: number) => {
+                            const img = firstImage(item.product?.images);
+                            return (
+                              <li key={i} className="flex items-center gap-3 text-sm">
+                                {img ? (
+                                  <img src={img} alt="" className="size-10 shrink-0 rounded-lg object-cover" />
+                                ) : (
+                                  <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-secondary text-primary">
+                                    <Gift className="size-4" />
+                                  </span>
+                                )}
+                                <div className="min-w-0 flex-1">
+                                  <p className="line-clamp-1 font-medium">{item.product.name}</p>
+                                  {item.customizationMessage && (
+                                    <p className="line-clamp-1 text-xs text-muted-foreground">« {item.customizationMessage} »</p>
+                                  )}
+                                </div>
+                                <span className="shrink-0 text-muted-foreground">x{item.quantity}</span>
+                                <span className="w-24 shrink-0 text-right font-semibold">{formatPrice(item.price * item.quantity)}</span>
+                              </li>
+                            );
+                          })}
+                        </ul>
+
+                        <div className="mt-4 flex flex-col gap-3 border-t pt-4 text-sm sm:flex-row sm:items-center sm:justify-between">
+                          <p className="flex items-start gap-2 text-muted-foreground">
+                            <MapPin className="mt-0.5 size-4 shrink-0 text-primary" />
+                            {order.shippingAddress}
+                            {order.shippingZone?.name ? ` · ${order.shippingZone.name}` : ""}
+                          </p>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <CopyOrderNumberButton orderNumber={order.orderNumber} />
+                            {(order.status === "EN_ATTENTE" || order.status === "ANNULEE") && (
+                              <RepayButton orderNumber={order.orderNumber} text="Payer maintenant" size="sm" variant="sun" className="font-semibold" />
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+
+            {totalPages > 1 && (
+              <nav aria-label="Pagination" className="mt-4 flex items-center justify-center gap-1">
+                <Button variant="ghost" size="icon" className="rounded-full" onClick={() => setCurrentPage((p) => Math.max(1, p - 1))} disabled={currentPage === 1} aria-label="Page précédente">
+                  <ChevronLeft />
+                </Button>
+                {Array.from({ length: totalPages }, (_, i) => (
+                  <Button
+                    key={i}
+                    variant={currentPage === i + 1 ? "default" : "ghost"}
+                    size="icon"
+                    className="size-9 rounded-full"
+                    onClick={() => setCurrentPage(i + 1)}
+                    aria-current={currentPage === i + 1 ? "page" : undefined}
+                  >
+                    {i + 1}
+                  </Button>
+                ))}
+                <Button variant="ghost" size="icon" className="rounded-full" onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))} disabled={currentPage === totalPages} aria-label="Page suivante">
+                  <ChevronRight />
+                </Button>
+              </nav>
+            )}
+          </>
+        ) : activeOrders.length > 0 ? (
+          <div className="rounded-2xl border bg-card px-6 py-12 text-center">
+            <p className="font-semibold">Aucune commande ne correspond</p>
+            <p className="mt-1 text-sm text-muted-foreground">Essayez un autre numéro, un autre produit ou un autre statut.</p>
+            <Button
+              variant="outline"
+              className="mt-4"
+              onClick={() => {
+                setSearch("");
+                setStatusFilter("all");
+              }}
+            >
+              Effacer la recherche
+            </Button>
+          </div>
+        ) : (
+          <div className="flex flex-col items-center rounded-2xl border bg-card px-6 py-10 text-center">
+            <img src="/illustrations/gifts.svg" alt="" aria-hidden="true" className="w-52" />
+            <h3 className="mt-2 text-xl font-bold">Aucune commande pour le moment</h3>
+            <p className="mt-1 text-sm text-muted-foreground">Vos commandes apparaîtront ici dès votre premier cadeau.</p>
+            <Button variant="sun" className="mt-5" onClick={() => navigate("catalogue")}>
+              Découvrir le catalogue <ArrowRight />
+            </Button>
+          </div>
+        )}
       </Container>
     </div>
   );

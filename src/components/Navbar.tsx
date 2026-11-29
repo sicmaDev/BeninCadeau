@@ -21,6 +21,7 @@ import { PHONE_DISPLAY } from "./brand";
 const LINKS: { label: string; page: PageName; match: PageName[] }[] = [
   { label: "Accueil", page: "home", match: ["home"] },
   { label: "Catalogue", page: "catalogue", match: ["catalogue", "product"] },
+  { label: "Mes commandes", page: "my-orders", match: ["my-orders"] },
   { label: "Suivi de commande", page: "track-order", match: ["track-order"] },
   { label: "À propos", page: "about", match: ["about"] },
   { label: "Contact", page: "contact", match: ["contact"] },
@@ -79,7 +80,7 @@ export default function Navbar() {
       <Container className="flex h-[72px] items-center gap-4">
         <button onClick={() => navigate("home")} className="flex shrink-0 items-center gap-2" aria-label="Bénin Cadeau, accueil">
           <img src="/1-19.png" alt="" className="size-11 object-contain" />
-          <span className="text-lg font-bold tracking-tight text-primary">Bénin Cadeau</span>
+          <span className="text-lg font-bold tracking-tight text-primary lg:hidden xl:inline">Bénin Cadeau</span>
         </button>
 
         <nav className="mx-auto hidden items-center gap-1 rounded-full bg-muted p-1 lg:flex">
@@ -90,7 +91,7 @@ export default function Navbar() {
                 key={page}
                 onClick={() => navigate(page)}
                 className={cn(
-                  "rounded-full px-4 py-2 text-sm font-medium transition-all",
+                  "whitespace-nowrap rounded-full px-2.5 py-2 text-[13px] font-medium transition-all xl:px-4 xl:text-sm",
                   active ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-background hover:text-foreground"
                 )}
               >
