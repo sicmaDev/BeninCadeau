@@ -1,7 +1,13 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'fallback-secret-key-12345';
+// Même règle que src/utils/auth.ts : pas de secret par défaut en production.
+const JWT_SECRET =
+  process.env.JWT_SECRET && process.env.JWT_SECRET.length >= 32 && !process.env.JWT_SECRET.includes('remplacer-par')
+    ? process.env.JWT_SECRET
+    : process.env.NODE_ENV === 'production'
+      ? ''
+      : process.env.JWT_SECRET || 'dev-only-secret-ne-pas-utiliser-en-production';
 const COOKIE_NAME = 'bc_session';
 
 // Decode helper to handle base64url padding
@@ -14,14 +20,21 @@ function base64urlDecode(str: string): string {
 }
 
 // Verify JWT signature using Web Crypto API (Edge compatible)
-type JwtPayload = { role?: string; userId?: number; email?: string };
+type JwtPayload = { role?: string; userId?: number; email?: string; exp?: number };
 
 async function verifyJWT(token: string, secret: string): Promise<JwtPayload | null> {
   try {
+    // Sans secret valide (production mal configurée) : on refuse tout
+    if (!secret) return null;
+
     const parts = token.split('.');
     if (parts.length !== 3) return null;
 
     const [headerB64, payloadB64, signatureB64] = parts;
+
+    // N'accepter que HS256 (pas de "none" ni d'autre algorithme)
+    const header = JSON.parse(base64urlDecode(headerB64));
+    if (header?.alg !== 'HS256') return null;
 
     const encoder = new TextEncoder();
     const data = encoder.encode(`${headerB64}.${payloadB64}`);
@@ -51,7 +64,11 @@ async function verifyJWT(token: string, secret: string): Promise<JwtPayload | nu
 
     if (!isValid) return null;
 
-    const payload = JSON.parse(base64urlDecode(payloadB64));
+    const payload: JwtPayload = JSON.parse(base64urlDecode(payloadB64));
+
+    // Rejeter les jetons expirés
+    if (typeof payload.exp !== 'number' || payload.exp * 1000 <= Date.now()) return null;
+
     return payload;
   } catch (err) {
     console.error('JWT Edge verification failed:', err);

@@ -93,15 +93,15 @@ async function main() {
 
   // 3. Création des catégories
   const catPerso = await prisma.category.create({
-    data: { name: 'Cadeaux personnalisés', slug: 'cadeaux-personnalises', displayOrder: 1 },
+    data: { name: 'Cadeaux personnalisés', slug: 'cadeaux-personnalises', image: '/images/categories/cadeaux-personnalises.webp', displayOrder: 1 },
   });
 
   const catOccasions = await prisma.category.create({
-    data: { name: 'Occasions spéciales', slug: 'occasions-speciales', displayOrder: 2 },
+    data: { name: 'Occasions spéciales', slug: 'occasions-speciales', image: '/images/categories/occasions-speciales.webp', displayOrder: 2 },
   });
 
   const catPaniers = await prisma.category.create({
-    data: { name: 'Paniers de ravitaillement', slug: 'paniers-ravitaillement', displayOrder: 3 },
+    data: { name: 'Paniers de ravitaillement', slug: 'paniers-ravitaillement', image: '/images/categories/paniers-ravitaillement.webp', displayOrder: 3 },
   });
 
   console.log('Catégories créées.');
@@ -149,13 +149,13 @@ async function main() {
   // Mug - Personnalisé
   products.push(await prisma.product.create({
     data: {
-      name: 'Mug Personnalisé Bénin',
+      name: 'Mug personnalisé « Love »',
       slug: 'mug-personnalise-benin',
-      description: 'Un magnifique mug en céramique personnalisé avec le texte et la photo de votre choix. Idéal pour commencer la journée avec le sourire.',
+      description: 'Mug en céramique décoré de cœurs, personnalisable avec un prénom ou un petit mot. Idéal pour une déclaration dès le café du matin.',
       price: 4500,
       stock: 50,
       estimatedDelivery: '24h à 48h',
-      images: JSON.stringify(['https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&q=80&w=800']),
+      images: JSON.stringify(['/images/products/mug-personnalise-benin.webp']),
       isCustomizable: true,
       customFieldPlaceholder: 'Entrez le prénom ou texte à inscrire sur le mug',
       categoryId: catPerso.id,
@@ -165,13 +165,13 @@ async function main() {
   // Cadre Photo - Stock bas (2)
   products.push(await prisma.product.create({
     data: {
-      name: 'Cadre Photo Lumineux',
+      name: 'Cadre photo en bois personnalisé',
       slug: 'cadre-photo-lumineux',
-      description: 'Cadre en acrylique rétro-éclairé par LED pour illuminer vos plus beaux souvenirs. Gravure personnalisée comprise.',
+      description: 'Cadre en bois patiné pour mettre en valeur votre plus beau souvenir. Ajoutez un prénom ou une date gravés en bas du cadre.',
       price: 15000,
       stock: 2,
       estimatedDelivery: '48h',
-      images: JSON.stringify(['https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&q=80&w=800']),
+      images: JSON.stringify(['/images/products/cadre-photo-lumineux.webp']),
       isCustomizable: true,
       customFieldPlaceholder: 'Message ou date spéciale à graver',
       categoryId: catPerso.id,
@@ -181,13 +181,13 @@ async function main() {
   // Pack Anniversaire
   products.push(await prisma.product.create({
     data: {
-      name: 'Pack Anniversaire Royal',
+      name: 'Box anniversaire gourmande',
       slug: 'pack-anniversaire-royal',
-      description: 'Un coffret complet comprenant une bouteille de champagne, des chocolats fins, un bouquet de fleurs fraîches et une carte de vœux.',
+      description: 'Une boîte kraft remplie de friandises, chocolats et douceurs, accompagnée d\'une carte de vœux. Le cadeau d\'anniversaire qui fait plaisir à coup sûr.',
       price: 45000,
       stock: 15,
       estimatedDelivery: '24h',
-      images: JSON.stringify(['https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&q=80&w=800']),
+      images: JSON.stringify(['/images/products/pack-anniversaire-royal.webp']),
       isCustomizable: false,
       categoryId: catOccasions.id,
     },
@@ -196,13 +196,13 @@ async function main() {
   // Roses éternelles - Stock bas (3)
   products.push(await prisma.product.create({
     data: {
-      name: 'Boîte de Roses Éternelles',
+      name: 'Box cœur de roses',
       slug: 'boite-roses-eternelles',
-      description: 'Une superbe boîte ronde contenant 9 roses éternelles rouges qui conservent leur éclat pendant plusieurs années sans aucun entretien.',
+      description: 'Coffret en forme de cœur garni de roses rouges et blanches. Une attention romantique pour la Saint-Valentin ou un anniversaire de couple.',
       price: 25000,
       stock: 3,
       estimatedDelivery: '24h',
-      images: JSON.stringify(['https://images.unsplash.com/photo-1582794543139-8ac9cb0f7b11?auto=format&fit=crop&q=80&w=800']),
+      images: JSON.stringify(['/images/products/boite-roses-eternelles.webp']),
       isCustomizable: true,
       customFieldPlaceholder: 'Texte court sur le ruban',
       categoryId: catOccasions.id,
@@ -212,13 +212,13 @@ async function main() {
   // Panier Ravitaillement Essentiel
   products.push(await prisma.product.create({
     data: {
-      name: 'Panier Ravitaillement Essentiel',
+      name: 'Panier garni du marché',
       slug: 'panier-ravitaillement-essentiel',
-      description: 'Ravitaillement idéal pour vos proches au Bénin : riz de luxe, huile, lait, sucre, pâtes alimentaires, sardines et autres produits de première nécessité.',
+      description: 'Caisse en bois garnie de jus, biscuits, fruits secs et fleurs. Parfait pour remercier, féliciter ou rendre visite à un proche.',
       price: 35000,
       stock: 100,
       estimatedDelivery: '24h à 48h',
-      images: JSON.stringify(['https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&q=80&w=800']),
+      images: JSON.stringify(['/images/products/panier-ravitaillement-essentiel.webp']),
       isCustomizable: false,
       categoryId: catPaniers.id,
     },
@@ -227,13 +227,13 @@ async function main() {
   // Gourde Isotherme Gravée
   products.push(await prisma.product.create({
     data: {
-      name: 'Gourde Isotherme Gravée',
+      name: 'Gourde isotherme gravée',
       slug: 'gourde-isotherme-gravee',
-      description: 'Gourde écologique en acier inoxydable gardant vos boissons au chaud (12h) ou au frais (24h). Gravure du prénom offerte.',
+      description: 'Gourde en acier inoxydable à double paroi, disponible en plusieurs couleurs. Gravure du prénom de votre choix.',
       price: 8500,
       stock: 30,
       estimatedDelivery: '24h à 48h',
-      images: JSON.stringify(['https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&q=80&w=800']),
+      images: JSON.stringify(['/images/products/gourde-isotherme-gravee.webp']),
       isCustomizable: true,
       customFieldPlaceholder: 'Prénom ou message à graver',
       categoryId: catPerso.id,
@@ -243,13 +243,13 @@ async function main() {
   // Peluche Ours Géant
   products.push(await prisma.product.create({
     data: {
-      name: 'Peluche Ours Douceur Géante',
+      name: 'Ours en peluche nœud rouge',
       slug: 'peluche-ours-douceur-geante',
-      description: 'Un ours en peluche géant de 1m20 d’une douceur incomparable. Le cadeau romantique ou d’anniversaire qui fait sensation à coup sûr.',
+      description: 'Ours en peluche tout doux avec son nœud rouge, prêt à être offert. Pour les enfants comme pour les grands.',
       price: 28000,
       stock: 8,
       estimatedDelivery: '24h',
-      images: JSON.stringify(['https://images.unsplash.com/photo-1559454403-b8fb88521f11?auto=format&fit=crop&q=80&w=800']),
+      images: JSON.stringify(['/images/products/peluche-ours-douceur-geante.webp']),
       isCustomizable: false,
       categoryId: catOccasions.id,
     },
@@ -258,13 +258,13 @@ async function main() {
   // Coffret Parfum Prestige
   products.push(await prisma.product.create({
     data: {
-      name: 'Coffret Parfum & Électronique Prestige',
+      name: 'Coffret parfums prestige',
       slug: 'coffret-parfum-prestige',
-      description: 'Coffret cadeau de luxe comprenant eau de parfum raffinée et accessoires assortis dans une boîte cadeau satinée.',
+      description: 'Une sélection de parfums présentée dans un coffret cadeau élégant, avec nœud et carte message.',
       price: 55000,
       stock: 12,
       estimatedDelivery: '24h à 48h',
-      images: JSON.stringify(['https://images.unsplash.com/photo-1523293182086-7651a899d37f?auto=format&fit=crop&q=80&w=800']),
+      images: JSON.stringify(['/images/products/coffret-parfum-prestige.webp']),
       isCustomizable: false,
       categoryId: catOccasions.id,
     },
@@ -273,13 +273,13 @@ async function main() {
   // Bracelet Argent Personnalisé
   products.push(await prisma.product.create({
     data: {
-      name: 'Bracelet Argent Gravé',
+      name: 'Bracelets en cuir gravés',
       slug: 'bracelet-argent-grave',
-      description: 'Bracelet élégant en argent avec médaille gravée sur-mesure (initiale, prénom ou date).',
+      description: 'Duo de bracelets en cuir et métal, personnalisables avec des initiales ou une date qui compte.',
       price: 18000,
       stock: 25,
       estimatedDelivery: '48h',
-      images: JSON.stringify(['https://images.unsplash.com/photo-1611591475281-6d987ad8c652?auto=format&fit=crop&q=80&w=800']),
+      images: JSON.stringify(['/images/products/bracelet-argent-grave.webp']),
       isCustomizable: true,
       customFieldPlaceholder: 'Initiales ou date à graver',
       categoryId: catPerso.id,
@@ -289,13 +289,13 @@ async function main() {
   // Bouteille Vin Rouge Grand Cru
   products.push(await prisma.product.create({
     data: {
-      name: 'Bouteille Vin Rouge Grand Cru',
+      name: 'Coffret vin rouge',
       slug: 'bouteille-vin-rouge-grand-cru',
-      description: 'Bordeaux d’exception présenté dans un coffret en bois gravé Bénin Cadeau.',
+      description: 'Une bouteille de vin rouge sélectionnée, présentée dans un coffret cadeau. Réservé aux personnes majeures.',
       price: 22000,
       stock: 18,
       estimatedDelivery: '24h',
-      images: JSON.stringify(['https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?auto=format&fit=crop&q=80&w=800']),
+      images: JSON.stringify(['/images/products/bouteille-vin-rouge-grand-cru.webp']),
       isCustomizable: false,
       categoryId: catOccasions.id,
     },
@@ -304,13 +304,13 @@ async function main() {
   // Ceinture Cuir Personnalisée
   products.push(await prisma.product.create({
     data: {
-      name: 'Ceinture en Cuir Véritable Gravée',
+      name: 'Ceinture en cuir gravée',
       slug: 'ceinture-cuir-veritable-gravee',
-      description: 'Ceinture pour homme en cuir véritable avec initiales gravées discrètement sur la boucle.',
+      description: 'Ceinture en cuir véritable avec boucle en métal, initiales gravées sur demande. Le grand classique à offrir à un homme.',
       price: 12500,
       stock: 15,
       estimatedDelivery: '24h à 48h',
-      images: JSON.stringify(['https://images.unsplash.com/photo-1624222247344-550fb60583dc?auto=format&fit=crop&q=80&w=800']),
+      images: JSON.stringify(['/images/products/ceinture-cuir-veritable-gravee.webp']),
       isCustomizable: true,
       customFieldPlaceholder: 'Initiales sur la boucle',
       categoryId: catPerso.id,

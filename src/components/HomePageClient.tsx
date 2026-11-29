@@ -34,6 +34,7 @@ interface Category {
   id: string;
   name: string;
   slug: string;
+  image?: string | null;
   count: number;
 }
 
@@ -252,7 +253,7 @@ function Categories({ categories }: { categories: Category[] }) {
                   className="group relative block aspect-[4/5] w-full overflow-hidden rounded-2xl bg-muted text-left shadow-sm transition-shadow hover:shadow-xl"
                 >
                   <img
-                    src={getCategoryImage(cat.slug)}
+                    src={cat.image || getCategoryImage(cat.slug)}
                     alt=""
                     loading="lazy"
                     className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-110"

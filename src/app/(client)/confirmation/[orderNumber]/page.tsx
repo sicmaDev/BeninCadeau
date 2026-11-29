@@ -11,6 +11,8 @@ import { Alert, AlertDescription, AlertTitle } from "@/app/components/ui/alert";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/app/components/ui/card";
 import { prisma } from "@/utils/db";
 import { sendPaymentConfirmationEmail } from "@/utils/emails";
+import { maskEmail } from "@/utils/security";
+import { FEDAPAY_PAID_STATUSES, fedapayConfig, fetchFedapayTransaction, transactionMatchesOrder } from "@/utils/fedapay";
 import { OrderStatus } from "@prisma/client";
 import RepayButton from "@/components/RepayButton";
 import CopyOrderNumberButton from "@/components/CopyOrderNumberButton";
@@ -66,38 +68,33 @@ export default async function OrderConfirmationPage({ params, searchParams }: Pa
 
   let paymentState: "APPROVED" | "PENDING" | "FAILED" = isPaid ? "APPROVED" : "PENDING";
 
-  // Si non payé et qu'on dispose d'un ID de transaction ou de la clé secrète FedaPay
-  const fedapaySecret = process.env.FEDAPAY_SECRET_KEY;
+  // Si non payé et qu'on dispose d'un ID de transaction ou de la clé secrète FedaPay.
+  // Le paramètre "?id=" de l'URL n'est qu'un indice : le statut et le montant sont
+  // toujours relus chez FedaPay, et la transaction doit appartenir à cette commande.
   const targetTxId = transactionId || order.transactionId;
 
-  if (!isPaid && targetTxId && fedapaySecret && !fedapaySecret.includes("remplacez_par")) {
+  if (!isPaid && targetTxId && fedapayConfig()) {
     try {
-      const isSandbox = fedapaySecret.includes("sandbox") || fedapaySecret.startsWith("sk_sandbox_");
-      const FEDAPAY_API_URL = isSandbox 
-        ? "https://sandbox-api.fedapay.com/v1" 
-        : "https://api.fedapay.com/v1";
+      const transaction = await fetchFedapayTransaction(targetTxId);
+      const belongsToOrder =
+        !!transaction &&
+        (transactionMatchesOrder(transaction, order) ||
+          (transaction.id === order.transactionId && transaction.amount === order.totalAmount));
 
-      const verifyRes = await fetch(`${FEDAPAY_API_URL}/transactions/${targetTxId}`, {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${fedapaySecret}`,
-          "Content-Type": "application/json",
-        },
-        cache: "no-store",
-      });
+      if (transaction && belongsToOrder) {
+        const fedaStatus = transaction.status;
 
-      if (verifyRes.ok) {
-        const verifyData = await verifyRes.json();
-        const transactionObj = verifyData["v1/transaction"] || verifyData.transaction;
-        const fedaStatus = transactionObj?.status;
-
-        if (fedaStatus === "approved" || fedaStatus === "transferred") {
-          order = await prisma.order.update({
-            where: { id: order.id },
-            data: { 
+        if (FEDAPAY_PAID_STATUSES.includes(fedaStatus)) {
+          // Mise à jour conditionnelle : un seul e-mail même si la page est rechargée
+          const result = await prisma.order.updateMany({
+            where: { id: order.id, status: { in: [OrderStatus.EN_ATTENTE, OrderStatus.ANNULEE] } },
+            data: {
               status: OrderStatus.PAYEE,
-              transactionId: targetTxId,
+              transactionId: transaction.id,
             },
+          });
+          order = await prisma.order.findUniqueOrThrow({
+            where: { id: order.id },
             include: {
               orderItems: {
                 include: {
@@ -116,9 +113,11 @@ export default async function OrderConfirmationPage({ params, searchParams }: Pa
           paymentState = "APPROVED";
 
           // Envoyer l'email de confirmation de paiement
-          sendPaymentConfirmationEmail(order).catch((err) =>
-            console.error("Failed to send payment email in confirmation page:", err)
-          );
+          if (result.count > 0) {
+            sendPaymentConfirmationEmail(order).catch((err) =>
+              console.error("Failed to send payment email in confirmation page:", err)
+            );
+          }
         } else if (["canceled", "declined", "refused", "failed"].includes(fedaStatus)) {
           paymentState = "FAILED";
           if (order.status === OrderStatus.EN_ATTENTE) {
@@ -138,7 +137,7 @@ export default async function OrderConfirmationPage({ params, searchParams }: Pa
         } else if (fedaStatus === "pending") {
           paymentState = "PENDING";
         }
-      } else {
+      } else if (!transaction) {
         if (queryStatus === "canceled" || queryStatus === "declined") {
           paymentState = "FAILED";
         }
@@ -156,7 +155,8 @@ export default async function OrderConfirmationPage({ params, searchParams }: Pa
   }
 
   const name = order.clientName;
-  const email = order.clientEmail;
+  // Page accessible avec le seul numéro de commande : e-mail partiellement masqué
+  const email = maskEmail(order.clientEmail);
   const firstName = name.split(" ")[0];
 
   // Message WhatsApp

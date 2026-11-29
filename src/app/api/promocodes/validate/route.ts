@@ -1,9 +1,15 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '../../../../utils/db';
+import { getClientIp, rateLimit, tooManyRequests } from '../../../../utils/security';
 
 export async function POST(req: Request) {
   try {
-    const { code } = await req.json();
+    // Empêche de deviner les codes promo par essais successifs
+    const limit = rateLimit(`promo:ip:${getClientIp(req)}`, 15, 15 * 60 * 1000);
+    if (!limit.ok) return tooManyRequests(limit.retryAfter);
+
+    const body = await req.json();
+    const code = typeof body?.code === 'string' ? body.code.trim().slice(0, 50) : '';
 
     if (!code) {
       return NextResponse.json({ error: 'Code promo requis' }, { status: 400 });

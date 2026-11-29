@@ -53,7 +53,9 @@ export default function ConnexionPage() {
   const { user, login, register } = useAuth();
   const { navigate } = useRouter();
   const searchParams = useSearchParams();
-  const redirectTarget = searchParams.get("redirect") || "account";
+  // Seuls les chemins internes sont acceptés (pas de "//site.tld" ni de "javascript:")
+  const rawRedirect = searchParams.get("redirect") || "";
+  const redirectTarget = /^\/(?![/\\])[^\s\\]*$/.test(rawRedirect) ? rawRedirect : "account";
 
   const [authTab, setAuthTab] = useState<AuthTab>("login");
   const [showPwd, setShowPwd] = useState(false);

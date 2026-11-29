@@ -2,20 +2,16 @@ import { Gift, Cake, Sparkles, Baby, Briefcase, Heart, PartyPopper, Gem, Shoppin
 
 // Données et utilitaires de marque partagés par les pages client.
 
+// Images de secours quand une catégorie n'a pas encore d'image enregistrée dans l'admin.
 const CATEGORY_IMAGES: Record<string, string> = {
-  "cadeaux-personnalises": "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=900&auto=format&fit=crop&q=80",
-  "occasions-speciales": "https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=900&auto=format&fit=crop&q=80",
-  "paniers-ravitaillement": "https://images.unsplash.com/photo-1542838132-92c53300491e?w=900&auto=format&fit=crop&q=80",
-  "la-dote": "https://images.unsplash.com/photo-1519741497674-611481863552?w=900&auto=format&fit=crop&q=80",
-  "fete-des-pere": "https://images.unsplash.com/photo-1624222247344-550fb60583dc?w=900&auto=format&fit=crop&q=80",
-  anniversaire: "https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=900&auto=format&fit=crop&q=80",
-  mariage: "https://images.unsplash.com/photo-1519741497674-611481863552?w=900&auto=format&fit=crop&q=80",
-  naissance: "https://images.unsplash.com/photo-1519689680058-324335c77eba?w=900&auto=format&fit=crop&q=80",
-  entreprise: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=900&auto=format&fit=crop&q=80",
-  "saint-valentin": "https://images.unsplash.com/photo-1518199266791-5375a83190b7?w=900&auto=format&fit=crop&q=80",
+  "cadeaux-personnalises": "/images/categories/cadeaux-personnalises.webp",
+  "occasions-speciales": "/images/categories/occasions-speciales.webp",
+  "paniers-ravitaillement": "/images/categories/paniers-ravitaillement.webp",
+  "la-dote": "/images/categories/la-dote.webp",
+  "fete-des-pere": "/images/categories/fete-des-pere.webp",
 };
 
-const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1512909006721-3d6018887383?w=900&auto=format&fit=crop&q=80";
+const FALLBACK_IMAGE = "/images/categories/cadeaux-personnalises.webp";
 
 export function getCategoryImage(slug: string) {
   return CATEGORY_IMAGES[slug.toLowerCase()] || FALLBACK_IMAGE;

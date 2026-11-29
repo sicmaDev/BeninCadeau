@@ -21,7 +21,7 @@ export async function GET(req: Request) {
     const status = searchParams.get('status');
 
     const whereClause: Prisma.OrderWhereInput = {};
-    if (status) {
+    if (status && Object.values(OrderStatus).includes(status as OrderStatus)) {
       whereClause.status = status as OrderStatus;
     }
 
@@ -62,6 +62,10 @@ export async function PUT(req: Request) {
 
     if (!id || !status) {
       return NextResponse.json({ error: 'ID de la commande et statut requis.' }, { status: 400 });
+    }
+
+    if (!Object.values(OrderStatus).includes(status)) {
+      return NextResponse.json({ error: 'Statut invalide.' }, { status: 400 });
     }
 
     const oldOrder = await prisma.order.findUnique({

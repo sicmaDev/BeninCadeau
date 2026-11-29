@@ -35,6 +35,7 @@ export default async function Page() {
     id: cat.id.toString(),
     name: cat.name,
     slug: cat.slug,
+    image: cat.image,
     count: cat._count.products,
   }));
 

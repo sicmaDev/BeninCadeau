@@ -7,6 +7,7 @@ interface Category {
   id: number;
   name: string;
   slug: string;
+  image?: string | null;
   displayOrder: number;
   active: boolean;
 }
@@ -28,6 +29,8 @@ export default function AdminCategoriesPage() {
   const [slug, setSlug] = useState('');
   const [displayOrder, setDisplayOrder] = useState('0');
   const [active, setActive] = useState(true);
+  const [image, setImage] = useState('');
+  const [uploading, setUploading] = useState(false);
 
   // Pagination
   const [currentPage, setCurrentPage] = useState(1);
@@ -88,6 +91,7 @@ export default function AdminCategoriesPage() {
     setSlug('');
     setDisplayOrder((categories.length + 1).toString());
     setActive(true);
+    setImage('');
     setIsModalOpen(true);
   };
 
@@ -97,11 +101,39 @@ export default function AdminCategoriesPage() {
     setSlug(category.slug);
     setDisplayOrder(category.displayOrder.toString());
     setActive(category.active);
+    setImage(category.image || '');
     setIsModalOpen(true);
+  };
+
+  // Envoi de l'image dès sa sélection : le serveur la vérifie, la redimensionne et renvoie son URL.
+  const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setUploading(true);
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (res.ok && data.url) {
+        setImage(data.url);
+      } else {
+        showToast(data.error || "Impossible d'envoyer l'image.", 'error');
+      }
+    } catch {
+      showToast("Erreur réseau pendant l'envoi de l'image.", 'error');
+    } finally {
+      setUploading(false);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!image) {
+      showToast("Ajoutez une image pour la catégorie.", 'error');
+      return;
+    }
     setSubmitting(true);
 
     const payload = {
@@ -110,6 +142,7 @@ export default function AdminCategoriesPage() {
       slug,
       displayOrder: parseInt(displayOrder, 10),
       active,
+      image,
     };
 
     const method = editingCategory ? 'PUT' : 'POST';
@@ -238,6 +271,7 @@ export default function AdminCategoriesPage() {
               <table className="table mb-0 text-nowrap table-hover">
                 <thead className="table-light border-light">
                   <tr>
+                    <th className="text-dark">Image</th>
                     <th className="text-dark">Nom</th>
                     <th className="text-dark">Slug (URL)</th>
                     <th className="text-dark">Statut</th>
@@ -247,6 +281,17 @@ export default function AdminCategoriesPage() {
                 <tbody className="align-middle">
                   {paginatedCategories.map((category, index) => (
                     <tr key={category.id}>
+                      <td>
+                        {category.image ? (
+                          <img
+                            src={category.image}
+                            alt={category.name}
+                            style={{ width: 48, height: 48, objectFit: 'cover', borderRadius: 8 }}
+                          />
+                        ) : (
+                          <span className="badge status-danger-badge" style={{ fontSize: '11px' }}>Sans image</span>
+                        )}
+                      </td>
                       <td className="fw-bold text-dark">{category.name}</td>
                       <td className="text-secondary">/{category.slug}</td>
                       <td>
@@ -284,7 +329,7 @@ export default function AdminCategoriesPage() {
                     <td className="border-bottom-0 text-secondary align-middle">
                       Affichage de {(currentPage - 1) * itemsPerPage + 1} à {Math.min(currentPage * itemsPerPage, filteredCategories.length)} sur {filteredCategories.length} catégories
                     </td>
-                    <td colSpan={3} className="border-bottom-0">
+                    <td colSpan={4} className="border-bottom-0">
                       <nav aria-label="Page navigation" className="d-flex justify-content-end">
                         <ul className="pagination mb-0">
                           <li className={`page-item ${currentPage === 1 ? 'disabled' : ''}`}>
@@ -400,6 +445,38 @@ export default function AdminCategoriesPage() {
                     />
                   </div>
 
+                  {/* Image */}
+                  <div className="mb-3">
+                    <label htmlFor="catImage" className="form-label text-dark fw-medium">
+                      Image de la catégorie *
+                    </label>
+                    <div className="d-flex align-items-center gap-3">
+                      <div
+                        className="border rounded d-flex align-items-center justify-content-center bg-light overflow-hidden"
+                        style={{ width: 96, height: 96, flexShrink: 0 }}
+                      >
+                        {image ? (
+                          <img src={image} alt="Aperçu" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                        ) : (
+                          <i className="ti ti-photo fs-3 text-secondary"></i>
+                        )}
+                      </div>
+                      <div>
+                        <input
+                          type="file"
+                          className="form-control"
+                          id="catImage"
+                          accept="image/jpeg,image/png,image/webp"
+                          onChange={handleImageChange}
+                          disabled={uploading}
+                        />
+                        <small className="text-secondary d-block mt-1">
+                          {uploading ? 'Envoi en cours…' : 'JPG, PNG ou WebP, 5 Mo maximum. Format carré ou portrait conseillé.'}
+                        </small>
+                      </div>
+                    </div>
+                  </div>
+
                   {/* Active Checkbox */}
                   <div className="form-check">
                     <input
@@ -424,7 +501,7 @@ export default function AdminCategoriesPage() {
                   >
                     Annuler
                   </button>
-                  <button type="submit" className="btn btn-primary" disabled={submitting}>
+                  <button type="submit" className="btn btn-primary" disabled={submitting || uploading}>
                     {submitting ? (
                       <span className="spinner-border spinner-border-sm me-1" role="status"></span>
                     ) : null}

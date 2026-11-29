@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { Prisma } from '@prisma/client';
 import { prisma } from '../../../../utils/db';
 import { getCurrentUser, comparePassword, hashPassword, setSessionCookie } from '../../../../utils/auth';
+import { cleanString, isValidEmail, rateLimit, tooManyRequests } from '../../../../utils/security';
 
 export async function PUT(req: Request) {
   try {
@@ -14,7 +15,12 @@ export async function PUT(req: Request) {
     }
 
     const body = await req.json();
-    const { name, email, phone, address, currentPassword, newPassword } = body;
+    const name = cleanString(body?.name, 100);
+    const email = cleanString(body?.email, 254);
+    const phone = cleanString(body?.phone, 30);
+    const address = cleanString(body?.address, 500);
+    const currentPassword = typeof body?.currentPassword === 'string' ? body.currentPassword : '';
+    const newPassword = typeof body?.newPassword === 'string' ? body.newPassword : '';
 
     if (!name || !name.trim()) {
       return NextResponse.json(
@@ -26,6 +32,13 @@ export async function PUT(req: Request) {
     if (!email || !email.trim()) {
       return NextResponse.json(
         { error: 'L\'adresse e-mail est obligatoire.' },
+        { status: 400 }
+      );
+    }
+
+    if (!isValidEmail(email)) {
+      return NextResponse.json(
+        { error: 'L\'adresse e-mail est invalide.' },
         { status: 400 }
       );
     }
@@ -58,6 +71,17 @@ export async function PUT(req: Request) {
           { status: 400 }
         );
       }
+
+      if (newPassword.trim().length < 8 || newPassword.length > 200) {
+        return NextResponse.json(
+          { error: 'Le nouveau mot de passe doit contenir au moins 8 caractères.' },
+          { status: 400 }
+        );
+      }
+
+      // Limiter les essais du mot de passe actuel (session volée)
+      const limit = rateLimit(`profile:pwd:${user.id}`, 5, 15 * 60 * 1000);
+      if (!limit.ok) return tooManyRequests(limit.retryAfter);
 
       // Récupérer le mot de passe hashé actuel de l'utilisateur
       const fullUser = await prisma.user.findUnique({

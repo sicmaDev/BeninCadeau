@@ -1,4 +1,5 @@
 import nodemailer from 'nodemailer';
+import { escapeHtml, singleLine } from './security';
 
 const host = process.env.SMTP_HOST || 'sandbox.smtp.mailtrap.io';
 const port = parseInt(process.env.SMTP_PORT || '2525', 10);
@@ -46,10 +47,10 @@ export async function sendOrderConfirmationEmail(order: EmailOrder, items: Email
   const itemsHtml = items.map(item => `
     <tr>
       <td style="padding: 12px; border-bottom: 1px solid #f1f5f9; color: #1e293b;">
-        <strong>${item.name}</strong>
+        <strong>${escapeHtml(item.name)}</strong>
         ${item.customizationMessage ? `
           <div style="font-size: 11px; color: #6366f1; margin-top: 4px; font-style: italic;">
-            Personnalisation : "${item.customizationMessage}"
+            Personnalisation : "${escapeHtml(item.customizationMessage)}"
           </div>
         ` : ''}
       </td>
@@ -65,7 +66,7 @@ export async function sendOrderConfirmationEmail(order: EmailOrder, items: Email
   const mailOptions = {
     from: `"Bénin Cadeau" <${fromEmail}>`,
     to: order.clientEmail,
-    subject: `Confirmation de commande : ${order.orderNumber}`,
+    subject: singleLine(`Confirmation de commande : ${order.orderNumber}`),
     html: `
       <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 25px; border: 1px solid #e2e8f0; border-radius: 16px; background-color: #ffffff;">
         <div style="text-align: center; margin-bottom: 25px; border-bottom: 3px solid #F7BD0D; padding-bottom: 20px;">
@@ -75,8 +76,8 @@ export async function sendOrderConfirmationEmail(order: EmailOrder, items: Email
 
         <h2 style="color: #1e293b; font-size: 18px; font-weight: 700; margin-bottom: 10px;">Merci pour votre commande !</h2>
         <p style="color: #475569; font-size: 14px; line-height: 1.6; margin-bottom: 25px;">
-          Bonjour <strong>${order.clientName}</strong>,<br>
-          Votre commande a bien été enregistrée sous le numéro <strong>${order.orderNumber}</strong>. 
+          Bonjour <strong>${escapeHtml(order.clientName)}</strong>,<br>
+          Votre commande a bien été enregistrée sous le numéro <strong>${escapeHtml(order.orderNumber)}</strong>. 
           Elle est actuellement en attente de paiement. Dès que le paiement sera finalisé via FedaPay, nous lancerons sa préparation immédiate.
         </p>
 
@@ -85,11 +86,11 @@ export async function sendOrderConfirmationEmail(order: EmailOrder, items: Email
           <table style="width: 100%; border-collapse: collapse; font-size: 13px; color: #475569; line-height: 1.5;">
             <tr>
               <td style="padding: 4px 0; font-weight: bold; width: 120px;">Adresse :</td>
-              <td style="padding: 4px 0;">${order.shippingAddress}</td>
+              <td style="padding: 4px 0;">${escapeHtml(order.shippingAddress)}</td>
             </tr>
             <tr>
               <td style="padding: 4px 0; font-weight: bold;">Téléphone :</td>
-              <td style="padding: 4px 0;">${order.clientPhone}</td>
+              <td style="padding: 4px 0;">${escapeHtml(order.clientPhone)}</td>
             </tr>
           </table>
         </div>
@@ -144,7 +145,7 @@ export async function sendPaymentConfirmationEmail(order: EmailOrder) {
   const mailOptions = {
     from: `"Bénin Cadeau" <${fromEmail}>`,
     to: order.clientEmail,
-    subject: `Paiement validé - Commande ${order.orderNumber}`,
+    subject: singleLine(`Paiement validé - Commande ${order.orderNumber}`),
     html: `
       <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 25px; border: 1px solid #e2e8f0; border-radius: 16px; background-color: #ffffff;">
         <div style="text-align: center; margin-bottom: 25px; border-bottom: 3px solid #25D366; padding-bottom: 20px;">
@@ -154,8 +155,8 @@ export async function sendPaymentConfirmationEmail(order: EmailOrder) {
 
         <h2 style="color: #1e293b; font-size: 18px; font-weight: 700; margin-bottom: 10px;">Paiement Confirmé !</h2>
         <p style="color: #475569; font-size: 14px; line-height: 1.6; margin-bottom: 25px;">
-          Bonjour <strong>${order.clientName}</strong>,<br>
-          Nous avons le plaisir de vous confirmer la validation de votre paiement pour la commande <strong>${order.orderNumber}</strong>.<br>
+          Bonjour <strong>${escapeHtml(order.clientName)}</strong>,<br>
+          Nous avons le plaisir de vous confirmer la validation de votre paiement pour la commande <strong>${escapeHtml(order.orderNumber)}</strong>.<br>
           Le montant de <strong>${order.totalAmount.toLocaleString('fr-FR')} FCFA</strong> a bien été réglé.
         </p>
 
@@ -168,9 +169,9 @@ export async function sendPaymentConfirmationEmail(order: EmailOrder) {
 
         <div style="border-top: 1px solid #e2e8f0; padding-top: 20px; font-size: 12px; color: #64748b; line-height: 1.6;">
           <strong>Récapitulatif de la commande :</strong><br>
-          Numéro de commande : ${order.orderNumber}<br>
+          Numéro de commande : ${escapeHtml(order.orderNumber)}<br>
           Date de validation : ${new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}<br>
-          Adresse de livraison : ${order.shippingAddress}
+          Adresse de livraison : ${escapeHtml(order.shippingAddress)}
         </div>
       </div>
     `,
@@ -186,7 +187,10 @@ export async function sendPaymentConfirmationEmail(order: EmailOrder) {
 export async function sendOtpEmail(email: string, otp: string) {
   const transporter = getTransporter();
   if (!transporter) {
-    console.log(`[OTP Skip Delivery] OTP for ${email} is ${otp}`);
+    // Le code n'est affiché dans les logs qu'en développement
+    if (process.env.NODE_ENV !== 'production') {
+      console.log(`[OTP Skip Delivery] OTP for ${email} is ${otp}`);
+    }
     return;
   }
 
@@ -239,7 +243,7 @@ export async function sendOrderStatusUpdateEmail(order: EmailOrder, oldStatus: s
   const mailOptions = {
     from: `"Bénin Cadeau" <${fromEmail}>`,
     to: order.clientEmail,
-    subject: `Mise à jour de votre commande ${order.orderNumber}`,
+    subject: singleLine(`Mise à jour de votre commande ${order.orderNumber}`),
     html: `
       <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 25px; border: 1px solid #e2e8f0; border-radius: 16px; background-color: #ffffff;">
         <div style="text-align: center; margin-bottom: 25px; border-bottom: 3px solid #1A2B6D; padding-bottom: 20px;">
@@ -249,19 +253,19 @@ export async function sendOrderStatusUpdateEmail(order: EmailOrder, oldStatus: s
 
         <h2 style="color: #1e293b; font-size: 18px; font-weight: 700; margin-bottom: 15px;">Mise à jour de statut</h2>
         <p style="color: #475569; font-size: 14px; line-height: 1.6; margin-bottom: 25px;">
-          Bonjour <strong>${order.clientName}</strong>,<br>
-          Nous vous informons que le statut de votre commande <strong>${order.orderNumber}</strong> a été mis à jour par notre équipe.
+          Bonjour <strong>${escapeHtml(order.clientName)}</strong>,<br>
+          Nous vous informons que le statut de votre commande <strong>${escapeHtml(order.orderNumber)}</strong> a été mis à jour par notre équipe.
         </p>
 
         <div style="background-color: #f8fafc; border-radius: 12px; padding: 20px; margin-bottom: 25px; border: 1px solid #e2e8f0;">
           <table style="width: 100%; border-collapse: collapse; font-size: 14px; color: #475569;">
             <tr>
               <td style="padding: 6px 0; font-weight: bold; width: 140px; color: #64748b;">Ancien statut :</td>
-              <td style="padding: 6px 0; text-decoration: line-through; color: #ef4444;">${oldLabel}</td>
+              <td style="padding: 6px 0; text-decoration: line-through; color: #ef4444;">${escapeHtml(oldLabel)}</td>
             </tr>
             <tr>
               <td style="padding: 6px 0; font-weight: bold; color: #64748b;">Nouveau statut :</td>
-              <td style="padding: 6px 0; font-weight: bold; color: #10b981; font-size: 15px;">${newLabel}</td>
+              <td style="padding: 6px 0; font-weight: bold; color: #10b981; font-size: 15px;">${escapeHtml(newLabel)}</td>
             </tr>
           </table>
         </div>
@@ -293,8 +297,8 @@ export async function sendAdminNewOrderEmail(order: EmailOrder, items: EmailItem
   const itemsHtml = items.map(item => `
     <tr>
       <td style="padding: 10px; border-bottom: 1px solid #e2e8f0; color: #1e293b;">
-        <strong>${item.name}</strong>
-        ${item.customizationMessage ? `<br><small style="color: #6366f1;">Perso: "${item.customizationMessage}"</small>` : ''}
+        <strong>${escapeHtml(item.name)}</strong>
+        ${item.customizationMessage ? `<br><small style="color: #6366f1;">Perso: "${escapeHtml(item.customizationMessage)}"</small>` : ''}
       </td>
       <td style="padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: center;">${item.quantity}</td>
       <td style="padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: right; font-weight: bold;">${item.price.toLocaleString('fr-FR')} FCFA</td>
@@ -304,31 +308,31 @@ export async function sendAdminNewOrderEmail(order: EmailOrder, items: EmailItem
   const mailOptions = {
     from: `"Bénin Cadeau" <${fromEmail}>`,
     to: adminEmail,
-    subject: `[ADMIN] Nouvelle commande reçue : ${order.orderNumber}`,
+    subject: singleLine(`[ADMIN] Nouvelle commande reçue : ${order.orderNumber}`),
     html: `
       <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 25px; border: 1px solid #e2e8f0; border-radius: 16px; background-color: #ffffff;">
         <div style="background-color: #1A2B6D; color: #ffffff; padding: 20px; border-radius: 12px; text-align: center; margin-bottom: 25px;">
           <h1 style="margin: 0; font-size: 20px; font-weight: bold;">Nouvelle Commande Reçue !</h1>
-          <p style="margin: 5px 0 0 0; font-size: 13px; opacity: 0.9;">Commande numéro : ${order.orderNumber}</p>
+          <p style="margin: 5px 0 0 0; font-size: 13px; opacity: 0.9;">Commande numéro : ${escapeHtml(order.orderNumber)}</p>
         </div>
 
         <h3 style="color: #1e293b; margin-top: 0;">Détails du Client</h3>
         <table style="width: 100%; border-collapse: collapse; font-size: 13px; color: #475569; margin-bottom: 25px; background: #f8fafc; padding: 15px; border-radius: 8px;">
           <tr>
             <td style="padding: 6px; font-weight: bold; width: 120px;">Nom :</td>
-            <td style="padding: 6px;">${order.clientName}</td>
+            <td style="padding: 6px;">${escapeHtml(order.clientName)}</td>
           </tr>
           <tr>
             <td style="padding: 6px; font-weight: bold;">E-mail :</td>
-            <td style="padding: 6px;">${order.clientEmail}</td>
+            <td style="padding: 6px;">${escapeHtml(order.clientEmail)}</td>
           </tr>
           <tr>
             <td style="padding: 6px; font-weight: bold;">Téléphone :</td>
-            <td style="padding: 6px;">${order.clientPhone}</td>
+            <td style="padding: 6px;">${escapeHtml(order.clientPhone)}</td>
           </tr>
           <tr>
             <td style="padding: 6px; font-weight: bold;">Adresse :</td>
-            <td style="padding: 6px;">${order.shippingAddress}</td>
+            <td style="padding: 6px;">${escapeHtml(order.shippingAddress)}</td>
           </tr>
         </table>
 

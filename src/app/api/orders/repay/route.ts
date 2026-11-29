@@ -1,13 +1,17 @@
 import { NextResponse } from 'next/server';
-import { fedapayPhone } from '@/utils/fedapay';
+import { fedapayConfig, fedapayDescription, fedapayPhone, siteOrigin } from '@/utils/fedapay';
+import { getClientIp, rateLimit, tooManyRequests } from '@/utils/security';
 import { prisma } from '../../../../utils/db';
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
-    const { orderNumber } = body;
+    const limit = rateLimit(`repay:ip:${getClientIp(req)}`, 10, 15 * 60 * 1000);
+    if (!limit.ok) return tooManyRequests(limit.retryAfter);
 
-    if (!orderNumber) {
+    const body = await req.json();
+    const orderNumber = typeof body?.orderNumber === 'string' ? body.orderNumber.trim() : '';
+
+    if (!orderNumber || orderNumber.length > 50) {
       return NextResponse.json(
         { error: 'Numéro de commande manquant.' },
         { status: 400 }
@@ -25,32 +29,30 @@ export async function POST(req: Request) {
       );
     }
 
-    if (order.status === 'PAYEE') {
+    // Seule une commande non réglée (en attente ou paiement échoué) peut être repayée
+    if (order.status !== 'EN_ATTENTE' && order.status !== 'ANNULEE') {
       return NextResponse.json(
         { error: 'Cette commande a déjà été payée avec succès.' },
         { status: 400 }
       );
     }
 
-    const fedapaySecret = process.env.FEDAPAY_SECRET_KEY;
-    if (!fedapaySecret || fedapaySecret.includes('remplacez_par') || fedapaySecret.trim() === '') {
+    const fedapay = fedapayConfig();
+    if (!fedapay) {
       return NextResponse.json(
         { error: 'La passerelle de paiement FedaPay n\'est pas configurée.' },
         { status: 500 }
       );
     }
-
-    const isSandbox = fedapaySecret.includes('sandbox') || fedapaySecret.startsWith('sk_sandbox_');
-    const FEDAPAY_API_URL = isSandbox 
-      ? 'https://sandbox-api.fedapay.com/v1' 
-      : 'https://api.fedapay.com/v1';
+    const fedapaySecret = fedapay.secret;
+    const FEDAPAY_API_URL = fedapay.apiUrl;
 
     const nameParts = order.clientName.trim().split(/\s+/);
     const firstname = nameParts[0] || 'Client';
     const lastname = nameParts.slice(1).join(' ') || 'Bénin Cadeau';
     const phoneNumber = fedapayPhone(order.clientPhone);
 
-    const origin = req.headers.get('origin') || 'http://localhost:3000';
+    const origin = siteOrigin(req);
 
     // 1. Créer une nouvelle transaction FedaPay
     const createTxRes = await fetch(`${FEDAPAY_API_URL}/transactions`, {
@@ -60,7 +62,7 @@ export async function POST(req: Request) {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        description: `Commande Bénin Cadeau ${order.orderNumber}`,
+        description: fedapayDescription(order.orderNumber),
         amount: order.totalAmount,
         currency: {
           iso: 'XOF',
@@ -76,9 +78,10 @@ export async function POST(req: Request) {
     });
 
     if (!createTxRes.ok) {
-      const errData = await createTxRes.json().catch(() => ({}));
+      // Détail de l'erreur FedaPay dans les logs serveur uniquement
+      console.error('FedaPay a refusé la transaction :', await createTxRes.text().catch(() => ''));
       return NextResponse.json(
-        { error: errData.message || 'Échec de la création de la transaction FedaPay.' },
+        { error: 'Échec de la création de la transaction FedaPay.' },
         { status: 400 }
       );
     }

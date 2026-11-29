@@ -51,9 +51,24 @@ export async function PUT(req: Request) {
       return NextResponse.json({ error: 'ID, nom et email sont requis.' }, { status: 400 });
     }
 
+    // Seuls les comptes clients sont modifiables ici (pas les administrateurs)
+    const target = await prisma.user.findUnique({ where: { id: parseInt(id, 10) } });
+    if (!target || target.role !== 'CUSTOMER') {
+      return NextResponse.json({ error: 'Client introuvable.' }, { status: 404 });
+    }
+
     const updated = await prisma.user.update({
-      where: { id: parseInt(id, 10) },
-      data: { name, email, phone, address },
+      where: { id: target.id },
+      data: { name, email: String(email).trim().toLowerCase(), phone, address },
+      // Ne jamais renvoyer le hash du mot de passe
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        phone: true,
+        address: true,
+        createdAt: true,
+      },
     });
 
     return NextResponse.json({ customer: updated });
@@ -77,6 +92,12 @@ export async function DELETE(req: Request) {
     }
 
     const userIdNum = parseInt(id, 10);
+
+    // Interdit de supprimer un administrateur depuis la liste des clients
+    const target = await prisma.user.findUnique({ where: { id: userIdNum } });
+    if (!target || target.role !== 'CUSTOMER') {
+      return NextResponse.json({ error: 'Client introuvable.' }, { status: 404 });
+    }
 
     // Detach orders to prevent foreign key errors
     await prisma.order.updateMany({

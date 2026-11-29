@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { fedapayPhone } from '@/utils/fedapay';
+import { fedapayConfig, fedapayDescription, fedapayPhone, siteOrigin } from '@/utils/fedapay';
+import { cleanString, getClientIp, isValidEmail, rateLimit, tooManyRequests } from '@/utils/security';
 import { Prisma } from '@prisma/client';
 import { prisma } from '../../../utils/db';
 import { getCurrentUser } from '../../../utils/auth';
@@ -49,25 +50,72 @@ export async function GET() {
   }
 }
 
+// Erreur dont le message peut être montré tel quel au client
+class OrderError extends Error {}
+
+// Bornes de saisie
+const MAX_ITEMS = 50;
+const MAX_QUANTITY = 100;
+
 export async function POST(req: Request) {
   try {
+    // Chaque commande réserve du stock : on limite le volume par IP
+    const limit = rateLimit(`orders:ip:${getClientIp(req)}`, 10, 15 * 60 * 1000);
+    if (!limit.ok) return tooManyRequests(limit.retryAfter);
+
     const body = await req.json();
-    const {
-      clientName,
-      clientEmail,
-      clientPhone,
-      shippingAddress,
-      shippingZoneId,
-      promoCode,
-      items,
-    } = body;
+    const clientName = cleanString(body?.clientName, 100);
+    const clientEmail = cleanString(body?.clientEmail, 254).toLowerCase();
+    const clientPhone = cleanString(body?.clientPhone, 30);
+    const shippingAddress = cleanString(body?.shippingAddress, 500);
+    const shippingZoneId = Number(body?.shippingZoneId);
+    const promoCode = cleanString(body?.promoCode, 50);
+    const items: unknown = body?.items;
 
     // Validation de base
-    if (!clientName || !clientEmail || !clientPhone || !shippingAddress || !shippingZoneId || !items || !items.length) {
+    if (!clientName || !clientEmail || !clientPhone || !shippingAddress || !shippingZoneId || !Array.isArray(items) || !items.length) {
       return NextResponse.json(
         { error: 'Tous les champs obligatoires doivent être renseignés.' },
         { status: 400 }
       );
+    }
+
+    if (!isValidEmail(clientEmail)) {
+      return NextResponse.json(
+        { error: 'L\'adresse e-mail est invalide.' },
+        { status: 400 }
+      );
+    }
+
+    if (!Number.isInteger(shippingZoneId) || shippingZoneId <= 0) {
+      return NextResponse.json(
+        { error: 'La zone de livraison sélectionnée est invalide.' },
+        { status: 400 }
+      );
+    }
+
+    // Lignes du panier : identifiants et quantités entiers positifs (jamais de prix venant du client)
+    if (items.length > MAX_ITEMS) {
+      return NextResponse.json(
+        { error: 'Votre panier contient trop d\'articles.' },
+        { status: 400 }
+      );
+    }
+    const cartItems: { productId: number; quantity: number; customizationMessage: string | null }[] = [];
+    for (const raw of items as Array<Record<string, unknown>>) {
+      const productId = Number(raw?.productId);
+      const quantity = Number(raw?.quantity);
+      if (!Number.isInteger(productId) || productId <= 0 || !Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QUANTITY) {
+        return NextResponse.json(
+          { error: 'Le contenu du panier est invalide.' },
+          { status: 400 }
+        );
+      }
+      cartItems.push({
+        productId,
+        quantity,
+        customizationMessage: cleanString(raw?.customizationMessage, 500) || null,
+      });
     }
 
     // Récupérer l'utilisateur éventuellement connecté
@@ -75,7 +123,7 @@ export async function POST(req: Request) {
 
     // Récupérer la zone de livraison et ses frais
     const zone = await prisma.shippingZone.findUnique({
-      where: { id: parseInt(shippingZoneId, 10) },
+      where: { id: shippingZoneId },
     });
     if (!zone) {
       return NextResponse.json(
@@ -85,7 +133,7 @@ export async function POST(req: Request) {
     }
 
     // Récupérer et vérifier les produits en DB pour éviter les falsifications de prix côté client
-    const productIds = items.map((item: { productId: number }) => item.productId);
+    const productIds = [...new Set(cartItems.map((item) => item.productId))];
     const dbProducts = await prisma.product.findMany({
       where: {
         id: { in: productIds },
@@ -102,20 +150,30 @@ export async function POST(req: Request) {
 
     // Calculer le sous-total avec les prix réels de la DB
     let subtotal = 0;
-    const validatedItems = items.map((item: { productId: number; quantity: number; customizationMessage: string | null }) => {
-      const product = dbProducts.find((p) => p.id === item.productId)!;
-      
+    // Quantité totale demandée par produit (un même produit peut figurer sur plusieurs lignes)
+    const requestedByProduct = new Map<number, number>();
+    for (const item of cartItems) {
+      requestedByProduct.set(item.productId, (requestedByProduct.get(item.productId) || 0) + item.quantity);
+    }
+    for (const [productId, quantity] of requestedByProduct) {
+      const product = dbProducts.find((p) => p.id === productId)!;
       // Vérification du stock disponible
-      if (product.stock < item.quantity) {
-        throw new Error(`Stock insuffisant pour le produit : ${product.name} (${product.stock} restants).`);
+      if (product.stock < quantity) {
+        return NextResponse.json(
+          { error: `Stock insuffisant pour le produit : ${product.name} (${product.stock} restants).` },
+          { status: 400 }
+        );
       }
+    }
 
+    const validatedItems = cartItems.map((item) => {
+      const product = dbProducts.find((p) => p.id === item.productId)!;
       subtotal += product.price * item.quantity;
       return {
         productId: item.productId,
         quantity: item.quantity,
         price: product.price, // Prix fixe au moment de la commande
-        customizationMessage: item.customizationMessage || null,
+        customizationMessage: item.customizationMessage,
       };
     });
 
@@ -131,10 +189,13 @@ export async function POST(req: Request) {
       if (dbPromo && dbPromo.active && new Date(dbPromo.expiresAt) > new Date()) {
         appliedPromoId = dbPromo.id;
         if (dbPromo.discountType === 'PERCENTAGE') {
-          discountAmount = Math.round((subtotal * dbPromo.discountValue) / 100);
+          const percent = Math.min(100, Math.max(0, dbPromo.discountValue));
+          discountAmount = Math.round((subtotal * percent) / 100);
         } else {
-          discountAmount = dbPromo.discountValue;
+          discountAmount = Math.max(0, dbPromo.discountValue);
         }
+        // La remise ne porte que sur les articles, jamais sur la livraison
+        discountAmount = Math.min(discountAmount, subtotal);
       }
     }
 
@@ -191,16 +252,21 @@ export async function POST(req: Request) {
         data: { orderNumber },
       });
 
-      // 3. Mettre à jour les stocks
-      for (const item of validatedItems) {
-        await tx.product.update({
-          where: { id: item.productId },
+      // 3. Mettre à jour les stocks (décrément conditionnel : pas de stock négatif
+      //    si deux commandes arrivent en même temps)
+      for (const [productId, quantity] of requestedByProduct) {
+        const updated = await tx.product.updateMany({
+          where: { id: productId, stock: { gte: quantity } },
           data: {
             stock: {
-              decrement: item.quantity,
+              decrement: quantity,
             },
           },
         });
+        if (updated.count === 0) {
+          const product = dbProducts.find((p) => p.id === productId)!;
+          throw new OrderError(`Stock insuffisant pour le produit : ${product.name}.`);
+        }
       }
 
       return updatedOrder;
@@ -249,15 +315,12 @@ export async function POST(req: Request) {
     let checkoutUrl = `/confirmation/${createdOrder.orderNumber}`;
     let transactionId = null;
 
-    const fedapaySecret = process.env.FEDAPAY_SECRET_KEY;
-    const hasFedaPay = fedapaySecret && !fedapaySecret.includes('remplacez_par') && fedapaySecret.trim() !== '';
+    const fedapay = fedapayConfig();
 
-    if (hasFedaPay) {
+    if (fedapay) {
       try {
-        const isSandbox = fedapaySecret.includes('sandbox') || fedapaySecret.startsWith('sk_sandbox_');
-        const FEDAPAY_API_URL = isSandbox 
-          ? 'https://sandbox-api.fedapay.com/v1' 
-          : 'https://api.fedapay.com/v1';
+        const fedapaySecret = fedapay.secret;
+        const FEDAPAY_API_URL = fedapay.apiUrl;
 
         const nameParts = clientName.trim().split(/\s+/);
         const firstname = nameParts[0] || 'Client';
@@ -272,12 +335,12 @@ export async function POST(req: Request) {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            description: `Commande Bénin Cadeau ${createdOrder.orderNumber}`,
+            description: fedapayDescription(createdOrder.orderNumber),
             amount: createdOrder.totalAmount,
             currency: {
               iso: 'XOF',
             },
-            callback_url: `${req.headers.get('origin') || 'http://localhost:3000'}/confirmation/${createdOrder.orderNumber}`,
+            callback_url: `${siteOrigin(req)}/confirmation/${createdOrder.orderNumber}`,
             customer: {
               firstname,
               lastname,
@@ -333,9 +396,12 @@ export async function POST(req: Request) {
     });
   } catch (error) {
     console.error('Order creation error:', error);
-    const message = error instanceof Error ? error.message : 'Une erreur interne est survenue lors de la création de la commande.';
+    // Ne jamais renvoyer le détail d'une erreur technique (Prisma, réseau…) au client
+    if (error instanceof OrderError) {
+      return NextResponse.json({ error: error.message }, { status: 409 });
+    }
     return NextResponse.json(
-      { error: message },
+      { error: 'Une erreur interne est survenue lors de la création de la commande.' },
       { status: 500 }
     );
   }
