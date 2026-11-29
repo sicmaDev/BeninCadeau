@@ -21,12 +21,7 @@ const SHOP_LINKS: { label: string; page: PageName }[] = [
 ];
 
 // Pages de contenu (liens classiques, bons pour le référencement)
-const MORE_LINKS = [
-  { label: "Idées par occasion", href: "/occasions" },
-  { label: "Cadeaux d'entreprise", href: "/entreprises" },
-  { label: "Blog et conseils", href: "/blog" },
-  { label: "Questions fréquentes", href: "/faq" },
-];
+const MORE_LINKS = [{ label: "Idées par occasion", href: "/occasions" }];
 
 // Nombre maximum d'occasions affichées, pour garder un pied de page lisible.
 const MAX_OCCASIONS = 5;
