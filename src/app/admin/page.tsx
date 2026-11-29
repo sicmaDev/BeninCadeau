@@ -16,6 +16,17 @@ interface Stats {
   pendingOrdersChangePercent?: number;
 }
 
+// Conversion et paniers abandonnés (30 derniers jours / dernière heure / dernières 24 h)
+interface ConversionStats {
+  periodDays: number;
+  ordersCount: number;
+  paidOrdersCount: number;
+  conversionRate: number;
+  abandonedCount: number;
+  abandonedAmount: number;
+  unpaidLast24hCount: number;
+}
+
 interface RecentOrder {
   id: number;
   orderNumber: string;
@@ -79,6 +90,7 @@ export default function AdminDashboardPage() {
   const [monthlyRevenue, setMonthlyRevenue] = useState<MonthlyRevenueData | null>(null);
   const [threeColumnDetails, setThreeColumnDetails] = useState<ThreeColumnDetails | null>(null);
   const [customerOverview, setCustomerOverview] = useState<CustomerOverview | null>(null);
+  const [conversion, setConversion] = useState<ConversionStats | null>(null);
   const [loading, setLoading] = useState(true);
 
   // Filters state
@@ -101,6 +113,7 @@ export default function AdminDashboardPage() {
         setMonthlyRevenue(data.monthlyRevenue || null);
         setThreeColumnDetails(data.threeColumnDetails || null);
         setCustomerOverview(data.customerOverview || null);
+        setConversion(data.conversion || null);
       }
     } catch (e) {
       console.error("Failed to fetch admin stats", e);
@@ -391,6 +404,102 @@ export default function AdminDashboardPage() {
         </div>
       </div>
 
+      {/* CONVERSION & PANIERS ABANDONNÉS */}
+      <div className="row g-3 mb-3">
+        {/* Taux de conversion sur 30 jours */}
+        <div className="col-lg-4 col-12">
+          <div className="card">
+            <div className="card-body p-4">
+              <div className="d-flex justify-content-between border-bottom pb-3 mb-3 align-items-start">
+                <div>
+                  <h3 className="fs-2 fw-bold text-dark mb-1">
+                    {(conversion?.conversionRate || 0).toLocaleString("fr-FR")} <span className="fs-6 fw-semibold text-secondary ms-1">%</span>
+                  </h3>
+                  <span className="fs-5 text-muted fw-semibold">Taux de conversion</span>
+                </div>
+                <div className="icon-shape icon-md bg-success-subtle text-success rounded-2 d-flex align-items-center justify-content-center" style={{ width: "40px", height: "40px", minWidth: "40px" }}>
+                  <i className="ti ti-chart-pie fs-4"></i>
+                </div>
+              </div>
+              <div className="d-flex justify-content-between align-items-center">
+                <div className="d-flex align-items-center gap-1">
+                  <span className="fw-bold small text-success">
+                    {conversion?.paidOrdersCount || 0}/{conversion?.ordersCount || 0}
+                  </span>
+                  <span className="text-muted small">commandes payées sur {conversion?.periodDays || 30} jours</span>
+                </div>
+                <div>
+                  <Link href="/admin/commandes" className="link-primary text-decoration-underline fw-bold small">
+                    Commandes
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Paniers abandonnés : en attente depuis plus d'une heure */}
+        <div className="col-lg-4 col-12">
+          <div className="card">
+            <div className="card-body p-4">
+              <div className="d-flex justify-content-between border-bottom pb-3 mb-3 align-items-start">
+                <div>
+                  <h3 className="fs-2 fw-bold text-dark mb-1">
+                    {conversion?.abandonedCount || 0}
+                  </h3>
+                  <span className="fs-5 text-muted fw-semibold">Paniers abandonnés</span>
+                </div>
+                <div className="icon-shape icon-md bg-danger-subtle text-danger rounded-2 d-flex align-items-center justify-content-center" style={{ width: "40px", height: "40px", minWidth: "40px" }}>
+                  <i className="ti ti-shopping-cart-x fs-4"></i>
+                </div>
+              </div>
+              <div className="d-flex justify-content-between align-items-center">
+                <div className="d-flex align-items-center gap-1">
+                  <span className="fw-bold small text-danger">
+                    {(conversion?.abandonedAmount || 0).toLocaleString("fr-FR")} FCFA
+                  </span>
+                  <span className="text-muted small">en attente depuis plus d&apos;1 h</span>
+                </div>
+                <div>
+                  <Link href="/admin/commandes" className="link-primary text-decoration-underline fw-bold small">
+                    Commandes
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Commandes non payées des dernières 24 h */}
+        <div className="col-lg-4 col-12">
+          <div className="card">
+            <div className="card-body p-4">
+              <div className="d-flex justify-content-between border-bottom pb-3 mb-3 align-items-start">
+                <div>
+                  <h3 className="fs-2 fw-bold text-dark mb-1">
+                    {conversion?.unpaidLast24hCount || 0}
+                  </h3>
+                  <span className="fs-5 text-muted fw-semibold">Commandes non payées (24h)</span>
+                </div>
+                <div className="icon-shape icon-md bg-warning-subtle text-warning rounded-2 d-flex align-items-center justify-content-center" style={{ width: "40px", height: "40px", minWidth: "40px" }}>
+                  <i className="ti ti-clock-dollar fs-4"></i>
+                </div>
+              </div>
+              <div className="d-flex justify-content-between align-items-center">
+                <div className="d-flex align-items-center gap-1">
+                  <span className="text-muted small">en attente de paiement, créées depuis 24 h</span>
+                </div>
+                <div>
+                  <Link href="/admin/paiements" className="link-primary text-decoration-underline fw-bold small">
+                    Paiements
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* CHARTS SECTION (Exact Template Row 3) */}
       <div className="row g-3 mb-3">
         {/* Sales vs Purchase Column Chart */}
@@ -402,7 +511,7 @@ export default function AdminDashboardPage() {
                 <select
                   className="form-select form-select-sm"
                   value={salesInterval}
-                  onChange={(e) => setSalesInterval(e.target.value as "week" | "month" | "year")}
+                  onChange={(e) => setSalesInterval(e.target.value as "ANNUELLE" | "MENSUELLE" | "HEBDOMADAIRE")}
                 >
                   <option value="ANNUELLE">Comparaison annuelle</option>
                   <option value="MENSUELLE">Comparaison mensuelle</option>
@@ -430,7 +539,7 @@ export default function AdminDashboardPage() {
                 <select
                   className="form-select form-select-sm"
                   value={customerInterval}
-                  onChange={(e) => setCustomerInterval(e.target.value as "week" | "month" | "year")}
+                  onChange={(e) => setCustomerInterval(e.target.value as "GLOBAL" | "YEAR" | "MONTH")}
                 >
                   <option value="GLOBAL">Tous les clients</option>
                   <option value="YEAR">Cette année</option>

@@ -49,7 +49,7 @@ export default function AdminProductsPage() {
       const res = await fetch('/api/admin/products');
       if (res.ok) {
         const prodData = await res.json();
-        const freshProducts = prodData.products || [];
+        const freshProducts: Product[] = prodData.products || [];
         setProducts(freshProducts);
         
         // Apply initial filters

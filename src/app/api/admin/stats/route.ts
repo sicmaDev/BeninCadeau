@@ -389,6 +389,38 @@ export async function GET() {
 
     const suppliersCount = await prisma.product.count(); // total products
 
+    // 12. Conversion et paniers abandonnés
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const since30Days = new Date(now.getTime() - 30 * DAY_MS);
+    const oneHourAgo = new Date(now.getTime() - 60 * 60 * 1000);
+    const since24Hours = new Date(now.getTime() - DAY_MS);
+
+    // 12.1 Taux de conversion : commandes payées (ni en attente ni annulées) / commandes créées sur 30 jours
+    const [ordersLast30Days, paidOrdersLast30Days] = await Promise.all([
+      prisma.order.count({ where: { createdAt: { gte: since30Days } } }),
+      prisma.order.count({
+        where: {
+          createdAt: { gte: since30Days },
+          status: { notIn: ['EN_ATTENTE', 'ANNULEE'] },
+        },
+      }),
+    ]);
+    const conversionRate = ordersLast30Days > 0
+      ? Math.round((paidOrdersLast30Days / ordersLast30Days) * 1000) / 10
+      : 0;
+
+    // 12.2 Paniers abandonnés : toujours en attente plus d'une heure après la création
+    const abandonedAggregate = await prisma.order.aggregate({
+      where: { status: 'EN_ATTENTE', createdAt: { lt: oneHourAgo } },
+      _count: { id: true },
+      _sum: { totalAmount: true },
+    });
+
+    // 12.3 Commandes non payées créées dans les dernières 24 h
+    const unpaidLast24hCount = await prisma.order.count({
+      where: { status: 'EN_ATTENTE', createdAt: { gte: since24Hours } },
+    });
+
     return NextResponse.json({
       stats: {
         ordersCount,
@@ -423,6 +455,15 @@ export async function GET() {
         profitChangePercent,
         shippingChangePercent,
         discountsChangePercent,
+      },
+      conversion: {
+        periodDays: 30,
+        ordersCount: ordersLast30Days,
+        paidOrdersCount: paidOrdersLast30Days,
+        conversionRate,
+        abandonedCount: abandonedAggregate._count.id,
+        abandonedAmount: abandonedAggregate._sum.totalAmount || 0,
+        unpaidLast24hCount,
       },
       customerOverview: {
         global: segmentGlobal,

@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '../../../../utils/db';
 import { getCurrentUser } from '../../../../utils/auth';
+import { cleanString } from '../../../../utils/security';
+import { cleanColors, cleanOccasions, cleanRecipients, toStringList } from '../../../../utils/catalogue';
 
 export const dynamic = 'force-dynamic';
 
@@ -8,6 +10,45 @@ export const dynamic = 'force-dynamic';
 async function checkAdminAuth() {
   const user = await getCurrentUser();
   return user && user.role === 'ADMIN';
+}
+
+// Champs communs à la création et à la modification, validés et nettoyés.
+function readProductData(body: Record<string, unknown>) {
+  const name = cleanString(body.name, 191);
+  const slug = cleanString(body.slug, 191);
+  const price = parseInt(String(body.price ?? ''), 10);
+  const categoryId = parseInt(String(body.categoryId ?? ''), 10);
+
+  if (!name || !slug || !price || !categoryId) return null;
+
+  const isCustomizable = !!body.isCustomizable;
+  // Images : tableau d'URLs (ou chaîne JSON / liste séparée par des virgules).
+  const images = Array.isArray(body.images)
+    ? toStringList(body.images, 20)
+    : typeof body.images === 'string'
+      ? (toStringList(body.images, 20).length ? toStringList(body.images, 20) : body.images.split(',').map((u) => u.trim()).filter(Boolean).slice(0, 20))
+      : [];
+
+  return {
+    name,
+    slug,
+    description: typeof body.description === 'string' ? body.description : '',
+    price,
+    stock: parseInt(String(body.stock ?? ''), 10) || 0,
+    estimatedDelivery: cleanString(body.estimatedDelivery, 191) || '48h',
+    images: JSON.stringify(images),
+    isCustomizable,
+    customFieldPlaceholder: isCustomizable ? cleanString(body.customFieldPlaceholder, 191) || null : null,
+    // La photo client n'a de sens que pour un produit personnalisable.
+    allowPhoto: isCustomizable && !!body.allowPhoto,
+    colors: cleanColors(body.colors),
+    occasions: cleanOccasions(body.occasions),
+    recipients: cleanRecipients(body.recipients),
+    metaTitle: cleanString(body.metaTitle, 70) || null,
+    metaDescription: cleanString(body.metaDescription, 160) || null,
+    active: body.active !== undefined ? !!body.active : true,
+    categoryId,
+  };
 }
 
 export async function GET() {
@@ -20,7 +61,15 @@ export async function GET() {
       orderBy: { createdAt: 'desc' },
       include: { category: true },
     });
-    return NextResponse.json({ products });
+    // Listes JSON renvoyées sous forme de tableaux pour pré-remplir le formulaire.
+    return NextResponse.json({
+      products: products.map((p) => ({
+        ...p,
+        colors: toStringList(p.colors),
+        occasions: toStringList(p.occasions),
+        recipients: toStringList(p.recipients),
+      })),
+    });
   } catch (error) {
     console.error('Fetch products admin error:', error);
     return NextResponse.json({ error: 'Erreur interne' }, { status: 500 });
@@ -34,39 +83,13 @@ export async function POST(req: Request) {
 
   try {
     const body = await req.json();
-    const {
-      name,
-      slug,
-      description,
-      price,
-      stock,
-      estimatedDelivery,
-      images,
-      isCustomizable,
-      customFieldPlaceholder,
-      active,
-      categoryId,
-    } = body;
+    const data = readProductData(body ?? {});
 
-    if (!name || !slug || !price || !categoryId) {
+    if (!data) {
       return NextResponse.json({ error: 'Champs obligatoires manquants.' }, { status: 400 });
     }
 
-    const product = await prisma.product.create({
-      data: {
-        name,
-        slug,
-        description: description || '',
-        price: parseInt(price, 10),
-        stock: parseInt(stock, 10) || 0,
-        estimatedDelivery: estimatedDelivery || '48h',
-        images: typeof images === 'string' ? images : JSON.stringify(images || []),
-        isCustomizable: !!isCustomizable,
-        customFieldPlaceholder: customFieldPlaceholder || null,
-        active: active !== undefined ? !!active : true,
-        categoryId: parseInt(categoryId, 10),
-      },
-    });
+    const product = await prisma.product.create({ data });
 
     return NextResponse.json({ success: true, product });
   } catch (error) {
@@ -82,40 +105,16 @@ export async function PUT(req: Request) {
 
   try {
     const body = await req.json();
-    const {
-      id,
-      name,
-      slug,
-      description,
-      price,
-      stock,
-      estimatedDelivery,
-      images,
-      isCustomizable,
-      customFieldPlaceholder,
-      active,
-      categoryId,
-    } = body;
+    const id = parseInt(String(body?.id ?? ''), 10);
+    const data = readProductData(body ?? {});
 
-    if (!id || !name || !slug || !price || !categoryId) {
+    if (!id || !data) {
       return NextResponse.json({ error: 'Champs obligatoires manquants.' }, { status: 400 });
     }
 
     const product = await prisma.product.update({
-      where: { id: parseInt(id, 10) },
-      data: {
-        name,
-        slug,
-        description: description || '',
-        price: parseInt(price, 10),
-        stock: parseInt(stock, 10) || 0,
-        estimatedDelivery: estimatedDelivery || '48h',
-        images: typeof images === 'string' ? images : JSON.stringify(images || []),
-        isCustomizable: !!isCustomizable,
-        customFieldPlaceholder: customFieldPlaceholder || null,
-        active: active !== undefined ? !!active : true,
-        categoryId: parseInt(categoryId, 10),
-      },
+      where: { id },
+      data,
     });
 
     return NextResponse.json({ success: true, product });

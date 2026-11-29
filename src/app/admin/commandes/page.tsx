@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useAdminToast } from '@/app/admin/layout';
+import { UPLOAD_PATH } from '@/utils/catalogue';
 
 interface OrderItem {
   id: number;
@@ -13,6 +14,10 @@ interface OrderItem {
   quantity: number;
   price: number;
   customizationMessage: string | null;
+  color: string | null;
+  packagingName: string | null;
+  packagingPrice: number;
+  customerPhoto: string | null;
 }
 
 interface Order {
@@ -34,6 +39,9 @@ interface Order {
     discountValue: number;
   } | null;
   orderItems: OrderItem[];
+  transactionId: string | null;
+  invoiceNumber: string | null;
+  paidAt: string | null;
   createdAt: string;
 }
 
@@ -62,7 +70,7 @@ export default function AdminOrdersPage() {
       const res = await fetch('/api/admin/orders');
       if (res.ok) {
         const data = await res.json();
-        const freshOrders = data.orders || [];
+        const freshOrders: Order[] = data.orders || [];
         setOrders(freshOrders);
         
         // Apply initial filters
@@ -477,6 +485,23 @@ export default function AdminOrdersPage() {
                               <span className="text-secondary small">
                                 {item.quantity} × {item.price.toLocaleString('fr-FR')} FCFA
                               </span>
+                              {(item.color || item.packagingName) && (
+                                <div className="text-secondary small mt-1">
+                                  {item.color && (
+                                    <span className="me-3">
+                                      <i className="ti ti-palette me-1"></i>Couleur : <strong className="text-dark">{item.color}</strong>
+                                    </span>
+                                  )}
+                                  {item.packagingName && (
+                                    <span>
+                                      <i className="ti ti-gift me-1"></i>Emballage : <strong className="text-dark">{item.packagingName}</strong>
+                                      {item.packagingPrice > 0
+                                        ? ` (+${item.packagingPrice.toLocaleString('fr-FR')} FCFA / unité)`
+                                        : ' (gratuit)'}
+                                    </span>
+                                  )}
+                                </div>
+                              )}
                               {item.customizationMessage && (
                                 <div
                                   className="mt-1 p-2 bg-primary bg-opacity-10 text-primary rounded border border-primary border-opacity-10"
@@ -485,10 +510,28 @@ export default function AdminOrdersPage() {
                                   Personnalisation : &quot;{item.customizationMessage}&quot;
                                 </div>
                               )}
+                              {/* Photo jointe par le client (chemin vérifié avant affichage) */}
+                              {item.customerPhoto && UPLOAD_PATH.test(item.customerPhoto) && (
+                                <a
+                                  href={item.customerPhoto}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="d-inline-flex align-items-center gap-2 mt-1 text-primary small fw-semibold text-decoration-none"
+                                  title="Ouvrir la photo du client"
+                                >
+                                  <img
+                                    src={item.customerPhoto}
+                                    alt="Photo du client"
+                                    className="rounded border"
+                                    style={{ width: "40px", height: "40px", objectFit: "cover" }}
+                                  />
+                                  <span><i className="ti ti-photo me-1"></i>Photo du client</span>
+                                </a>
+                              )}
                             </div>
                           </div>
                           <span className="fw-bold text-dark" style={{ fontSize: "14px" }}>
-                            {(item.price * item.quantity).toLocaleString('fr-FR')} FCFA
+                            {((item.price + (item.packagingPrice || 0)) * item.quantity).toLocaleString('fr-FR')} FCFA
                           </span>
                         </div>
                       );
@@ -498,6 +541,22 @@ export default function AdminOrdersPage() {
 
                 {/* Total Invoice */}
                 <div className="border-top pt-3 space-y-1 text-end">
+                  {selectedOrder.invoiceNumber && (
+                    <div className="d-flex justify-content-end align-items-center gap-2 mb-2">
+                      <span className="text-secondary small">
+                        <i className="ti ti-file-invoice me-1"></i>Facture <strong className="text-dark">{selectedOrder.invoiceNumber}</strong>
+                      </span>
+                      <a
+                        href={`/api/factures/${encodeURIComponent(selectedOrder.orderNumber)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn btn-outline-primary btn-xs"
+                        style={{ padding: "4px 8px", fontSize: "12px" }}
+                      >
+                        <i className="ti ti-download me-1"></i> Facture PDF
+                      </a>
+                    </div>
+                  )}
                   {selectedOrder.promoCode && (
                     <div className="text-success small">
                       Code promo ({selectedOrder.promoCode.code}) : -
