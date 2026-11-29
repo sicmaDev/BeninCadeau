@@ -94,7 +94,7 @@ function Hero({ categories, products, totalProducts }: Props) {
             </Button>
           </form>
 
-          <div className="mt-4 flex animate-rise flex-wrap gap-2 [animation-delay:320ms]">
+          <div className="mt-4 hidden animate-rise flex-wrap gap-2 [animation-delay:320ms] sm:flex">
             {categories.slice(0, 4).map((cat) => (
               <button
                 key={cat.id}
@@ -106,7 +106,7 @@ function Hero({ categories, products, totalProducts }: Props) {
             ))}
           </div>
 
-          <div className="mt-8 flex animate-rise flex-wrap gap-x-8 gap-y-4 [animation-delay:400ms]">
+          <div className="mt-8 hidden animate-rise flex-wrap gap-x-8 gap-y-4 [animation-delay:400ms] sm:flex">
             {[
               { icon: Gift, value: `${totalProducts} cadeaux`, label: "en boutique" },
               { icon: Truck, value: "24h", label: "livraison Cotonou" },
