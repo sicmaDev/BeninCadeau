@@ -314,25 +314,29 @@ function BestSellers({ products }: { products: Product[] }) {
 
 function Budgets() {
   const { navigate } = useRouter();
-  const budgets: { label: string; params: Record<string, string> }[] = [
-    { label: "Moins de 10 000 F", params: { max: "10000" } },
-    { label: "10 000 – 25 000 F", params: { min: "10000", max: "25000" } },
-    { label: "25 000 – 50 000 F", params: { min: "25000", max: "50000" } },
-    { label: "Plus de 50 000 F", params: { min: "50000" } },
+  // Chaque carte a la même structure (mention + montant) pour garder des hauteurs égales.
+  const budgets: { hint: string; amount: string; params: Record<string, string> }[] = [
+    { hint: "Moins de", amount: "10 000 F", params: { max: "10000" } },
+    { hint: "Entre", amount: "10 et 25 000 F", params: { min: "10000", max: "25000" } },
+    { hint: "Entre", amount: "25 et 50 000 F", params: { min: "25000", max: "50000" } },
+    { hint: "Plus de", amount: "50 000 F", params: { min: "50000" } },
   ];
   return (
     <Container className="py-10 md:py-12">
       <SectionHeader title="Acheter par budget" description="Des idées pour toutes les bourses." />
       <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
         {budgets.map((b, i) => (
-          <Reveal key={b.label} index={i}>
+          <Reveal key={b.amount} index={i} className="h-full">
             <Tilt>
               <button
                 onClick={() => navigate("catalogue", b.params)}
-                className="group flex w-full items-center justify-between gap-2 rounded-xl border bg-card p-4 text-left transition-colors hover:border-primary hover:bg-secondary md:p-5"
+                className="group flex h-full min-h-[76px] w-full items-center justify-between gap-2 rounded-xl border bg-card p-4 text-left transition-colors hover:border-primary hover:bg-secondary md:p-5"
               >
-                <span className="text-sm font-semibold md:text-base">{b.label}</span>
-                <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
+                <span className="min-w-0">
+                  <span className="block text-xs text-muted-foreground">{b.hint}</span>
+                  <span className="block whitespace-nowrap text-sm font-bold sm:text-base">{b.amount}</span>
+                </span>
+                <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary max-[359px]:hidden" />
               </button>
             </Tilt>
           </Reveal>
