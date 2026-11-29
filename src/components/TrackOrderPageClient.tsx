@@ -19,7 +19,6 @@ import {
   PackageSearch,
   RefreshCw,
   Search,
-  ShieldCheck,
   Truck,
   User,
   XCircle,
@@ -199,18 +198,6 @@ export default function TrackOrderPageClient() {
                     </Button>
                   </div>
                 </form>
-
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {[
-                    { icon: ShieldCheck, label: "Aucune connexion requise" },
-                    { icon: Mail, label: "Numéro dans l'e-mail de confirmation" },
-                    { icon: Truck, label: "24h Cotonou · 48h Bénin" },
-                  ].map(({ icon: Icon, label }) => (
-                    <span key={label} className="inline-flex items-center gap-1.5 rounded-full border bg-muted/50 px-3 py-1 text-xs font-medium text-muted-foreground">
-                      <Icon className="size-3.5 text-primary" /> {label}
-                    </span>
-                  ))}
-                </div>
 
                 {error && (
                   <Alert variant="destructive" className="mt-5 max-w-xl">

@@ -397,13 +397,10 @@ function HowItWorks() {
         <SectionHeader className="justify-center text-center" title="Comment ça marche" description="Trois étapes, moins de deux minutes." />
         <div className="grid md:grid-cols-3 md:gap-24">
           {steps.map(({ icon: Icon, art, title, text }, i) => (
-            <Reveal key={title} index={i} className="relative">
+            <div key={title} className="relative">
+              <Reveal index={i} className={`md:mx-0 md:h-full ${i % 2 === 0 ? "mr-8" : "ml-8"}`}>
               <Tilt className="md:h-full">
-              <div
-                className={`relative overflow-hidden rounded-2xl border bg-card p-6 shadow-sm md:mx-0 md:h-full ${
-                  i % 2 === 0 ? "mr-8" : "ml-8"
-                }`}
-              >
+              <div className="relative h-full overflow-hidden rounded-2xl border bg-card p-6 shadow-sm">
                 <img
                   src={`/illustrations/${art}.svg`}
                   alt=""
@@ -423,13 +420,14 @@ function HowItWorks() {
                 </div>
               </div>
               </Tilt>
+              </Reveal>
               {i < steps.length - 1 && (
                 <>
                   <GapArrow down={i % 2 === 1} className="absolute -right-[92px] top-1/2 hidden -translate-y-1/2 md:block" />
                   <FlowArrow variant={i % 2 === 0 ? "center-right" : "center-left"} className="my-1 md:hidden" />
                 </>
               )}
-            </Reveal>
+            </div>
           ))}
         </div>
       </Container>
