@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { LogOut, CheckCircle2, Loader2, Package, ArrowRight, UserRound, Phone, MapPin, Search, Heart } from "lucide-react";
 import { Container, PageHeader } from "@/components/site";
 import AddressBook from "@/components/account/AddressBook";
+import MyReviews from "@/components/account/MyReviews";
 import Link from "next/link";
 import { Button } from "@/app/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/app/components/ui/card";
@@ -275,6 +276,8 @@ export default function AccountPage() {
               </form>
             </CardContent>
           </Card>
+
+          <MyReviews />
 
           <AddressBook defaultName={user.name} defaultPhone={user.phone} />
           </div>

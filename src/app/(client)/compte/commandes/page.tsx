@@ -27,7 +27,7 @@ import {
   CreditCard,
   XCircle,
   Sparkles,
-  Tag, FileText } from "lucide-react";
+  Tag, FileText, MessageSquareQuote } from "lucide-react";
 import { Container, PageHeader } from "@/components/site";
 import { Star, FlowLines } from "@/components/decor";
 import { Reveal, Tilt } from "@/components/motion";
@@ -865,6 +865,11 @@ export default function OrdersHistoryPage() {
                           </p>
                           <div className="flex flex-wrap items-center gap-2">
                             <CopyOrderNumberButton orderNumber={order.orderNumber} />
+                            {order.status === "LIVREE" && (
+                              <Button size="sm" variant="sun" asChild>
+                                <a href="/compte#avis"><MessageSquareQuote /> Donner mon avis</a>
+                              </Button>
+                            )}
                             {order.invoiceNumber && (
                               <Button size="sm" variant="outline" asChild>
                                 <a href={`/api/factures/${encodeURIComponent(order.orderNumber)}`} target="_blank" rel="noopener noreferrer">

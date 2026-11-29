@@ -16,10 +16,17 @@ export const metadata: Metadata = {
 
 export default async function OccasionsPage() {
   const products = await prisma.product.findMany({ where: { active: true }, select: { images: true, occasions: true } });
-  // Pour chaque occasion : nombre de produits et une photo d'illustration
+  // Pour chaque occasion : nombre de produits et une photo d'illustration,
+  // différente d'une carte à l'autre tant que c'est possible
+  const used = new Set<string>();
   const cards = OCCASIONS.map((o) => {
-    const matching = products.filter((p) => toStringList(p.occasions).includes(o.slug));
-    return { ...o, count: matching.length, image: toStringList(matching[0]?.images)[0] };
+    const images = products
+      .filter((p) => toStringList(p.occasions).includes(o.slug))
+      .map((p) => toStringList(p.images)[0])
+      .filter(Boolean);
+    const image = images.find((img) => !used.has(img)) ?? images[0];
+    if (image) used.add(image);
+    return { ...o, count: images.length, image };
   }).filter((o) => o.count > 0);
 
   return (

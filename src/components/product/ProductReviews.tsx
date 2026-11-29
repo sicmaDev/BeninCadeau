@@ -27,7 +27,7 @@ type Eligibility = {
 
 const dateFr = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
 
-function ReviewForm({ productId, initial, onDone }: { productId: string; initial: Eligibility["myReview"]; onDone: () => void }) {
+export function ReviewForm({ productId, initial, onDone }: { productId: string; initial: Eligibility["myReview"]; onDone: () => void }) {
   const [rating, setRating] = useState(initial?.rating || 0);
   const [comment, setComment] = useState(initial?.comment || "");
   const [photo, setPhoto] = useState(initial?.photo || "");

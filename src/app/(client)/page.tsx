@@ -1,7 +1,6 @@
 import { prisma } from "@/utils/db";
 import { toClientProducts } from "@/utils/products";
 import HomePageClient, { type Testimonial } from "@/components/HomePageClient";
-import { toStringList } from "@/utils/catalogue";
 
 export const dynamic = "force-dynamic";
 
@@ -52,7 +51,7 @@ export default async function Page() {
       rating: true,
       comment: true,
       user: { select: { name: true } },
-      product: { select: { name: true, slug: true, images: true } },
+      product: { select: { name: true, slug: true } },
     },
   });
   const testimonials: Testimonial[] = reviews.map((r) => {
@@ -64,7 +63,6 @@ export default async function Page() {
       author: last ? `${first} ${last[0]}.` : first,
       productName: r.product.name,
       productSlug: r.product.slug,
-      productImage: toStringList(r.product.images)[0],
     };
   });
 

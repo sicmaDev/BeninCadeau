@@ -45,7 +45,6 @@ export interface Testimonial {
   author: string;
   productName: string;
   productSlug: string;
-  productImage?: string;
 }
 
 interface Props {
@@ -323,45 +322,66 @@ function BestSellers({ products }: { products: Product[] }) {
   );
 }
 
-// Témoignages : avis clients validés dans l'admin (4 ou 5 étoiles).
-function Testimonials({ items }: { items: Testimonial[] }) {
-  const { navigate } = useRouter();
-  if (items.length === 0) return null;
+// Témoignages : avis clients validés dans l'admin (4 ou 5 étoiles), qui défilent en continu.
+// Ordinateur : deux lignes en sens opposés. Mobile : une seule ligne. Pause au survol.
+function TestimonialCard({ t }: { t: Testimonial }) {
   return (
-    <section className="py-10 md:py-14">
+    <figure className="relative flex w-[280px] shrink-0 flex-col rounded-2xl border bg-card p-5 shadow-sm sm:w-[340px]">
+      <span aria-hidden="true" className="absolute right-5 top-2 font-serif text-6xl leading-none text-sun/40">”</span>
+      <div className="flex gap-0.5">
+        {[1, 2, 3, 4, 5].map((n) => (
+          <Star key={n} className={cn("size-4", n <= t.rating ? "text-sun" : "text-muted-foreground/25")} />
+        ))}
+      </div>
+      <blockquote className="mt-3 line-clamp-4 flex-1 text-[15px] leading-relaxed text-foreground">{t.comment}</blockquote>
+      <figcaption className="mt-4 flex items-center gap-3 border-t pt-4">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary font-bold text-sun">{t.author.charAt(0)}</span>
+        <span className="min-w-0">
+          <span className="block truncate text-sm font-semibold">{t.author}</span>
+          <span className="block truncate text-xs text-muted-foreground">a offert : {t.productName}</span>
+        </span>
+      </figcaption>
+    </figure>
+  );
+}
+
+function MarqueeRow({ items, reverse = false, className }: { items: Testimonial[]; reverse?: boolean; className?: string }) {
+  // Une moitié doit couvrir tout l'écran (6 cartes minimum), puis la liste est doublée :
+  // l'animation glisse de la moitié, la boucle reste invisible
+  let base = items;
+  while (base.length < 6) base = [...base, ...items];
+  return (
+    <div className={cn("overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]", className)}>
+      <div
+        className={cn(
+          "flex w-max gap-4 py-2 hover:[animation-play-state:paused]",
+          reverse ? "animate-[marquee_46s_linear_infinite_reverse]" : "animate-[marquee_40s_linear_infinite]"
+        )}
+      >
+        {[...base, ...base].map((t, i) => (
+          <TestimonialCard key={`${t.id}-${i}`} t={t} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Testimonials({ items }: { items: Testimonial[] }) {
+  if (items.length === 0) return null;
+  // Deux moitiés pour les deux lignes (la même liste s'il y a peu d'avis)
+  const half = Math.ceil(items.length / 2);
+  const top = items.length >= 4 ? items.slice(0, half) : items;
+  const bottom = items.length >= 4 ? items.slice(half) : [...items].reverse();
+  return (
+    <section className="overflow-hidden py-10 md:py-14">
       <Container>
-        <SectionHeader title="Ils ont offert avec nous" description="Les avis de nos clients, après livraison." />
-        <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:-mx-6 sm:px-6 md:mx-0 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden">
-          {items.map((t, i) => (
-            <Reveal key={t.id} index={i} className="w-[84%] shrink-0 snap-start md:w-auto">
-              <Tilt className="h-full">
-                <figure className="relative flex h-full flex-col rounded-2xl border bg-card p-5 shadow-sm md:p-6">
-                  <span aria-hidden="true" className="absolute right-5 top-2 font-serif text-6xl leading-none text-sun/40">”</span>
-                  <div className="flex gap-0.5">
-                    {[1, 2, 3, 4, 5].map((n) => (
-                      <Star key={n} className={cn("size-4", n <= t.rating ? "text-sun" : "text-muted-foreground/25")} />
-                    ))}
-                  </div>
-                  <blockquote className="mt-3 line-clamp-5 flex-1 text-[15px] leading-relaxed text-foreground">{t.comment}</blockquote>
-                  <figcaption className="mt-4 flex items-center gap-3 border-t pt-4">
-                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary font-bold text-sun">{t.author.charAt(0)}</span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-semibold">{t.author}</span>
-                      <button
-                        onClick={() => navigate("product", { slug: t.productSlug })}
-                        className="block truncate text-xs text-muted-foreground hover:text-primary"
-                      >
-                        a offert : {t.productName}
-                      </button>
-                    </span>
-                    {t.productImage && <img src={t.productImage} alt="" loading="lazy" className="size-10 shrink-0 rounded-lg object-cover" />}
-                  </figcaption>
-                </figure>
-              </Tilt>
-            </Reveal>
-          ))}
-        </div>
+        <SectionHeader className="justify-center text-center" title="Ils ont offert avec nous" description="Les avis de nos clients, après livraison." />
       </Container>
+      <MarqueeRow items={items} className="md:hidden" />
+      <div className="hidden space-y-4 md:block">
+        <MarqueeRow items={top} />
+        <MarqueeRow items={bottom} reverse />
+      </div>
     </section>
   );
 }
