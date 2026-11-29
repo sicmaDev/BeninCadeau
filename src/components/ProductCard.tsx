@@ -1,6 +1,7 @@
 "use client";
 
-import { Plus, PenLine, Truck } from "lucide-react";
+import { Plus, PenLine, Truck, Star } from "lucide-react";
+import WishlistButton from "./product/WishlistButton";
 import type { Product } from "../lib/context";
 import { useRouter, useCart } from "../lib/context";
 import { Tilt } from "./motion";
@@ -35,18 +36,19 @@ export default function ProductCard({ product }: Props) {
       <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
 
       <div className="absolute inset-x-2.5 top-2.5 flex items-start justify-between gap-2 sm:inset-x-3 sm:top-3">
-        {product.isPersonalizable ? (
-          <span className="flex items-center gap-1 rounded-full bg-white/90 px-2 py-1 text-[11px] font-semibold text-primary backdrop-blur">
-            <PenLine className="size-3" /> <span className="max-sm:hidden">Personnalisable</span>
-          </span>
-        ) : (
-          <span />
-        )}
-        {(soldOut || lowStock) && (
-          <span className={`rounded-full px-2 py-1 text-[11px] font-semibold text-white ${soldOut ? "bg-black/70" : "bg-ribbon"}`}>
-            {soldOut ? "Épuisé" : `Plus que ${product.stock}`}
-          </span>
-        )}
+        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+          {product.isPersonalizable && (
+            <span className="flex items-center gap-1 rounded-full bg-white/90 px-2 py-1 text-[11px] font-semibold text-primary backdrop-blur">
+              <PenLine className="size-3" /> <span className="max-sm:hidden">Personnalisable</span>
+            </span>
+          )}
+          {(soldOut || lowStock) && (
+            <span className={`rounded-full px-2 py-1 text-[11px] font-semibold text-white ${soldOut ? "bg-black/70" : "bg-ribbon"}`}>
+              {soldOut ? "Épuisé" : `Plus que ${product.stock}`}
+            </span>
+          )}
+        </div>
+        <WishlistButton product={product} className="shrink-0" />
       </div>
 
       <div className="absolute inset-x-0 bottom-0 p-3 text-white sm:p-4">
@@ -60,6 +62,12 @@ export default function ProductCard({ product }: Props) {
         </h3>
         <p className="mt-1 flex items-center gap-1 text-[11px] text-white/70 sm:text-xs">
           <Truck className="size-3.5" /> {product.deliveryDays}
+          {product.rating && (
+            <span className="ml-auto flex items-center gap-0.5 font-semibold text-white">
+              <Star className="size-3.5 fill-sun text-sun" /> {product.rating.average.toFixed(1)}
+              <span className="font-normal text-white/60">({product.rating.count})</span>
+            </span>
+          )}
         </p>
         <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-white/20 pt-2.5">
           <div className="min-w-0">

@@ -1,6 +1,7 @@
 "use client";
 
 import { AppProvider } from "@/lib/context";
+import { WishlistProvider } from "@/lib/wishlist";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import MobileBottomNav from "@/components/MobileBottomNav";
@@ -28,6 +29,7 @@ export default function ClientLayout({
       </div>
     }>
       <AppProvider>
+        <WishlistProvider>
         <PwaRegister />
         <NavigationLoader />
         <div className="relative isolate flex min-h-screen flex-col bg-background font-body text-foreground">
@@ -54,6 +56,7 @@ export default function ClientLayout({
             }}
           />
         </div>
+        </WishlistProvider>
       </AppProvider>
     </Suspense>
   );
