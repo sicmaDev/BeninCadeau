@@ -12,7 +12,9 @@ export default function WishlistButton({ product, className }: { product: Produc
   return (
     <button
       type="button"
+      onPointerDown={(e) => e.stopPropagation()}
       onClick={(e) => {
+        e.preventDefault();
         e.stopPropagation();
         toggle(product);
       }}

@@ -867,7 +867,7 @@ export default function OrdersHistoryPage() {
                             <CopyOrderNumberButton orderNumber={order.orderNumber} />
                             {order.status === "LIVREE" && (
                               <Button size="sm" variant="sun" asChild>
-                                <a href="/compte#avis"><MessageSquareQuote /> Donner mon avis</a>
+                                <a href="/compte?tab=avis"><MessageSquareQuote /> Donner mon avis</a>
                               </Button>
                             )}
                             {order.invoiceNumber && (

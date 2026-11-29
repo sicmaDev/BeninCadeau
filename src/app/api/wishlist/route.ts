@@ -29,13 +29,14 @@ export async function POST(req: Request) {
     .map(Number)
     .filter((n: number) => Number.isInteger(n) && n > 0)
     .slice(0, 100);
-  if (!ids.length) return NextResponse.json({ error: 'Produit invalide.' }, { status: 400 });
-
-  const existing = await prisma.product.findMany({ where: { id: { in: ids }, active: true }, select: { id: true } });
-  await prisma.wishlistItem.createMany({
-    data: existing.map((p) => ({ userId: user.id, productId: p.id })),
-    skipDuplicates: true,
-  });
+  // Liste vide : simple lecture des favoris du compte (synchronisation à la connexion)
+  if (ids.length) {
+    const existing = await prisma.product.findMany({ where: { id: { in: ids }, active: true }, select: { id: true } });
+    await prisma.wishlistItem.createMany({
+      data: existing.map((p) => ({ userId: user.id, productId: p.id })),
+      skipDuplicates: true,
+    });
+  }
   const all = await prisma.wishlistItem.findMany({ where: { userId: user.id }, select: { productId: true } });
   return NextResponse.json({ productIds: all.map((w) => w.productId.toString()) });
 }

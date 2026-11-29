@@ -10,6 +10,7 @@ const KEY = "bc_wishlist";
 
 interface WishlistValue {
   ids: Set<string>;
+  ready: boolean; // favoris chargés (compte ou navigateur)
   count: number;
   has: (productId: string) => boolean;
   toggle: (product: Product) => void;
@@ -35,12 +36,14 @@ function writeLocal(ids: Set<string>) {
 export function WishlistProvider({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
   const [ids, setIds] = useState<Set<string>>(new Set());
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     if (loading) return;
     const local = readLocal();
     if (!user) {
       setIds(new Set(local));
+      setReady(true);
       return;
     }
     // Connexion : on envoie les favoris de ce navigateur, le serveur renvoie la liste complète
@@ -58,7 +61,8 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
           } catch {}
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setReady(true));
   }, [user, loading]);
 
   const toggle = useCallback(
@@ -94,7 +98,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
   );
 
   return (
-    <WishlistContext.Provider value={{ ids, count: ids.size, has: (id) => ids.has(id), toggle }}>
+    <WishlistContext.Provider value={{ ids, ready, count: ids.size, has: (id) => ids.has(id), toggle }}>
       {children}
     </WishlistContext.Provider>
   );

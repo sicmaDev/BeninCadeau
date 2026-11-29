@@ -35,7 +35,8 @@ export default function ProductCard({ product }: Props) {
       />
       <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
 
-      <div className="absolute inset-x-2.5 top-2.5 flex items-start justify-between gap-2 sm:inset-x-3 sm:top-3">
+      {/* translateZ : avec l'effet 3D, les boutons doivent rester « au-dessus » de la carte pour recevoir le clic */}
+      <div className="absolute inset-x-2.5 top-2.5 z-10 flex items-start justify-between gap-2 [transform:translateZ(30px)] sm:inset-x-3 sm:top-3">
         <div className="flex min-w-0 flex-wrap items-center gap-1.5">
           {product.isPersonalizable && (
             <span className="flex items-center gap-1 rounded-full bg-white/90 px-2 py-1 text-[11px] font-semibold text-primary backdrop-blur">
@@ -51,7 +52,7 @@ export default function ProductCard({ product }: Props) {
         <WishlistButton product={product} className="shrink-0" />
       </div>
 
-      <div className="absolute inset-x-0 bottom-0 p-3 text-white sm:p-4">
+      <div className="absolute inset-x-0 bottom-0 z-10 p-3 text-white [transform:translateZ(30px)] sm:p-4">
         {product.categoryName && (
           <p className="mb-0.5 truncate text-[10px] font-semibold uppercase tracking-wider text-sun sm:text-[11px]">
             {product.categoryName}
