@@ -33,7 +33,9 @@ export default function ProductCard({ product }: Props) {
         loading="lazy"
         className="absolute inset-0 size-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+      {/* Voile bleu (comme Big Soin) : très foncé en bas, plus léger au milieu, un peu foncé en haut,
+          pour que la catégorie et le nom restent lisibles même sur une photo très claire */}
+      <div className="absolute inset-0 bg-[linear-gradient(to_top,rgb(10_18_60/0.95)_0%,rgb(26_43_109/0.72)_45%,rgb(26_43_109/0.2)_75%,rgb(26_43_109/0.4)_100%)]" />
 
       {/* translateZ : avec l'effet 3D, les boutons doivent rester « au-dessus » de la carte pour recevoir le clic */}
       <div className="absolute inset-x-2.5 top-2.5 z-10 flex items-start justify-between gap-2 [transform:translateZ(30px)] sm:inset-x-3 sm:top-3">
