@@ -346,16 +346,26 @@ function TestimonialCard({ t }: { t: Testimonial }) {
 }
 
 function MarqueeRow({ items, reverse = false, className }: { items: Testimonial[]; reverse?: boolean; className?: string }) {
+  // Pause pendant le survol (souris) ou tant que le doigt est posé (téléphone), pour lire l'avis
+  const [paused, setPaused] = useState(false);
   // Une moitié doit couvrir tout l'écran (6 cartes minimum), puis la liste est doublée :
   // l'animation glisse de la moitié, la boucle reste invisible
   let base = items;
   while (base.length < 6) base = [...base, ...items];
   return (
-    <div className={cn("overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]", className)}>
+    <div
+      className={cn("overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]", className)}
+      onPointerEnter={(e) => e.pointerType === "mouse" && setPaused(true)}
+      onPointerLeave={(e) => e.pointerType === "mouse" && setPaused(false)}
+      onTouchStart={() => setPaused(true)}
+      onTouchEnd={() => setPaused(false)}
+      onTouchCancel={() => setPaused(false)}
+    >
       <div
         className={cn(
-          "flex w-max gap-4 py-2 hover:[animation-play-state:paused]",
-          reverse ? "animate-[marquee_46s_linear_infinite_reverse]" : "animate-[marquee_40s_linear_infinite]"
+          "flex w-max gap-4 py-2",
+          reverse ? "animate-[marquee_46s_linear_infinite_reverse]" : "animate-[marquee_40s_linear_infinite]",
+          paused && "[animation-play-state:paused]"
         )}
       >
         {[...base, ...base].map((t, i) => (
