@@ -155,15 +155,30 @@ export default function InstallAppButton({ variant = "pill" }: { variant?: "pill
 
 const DISMISS_KEY = "bc_pwa_prompt_dismissed";
 
-// Invitation flottante à installer l'appli : une fenêtre à la première visite,
-// puis un bouton rond discret une fois la fenêtre fermée.
-export function FloatingInstall() {
-  const { canInstall, isIos, install } = usePwaInstall();
-  const pathname = usePathname() || "";
-  const [mode, setMode] = useState<"hidden" | "card" | "button">("hidden");
-  const [showIos, setShowIos] = useState(false);
+// Petite icône « téléphone + flèche » du bouton flottant (comme sur Big Soin).
+function PhoneDownload({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+      <rect x="5" y="2" width="14" height="20" rx="2" />
+      <path d="M12 18h.01" />
+      <path d="m9 10 3 3 3-3" />
+      <path d="M12 6v7" />
+    </svg>
+  );
+}
 
-  // La fenêtre d'installation attend que le choix des cookies soit fait, pour ne pas empiler deux fenêtres.
+// Invitation à installer l'appli, sur le modèle de Big Soin :
+// - première visite : une fenêtre blanche en bas à droite (titre, phrase, bouton « Installer », croix) ;
+// - une fois fermée : un petit bouton rond flottant, juste au-dessus du bouton WhatsApp, qui la rouvre ;
+// - si le navigateur ne sait pas installer directement (iPhone, Firefox…) : une bulle explique comment faire.
+export function FloatingInstall() {
+  const { installed, canInstall, install } = usePwaInstall();
+  const pathname = usePathname() || "";
+  const [mode, setMode] = useState<"hidden" | "popup" | "button">("hidden");
+  const [tip, setTip] = useState<"ios" | "other" | null>(null);
+  const [ua, setUa] = useState({ ios: false, firefox: false });
+
+  // La fenêtre attend que le choix des cookies soit fait, pour ne pas empiler deux fenêtres.
   const [consentDone, setConsentDone] = useState(false);
   useEffect(() => {
     const check = () => setConsentDone(getConsent() !== null);
@@ -173,7 +188,12 @@ export function FloatingInstall() {
   }, []);
 
   useEffect(() => {
-    if (!canInstall || !consentDone) {
+    const u = navigator.userAgent.toLowerCase();
+    setUa({ ios: /iphone|ipad|ipod/.test(u), firefox: u.includes("firefox") || u.includes("fxios") });
+  }, []);
+
+  useEffect(() => {
+    if (installed || !consentDone) {
       setMode("hidden");
       return;
     }
@@ -185,71 +205,100 @@ export function FloatingInstall() {
       setMode("button");
       return;
     }
-    const t = setTimeout(() => setMode("card"), 1500);
+    const t = setTimeout(() => setMode("popup"), 800);
     return () => clearTimeout(t);
-  }, [canInstall, consentDone]);
+  }, [installed, consentDone]);
 
   if (mode === "hidden" || pathname === "/connexion") return null;
 
-  // Sur mobile, ces pages ont déjà une barre d'action en bas.
+  // Sur mobile, ces pages n'ont pas de bouton WhatsApp : le bouton rond y est masqué aussi.
   const hideOnMobile = ["/produit/", "/panier", "/commander"].some((p) => pathname.startsWith(p));
 
   const dismiss = () => {
     try {
       localStorage.setItem(DISMISS_KEY, "1");
     } catch {}
+    setTip(null);
     setMode("button");
   };
 
   const run = async () => {
-    if (isIos) {
-      setShowIos(true);
+    // Installation directe quand le navigateur la propose, sinon explication
+    if (canInstall && !ua.ios) {
+      const ok = await install();
+      if (ok) setMode("hidden");
       return;
     }
-    await install();
+    setTip(ua.ios ? "ios" : "other");
   };
 
   return (
     <>
-      {mode === "card" ? (
+      {mode === "popup" && (
         <div
-          role="dialog"
-          aria-label="Installer l'application"
-          className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+76px)] z-[60] rounded-2xl border bg-card p-4 shadow-2xl sm:inset-x-auto sm:left-4 sm:w-[380px] lg:bottom-6 lg:left-6"
+          role="region"
+          aria-label="Installation de l'application"
+          className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+80px)] z-[60] animate-pop rounded-2xl border bg-card px-5 py-4 shadow-2xl sm:inset-x-auto sm:right-4 sm:w-[430px] lg:bottom-6 lg:right-6"
         >
-          <button onClick={dismiss} className="absolute right-3 top-3 grid size-7 place-items-center rounded-full text-muted-foreground hover:bg-muted" aria-label="Fermer">
+          <button
+            onClick={dismiss}
+            className="absolute right-2.5 top-2.5 grid size-6 place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground"
+            aria-label="Fermer"
+          >
             <X className="size-4" />
           </button>
-          <div className="flex items-start gap-3 pr-6">
-            <img src="/icon-192.png" alt="" className="size-14 shrink-0 rounded-2xl shadow-md" />
-            <div>
-              <p className="font-semibold">Installez l'appli Bénin Cadeau</p>
-              <p className="mt-0.5 text-sm text-muted-foreground">
-                Accès en un geste depuis votre écran d'accueil, sans passer par un store.
-              </p>
+          <div className="flex items-center justify-between gap-3 pr-4">
+            <div className="min-w-0">
+              <p className="truncate text-[15px] font-bold leading-tight">Installer Bénin Cadeau</p>
+              <p className="mt-1 text-[13px] leading-snug text-muted-foreground">Accédez rapidement depuis votre écran d&apos;accueil</p>
             </div>
-          </div>
-          <div className="mt-4 flex gap-2">
-            <Button variant="outline" className="flex-1" onClick={dismiss}>Plus tard</Button>
-            <Button variant="sun" className="flex-1" onClick={run}>
-              <Download /> Installer
-            </Button>
+            <button
+              onClick={run}
+              className="shrink-0 rounded-full bg-primary px-5 py-2 text-[13.5px] font-semibold text-primary-foreground shadow-md transition-transform hover:scale-[1.03] active:scale-95"
+            >
+              Installer
+            </button>
           </div>
         </div>
-      ) : (
+      )}
+
+      {mode === "button" && (
         <button
-          onClick={run}
-          className={`group fixed bottom-[calc(env(safe-area-inset-bottom)+80px)] left-4 z-40 flex h-13 items-center gap-2 rounded-full bg-sun pl-3.5 pr-3.5 text-ink shadow-xl transition-all hover:pr-5 lg:bottom-6 lg:left-6 ${hideOnMobile ? "max-lg:hidden" : ""}`}
+          onClick={() => setMode("popup")}
           aria-label="Installer l'application"
+          title="Installer l'application"
+          className={`fixed bottom-[calc(env(safe-area-inset-bottom)+144px)] right-[21px] z-40 grid size-[42px] animate-pop place-items-center rounded-full bg-sun text-ink shadow-[0_4px_14px_rgba(0,0,0,0.25)] transition-transform hover:scale-110 lg:bottom-[92px] lg:right-[31px] ${hideOnMobile ? "max-lg:hidden" : ""}`}
         >
-          <span className="absolute inset-0 -z-10 animate-ping rounded-full bg-sun/40 [animation-duration:2.5s]" />
-          <Download className="size-5" />
-          <span className="max-w-0 overflow-hidden whitespace-nowrap text-sm font-semibold transition-all duration-300 group-hover:max-w-40">
-            Installer l'appli
-          </span>
+          <PhoneDownload className="size-[21px]" />
         </button>
       )}
-      {showIos && <IosSheet onClose={() => setShowIos(false)} />}
+
+      {tip && (
+        <div className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+176px)] z-[61] animate-pop rounded-xl bg-ink p-4 text-xs leading-relaxed text-white shadow-2xl sm:inset-x-auto sm:right-4 sm:w-[340px] lg:bottom-32 lg:right-6">
+          <div className="mb-1 flex items-start justify-between gap-2">
+            <span className="font-bold">Installation de l&apos;application</span>
+            <button onClick={() => setTip(null)} className="text-white/60 hover:text-white" aria-label="Fermer l'explication">
+              <X className="size-4" />
+            </button>
+          </div>
+          {tip === "ios" ? (
+            <p className="text-white/75">
+              Dans Safari, touchez <b className="text-white">Partager</b> <Share className="inline size-3.5" />, puis choisissez{" "}
+              <b className="text-white">« Sur l&apos;écran d&apos;accueil »</b> <SquarePlus className="inline size-3.5" />.
+            </p>
+          ) : ua.firefox ? (
+            <p className="text-white/75">
+              Ouvrez le menu du navigateur, puis choisissez <b className="text-white">« Installer »</b> ou{" "}
+              <b className="text-white">« Ajouter à l&apos;écran d&apos;accueil »</b>.
+            </p>
+          ) : (
+            <p className="text-white/75">
+              Ouvrez le menu du navigateur <b className="text-white">⋮</b>, puis choisissez{" "}
+              <b className="text-white">« Installer l&apos;application »</b> ou <b className="text-white">« Ajouter à l&apos;écran d&apos;accueil »</b>.
+            </p>
+          )}
+        </div>
+      )}
     </>
   );
 }
