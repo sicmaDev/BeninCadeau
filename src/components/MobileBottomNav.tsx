@@ -1,6 +1,6 @@
 "use client";
 
-import { House, LayoutGrid, ShoppingBag, Package, PackageSearch } from "lucide-react";
+import { House, LayoutGrid, ShoppingCart, Package, PackageSearch } from "lucide-react";
 import { useRouter, useCart, type PageName } from "../lib/context";
 import { cn } from "@/app/components/ui/utils";
 
@@ -59,7 +59,7 @@ export default function MobileBottomNav() {
             className="relative flex h-full w-full items-center justify-center"
           >
             <span className="absolute left-1/2 top-0 grid size-[52px] -translate-x-1/2 -translate-y-[38%] place-items-center rounded-full bg-sun text-ink ring-[3px] ring-white transition-transform active:scale-95">
-              <ShoppingBag className="size-6" strokeWidth={2.2} />
+              <ShoppingCart className="size-6" strokeWidth={2.2} />
               {cartCount > 0 && (
                 <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-ribbon px-1 text-[10px] font-bold leading-none text-white ring-2 ring-sun">
                   {cartCount > 9 ? "9+" : cartCount}

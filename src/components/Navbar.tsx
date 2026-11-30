@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Search, ShoppingBag, User, Truck, Phone, LogOut, Package, X, Heart } from "lucide-react";
+import { Search, ShoppingCart, User, Truck, Phone, LogOut, Package, X, Heart } from "lucide-react";
 import { useRouter, useCart, useAuth, type PageName } from "../lib/context";
 import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
@@ -151,7 +151,7 @@ export default function Navbar() {
             )}
             aria-label={`Panier, ${cartCount} article${cartCount > 1 ? "s" : ""}`}
           >
-            <ShoppingBag className="size-5" />
+            <ShoppingCart className="size-5" />
             {cartCount > 0 && (
               <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 animate-pop place-items-center rounded-full bg-sun px-1 text-[11px] font-bold text-ink ring-2 ring-background">
                 {cartCount > 99 ? "99+" : cartCount}
