@@ -19,7 +19,17 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetFooter
 import { OCCASIONS, RECIPIENTS } from "@/utils/catalogue";
 import { cn } from "@/app/components/ui/utils";
 
-const PAGE_SIZE = 12;
+// Produits par page : 9 sur mobile (grille de 2), 12 à partir de la tablette (4 rangées de 3)
+const PAGE_SIZE_MOBILE = 9;
+const PAGE_SIZE_DESKTOP = 12;
+
+// Numéros affichés : premières, dernières et voisines de la page courante, « … » entre les deux
+function pageList(current: number, total: number): (number | "…")[] {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  const pages = new Set([1, 2, total - 1, total, current - 1, current, current + 1]);
+  const list = [...pages].filter((n) => n >= 1 && n <= total).sort((a, b) => a - b);
+  return list.flatMap((n, i) => (i > 0 && n - list[i - 1] > 1 ? (["…", n] as const) : [n]));
+}
 
 const sortOptions = [
   { value: "default", label: "Nouveautés" },
@@ -60,6 +70,16 @@ export default function CataloguePageClient({ categories, products }: Props) {
   const [recipient, setRecipient] = useState(params.pour || "all");
   const [sortBy, setSortBy] = useState("default");
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(PAGE_SIZE_DESKTOP);
+
+  // La taille de page suit la largeur de l'écran
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)");
+    const apply = () => setPageSize(mq.matches ? PAGE_SIZE_DESKTOP : PAGE_SIZE_MOBILE);
+    apply();
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, []);
   const topRef = useRef<HTMLDivElement | null>(null);
   const firstRender = useRef(true);
 
@@ -79,9 +99,13 @@ export default function CataloguePageClient({ categories, products }: Props) {
       firstRender.current = false;
       return;
     }
-    if (topRef.current) {
-      window.scrollTo({ top: topRef.current.getBoundingClientRect().top + window.scrollY - 120, behavior: "smooth" });
-    }
+    // Après l'affichage de la nouvelle page (plus courte, peut-être) : retour en haut de la liste
+    const frame = requestAnimationFrame(() => {
+      if (topRef.current) {
+        window.scrollTo({ top: topRef.current.getBoundingClientRect().top + window.scrollY - 120, behavior: "smooth" });
+      }
+    });
+    return () => cancelAnimationFrame(frame);
   }, [page]);
 
   const active = useMemo(() => products.filter((p) => p.isActive), [products]);
@@ -119,8 +143,9 @@ export default function CataloguePageClient({ categories, products }: Props) {
     }
   }, [active, search, category, budget, personalOnly, occasion, recipient, sortBy]);
 
-  const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
-  const paginated = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const currentPage = Math.min(page, totalPages);
+  const paginated = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize);
   const activeCat = categories.find((c) => c.slug === category);
   const activeFilters =
     (category !== "all" ? 1 : 0) + (budget !== "all" ? 1 : 0) + (personalOnly ? 1 : 0) + (occasion !== "all" ? 1 : 0) + (recipient !== "all" ? 1 : 0);
@@ -317,19 +342,35 @@ export default function CataloguePageClient({ categories, products }: Props) {
             )}
 
             {totalPages > 1 && (
-              <nav className="mt-8 flex items-center justify-center gap-1" aria-label="Pagination">
-                <Button variant="outline" size="icon" disabled={page === 1} onClick={() => setPage((p) => p - 1)} aria-label="Page précédente">
-                  <ChevronLeft />
-                </Button>
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
-                  <Button key={n} variant={n === page ? "default" : "ghost"} size="icon" onClick={() => setPage(n)}>
-                    {n}
+              <div className="mt-8 flex flex-col items-center gap-3">
+                <nav className="flex items-center justify-center gap-1" aria-label="Pagination">
+                  <Button variant="outline" size="icon" className="rounded-full" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)} aria-label="Page précédente">
+                    <ChevronLeft />
                   </Button>
-                ))}
-                <Button variant="outline" size="icon" disabled={page === totalPages} onClick={() => setPage((p) => p + 1)} aria-label="Page suivante">
-                  <ChevronRight />
-                </Button>
-              </nav>
+                  {pageList(currentPage, totalPages).map((n, i) =>
+                    n === "…" ? (
+                      <span key={`gap-${i}`} className="w-6 text-center text-muted-foreground">…</span>
+                    ) : (
+                      <Button
+                        key={n}
+                        variant={n === currentPage ? "default" : "ghost"}
+                        size="icon"
+                        className="rounded-full"
+                        onClick={() => setPage(n)}
+                        aria-current={n === currentPage ? "page" : undefined}
+                      >
+                        {n}
+                      </Button>
+                    )
+                  )}
+                  <Button variant="outline" size="icon" className="rounded-full" disabled={currentPage === totalPages} onClick={() => setPage(currentPage + 1)} aria-label="Page suivante">
+                    <ChevronRight />
+                  </Button>
+                </nav>
+                <p className="text-xs text-muted-foreground">
+                  Produits {(currentPage - 1) * pageSize + 1} à {Math.min(currentPage * pageSize, filtered.length)} sur {filtered.length}
+                </p>
+              </div>
             )}
           </div>
         </div>
