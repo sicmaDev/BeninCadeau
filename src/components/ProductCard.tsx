@@ -55,11 +55,6 @@ export default function ProductCard({ product }: Props) {
       </div>
 
       <div className="absolute inset-x-0 bottom-0 z-10 p-3 text-white [text-shadow:0_1px_4px_rgb(10_18_60/0.85)] [transform:translateZ(30px)] sm:p-4">
-        {product.categoryName && (
-          <p className="mb-0.5 truncate text-[10px] font-semibold uppercase tracking-wider text-sun sm:text-[11px]">
-            {product.categoryName}
-          </p>
-        )}
         <h3 className="line-clamp-2 text-ellipsis text-sm font-semibold leading-snug sm:text-base" title={product.name}>
           {product.name}
         </h3>
