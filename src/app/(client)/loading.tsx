@@ -1,13 +1,13 @@
+// Chargement d'une page : les mêmes trois points que lors de la navigation.
 export default function Loading() {
   return (
     <div className="flex min-h-[50vh] items-center justify-center px-4" role="status" aria-live="polite">
-      <div className="flex flex-col items-center gap-3">
-        <div className="relative grid size-14 place-items-center">
-          <div className="absolute inset-0 animate-spin rounded-full border-2 border-primary/20 border-t-primary" />
-          <img src="/1-19.png" alt="" className="size-7 object-contain" />
-        </div>
-        <p className="text-sm text-muted-foreground">Chargement...</p>
-      </div>
+      <span className="flex items-center gap-1.5" aria-hidden="true">
+        <i className="size-2.5 animate-dot rounded-full bg-primary" />
+        <i className="size-2.5 animate-dot rounded-full bg-sun [animation-delay:150ms]" />
+        <i className="size-2.5 animate-dot rounded-full bg-primary [animation-delay:300ms]" />
+      </span>
+      <span className="sr-only">Chargement…</span>
     </div>
   );
 }
