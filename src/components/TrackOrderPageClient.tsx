@@ -152,8 +152,8 @@ export default function TrackOrderPageClient() {
         <Container className="relative">
           <Reveal>
             <div className="relative isolate grid items-center gap-8 overflow-hidden rounded-3xl border bg-card p-6 shadow-2xl md:p-10 lg:grid-cols-[1.25fr_1fr] lg:gap-6">
-              <div className="absolute -left-24 -top-24 -z-10 size-72 rounded-full bg-sun/15 blur-3xl" />
-              <div className="absolute -bottom-24 right-1/3 -z-10 size-72 rounded-full bg-primary/[0.07] blur-3xl" />
+              <div className="absolute -left-24 -top-24 -z-10 size-72 rounded-full bg-[radial-gradient(closest-side,rgb(247_190_20/0.15)_35%,transparent)]" />
+              <div className="absolute -bottom-24 right-1/3 -z-10 size-72 rounded-full bg-[radial-gradient(closest-side,rgb(26_43_109/0.07)_35%,transparent)]" />
 
               <div>
                 <span className="inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-primary">
@@ -247,7 +247,7 @@ export default function TrackOrderPageClient() {
               )}
             >
               {!isDelivered && <FlowLines className="-z-10" />}
-              <div className={cn("absolute -right-20 -top-20 -z-10 size-64 rounded-full blur-3xl", isDelivered ? "bg-white/40" : "bg-sun/25")} />
+              <div className={cn("absolute -right-20 -top-20 -z-10 size-64 rounded-full", isDelivered ? "bg-[radial-gradient(closest-side,rgb(255_255_255/0.4)_35%,transparent)]" : "bg-[radial-gradient(closest-side,rgb(247_190_20/0.25)_35%,transparent)]")} />
               <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-4">
                   <span
@@ -544,7 +544,7 @@ export default function TrackOrderPageClient() {
             <Tilt>
               <div className="relative isolate h-full min-h-64 overflow-hidden rounded-3xl bg-primary p-6 text-primary-foreground shadow-sm md:p-8">
                 <FlowLines className="-z-10" />
-                <div className="absolute -right-20 -top-20 -z-10 size-64 rounded-full bg-sun/20 blur-3xl" />
+                <div className="absolute -right-20 -top-20 -z-10 size-64 rounded-full bg-[radial-gradient(closest-side,rgb(247_190_20/0.2)_35%,transparent)]" />
                 <img
                   src="/illustrations/team-work.svg"
                   alt=""

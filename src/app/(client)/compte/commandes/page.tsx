@@ -659,7 +659,7 @@ export default function OrdersHistoryPage() {
               {/* Commande sans compte */}
               <div className="relative isolate overflow-hidden rounded-3xl bg-primary p-5 text-primary-foreground shadow-xl sm:p-6">
                 <FlowLines className="-z-10" />
-                <div className="absolute -right-16 -top-16 -z-10 size-48 rounded-full bg-sun/30 blur-2xl" />
+                <div className="absolute -right-16 -top-16 -z-10 size-48 rounded-full bg-[radial-gradient(closest-side,rgb(247_190_20/0.3)_35%,transparent)]" />
                 <div className="flex items-start gap-4">
                   <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-sun text-ink shadow-md">
                     <KeyRound className="size-5" />

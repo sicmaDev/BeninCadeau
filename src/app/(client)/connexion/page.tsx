@@ -144,8 +144,8 @@ export default function ConnexionPage() {
       <aside className="relative isolate hidden overflow-hidden bg-primary text-primary-foreground lg:flex lg:flex-col">
         <FlowLines className="-z-10" />
         <Dots className="-z-10" />
-        <div className="absolute -right-32 -top-32 -z-10 size-[520px] rounded-full bg-sun/25 blur-3xl" />
-        <div className="absolute -bottom-40 -left-32 -z-10 size-[460px] rounded-full bg-royal/70 blur-3xl" />
+        <div className="absolute -right-32 -top-32 -z-10 size-[520px] rounded-full bg-[radial-gradient(closest-side,rgb(247_190_20/0.25)_35%,transparent)]" />
+        <div className="absolute -bottom-40 -left-32 -z-10 size-[460px] rounded-full bg-[radial-gradient(closest-side,rgb(39_51_168/0.7)_35%,transparent)]" />
         <Star className="absolute left-[12%] top-[22%] size-5 text-sun/70" />
         <Star className="absolute right-[14%] top-[14%] size-4 text-white/40" />
         <Star className="absolute bottom-[30%] right-[8%] size-6 text-sun/60" />
@@ -206,8 +206,8 @@ export default function ConnexionPage() {
       {/* ── Formulaire ── */}
       <main className="relative isolate flex flex-col overflow-hidden">
         {/* Décor léger */}
-        <div aria-hidden="true" className="pointer-events-none absolute -right-32 top-1/3 -z-10 size-96 rounded-full bg-sun/15 blur-3xl" />
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -left-24 -z-10 size-80 rounded-full bg-primary/[0.07] blur-3xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute -right-32 top-1/3 -z-10 size-96 rounded-full bg-[radial-gradient(closest-side,rgb(247_190_20/0.15)_35%,transparent)]" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -left-24 -z-10 size-80 rounded-full bg-[radial-gradient(closest-side,rgb(26_43_109/0.07)_35%,transparent)]" />
         <svg viewBox="0 0 800 900" preserveAspectRatio="none" aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 size-full">
           <path d="M-20 760 C 180 640, 360 860, 560 720 S 760 560, 820 620" fill="none" strokeWidth="2" className="stroke-sun/30" />
           <path d="M-20 160 C 160 80, 340 260, 520 160 S 740 40, 820 100" fill="none" strokeWidth="1.5" strokeDasharray="6 10" className="stroke-primary/10" />
@@ -217,7 +217,7 @@ export default function ConnexionPage() {
         <div className="relative isolate overflow-hidden rounded-b-[2rem] bg-primary px-4 pb-6 pt-4 text-primary-foreground lg:hidden">
           <FlowLines className="-z-10" />
           <Dots className="-z-10" />
-          <div className="absolute -right-20 -top-20 -z-10 size-64 rounded-full bg-sun/25 blur-3xl" />
+          <div className="absolute -right-20 -top-20 -z-10 size-64 rounded-full bg-[radial-gradient(closest-side,rgb(247_190_20/0.25)_35%,transparent)]" />
           <div className="flex items-center justify-between">
             {logo}
             <Button

@@ -83,7 +83,7 @@ export function PageHeader({
         {/* Mobile et tablette : pas d'illustration, un halo et des anneaux derrière le titre
             et quelques confettis dans les coins pour habiller le fond. */}
         <div aria-hidden="true" className="absolute inset-0 lg:hidden">
-          <div className="absolute left-1/2 top-[44%] size-[260px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-royal blur-3xl sm:size-[340px]" />
+          <div className="absolute left-1/2 top-[44%] size-[260px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(39_51_168/1)_35%,transparent)] sm:size-[340px]" />
           <div className="absolute left-1/2 top-[44%] size-[300px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/15 sm:size-[420px]" />
           <div className="absolute left-1/2 top-[44%] size-[400px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/[0.08] sm:size-[540px]" />
           <div className="absolute left-1/2 top-[44%] size-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-sun/30 sm:size-[680px]" />

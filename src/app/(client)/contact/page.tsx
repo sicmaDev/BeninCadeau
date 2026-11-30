@@ -372,7 +372,7 @@ export default function ContactPage() {
         <Reveal>
           <div className="relative isolate grid items-center gap-8 overflow-hidden rounded-3xl bg-primary p-6 text-primary-foreground md:p-12 lg:grid-cols-[1fr_300px]">
             <FlowLines className="-z-10" />
-            <div className="absolute -right-24 -top-24 -z-10 size-80 rounded-full bg-sun/20 blur-3xl" />
+            <div className="absolute -right-24 -top-24 -z-10 size-80 rounded-full bg-[radial-gradient(closest-side,rgb(247_190_20/0.2)_35%,transparent)]" />
             <div>
               <h2 className="text-2xl font-extrabold md:text-4xl">
                 Une commande à <span className="text-sun">suivre</span> ?

@@ -41,8 +41,8 @@ export function Star({ className }: { className?: string }) {
 export function PageBackdrop() {
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-      <div className="absolute -right-40 top-1/4 size-[520px] rounded-full bg-sun/10 blur-3xl" />
-      <div className="absolute -left-40 bottom-0 size-[520px] rounded-full bg-primary/[0.06] blur-3xl" />
+      <div className="absolute -right-40 top-1/4 size-[520px] rounded-full bg-[radial-gradient(closest-side,rgb(247_190_20/0.1)_35%,transparent)]" />
+      <div className="absolute -left-40 bottom-0 size-[520px] rounded-full bg-[radial-gradient(closest-side,rgb(26_43_109/0.06)_35%,transparent)]" />
       <svg viewBox="0 0 1440 900" preserveAspectRatio="none" className="absolute inset-0 size-full">
         <path d="M-40 760 C 300 600, 560 880, 900 700 S 1320 520, 1480 600" fill="none" strokeWidth="2" className="stroke-primary/[0.06]" />
         <path d="M-40 810 C 320 650, 600 930, 940 750 S 1340 580, 1480 660" fill="none" strokeWidth="2" className="stroke-sun/20" />
@@ -72,8 +72,8 @@ export function BlueBackdrop({ edge = "bottom", glow = true, children }: { edge?
       <Dots />
       {glow && (
         <>
-          <div className="absolute -right-32 -top-32 size-[520px] rounded-full bg-sun/25 blur-3xl" />
-          <div className="absolute -bottom-40 -left-32 size-[460px] rounded-full bg-royal/70 blur-3xl" />
+          <div className="absolute -right-32 -top-32 size-[520px] rounded-full bg-[radial-gradient(closest-side,rgb(247_190_20/0.25)_35%,transparent)]" />
+          <div className="absolute -bottom-40 -left-32 size-[460px] rounded-full bg-[radial-gradient(closest-side,rgb(39_51_168/0.7)_35%,transparent)]" />
         </>
       )}
       {children}

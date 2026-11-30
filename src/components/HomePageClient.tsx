@@ -75,7 +75,7 @@ function Hero({ categories, products, totalProducts }: Props) {
 
       <Container className="relative grid items-center gap-10 pb-20 pt-10 md:pb-28 md:pt-14 lg:grid-cols-[1.05fr_1fr] lg:gap-6">
         <div>
-          <span className="inline-flex animate-rise items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium backdrop-blur">
+          <span className="inline-flex animate-rise items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium">
             <Gift className="size-3.5 text-sun" /> Cadeaux livrés partout au Bénin
           </span>
           <h1 className="mt-5 animate-rise text-4xl font-extrabold [animation-delay:80ms] leading-[1.08] tracking-tight sm:text-5xl lg:text-[56px]">
@@ -526,7 +526,7 @@ function Corporate() {
       <Reveal>
       <div className="relative isolate grid items-center gap-6 overflow-hidden rounded-2xl bg-primary p-6 text-primary-foreground md:p-10 lg:grid-cols-[1fr_auto_220px]">
         <FlowLines className="-z-10" />
-        <div className="absolute -right-20 -top-20 -z-10 size-72 rounded-full bg-sun/20 blur-3xl" />
+        <div className="absolute -right-20 -top-20 -z-10 size-72 rounded-full bg-[radial-gradient(closest-side,rgb(247_190_20/0.2)_35%,transparent)]" />
         <div className="flex gap-4">
           <span className="hidden size-12 shrink-0 place-items-center rounded-xl bg-sun text-ink sm:grid">
             <Building2 className="size-6" />

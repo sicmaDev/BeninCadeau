@@ -374,7 +374,7 @@ export default function CartPage() {
             <div className="overflow-hidden rounded-3xl border bg-card shadow-xl shadow-primary/5">
               <div className="relative isolate overflow-hidden bg-primary p-5 text-primary-foreground">
                 <FlowLines className="-z-10" />
-                <div className="absolute -right-16 -top-16 -z-10 size-48 rounded-full bg-sun/30 blur-2xl" />
+                <div className="absolute -right-16 -top-16 -z-10 size-48 rounded-full bg-[radial-gradient(closest-side,rgb(247_190_20/0.3)_35%,transparent)]" />
                 <p className="text-sm text-primary-foreground/75">Récapitulatif</p>
                 <p className="mt-1 text-2xl font-extrabold">
                   {itemCount} article{itemCount > 1 ? "s" : ""}
