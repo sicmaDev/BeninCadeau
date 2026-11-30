@@ -17,7 +17,7 @@ import {
   Sparkles,
   Zap,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useRouter } from "@/lib/context";
 import { ADDRESS, CONTACT_EMAIL, PHONE_DISPLAY, WHATSAPP_NUMBER } from "@/components/brand";
 import { Container, PageHeader, SectionHeader } from "@/components/site";

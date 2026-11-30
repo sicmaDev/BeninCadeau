@@ -20,7 +20,7 @@ import {
   Wallet,
   type LucideIcon,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { Container, PageHeader } from "@/components/site";
 import AddressBook from "@/components/account/AddressBook";
 import MyReviews from "@/components/account/MyReviews";

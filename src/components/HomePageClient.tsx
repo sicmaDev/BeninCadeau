@@ -449,7 +449,7 @@ function Personalization({ products }: { products: Product[] }) {
           <Badge variant="secondary" className="w-fit"><PenLine /> Personnalisation</Badge>
           <h2 className="text-2xl font-bold tracking-tight md:text-3xl">Un prénom, une date, un message</h2>
           <p className="text-muted-foreground">
-            Gravure sur bracelets et gourdes, impression sur mugs et cadres. Indiquez votre texte au moment d'ajouter le produit au panier.
+            Gravure sur bracelets et gourdes, impression sur mugs et cadres. Indiquez votre texte au moment d&apos;ajouter le produit au panier.
           </p>
           <ul className="space-y-2 text-sm">
             {["Gravure durable", "Impression photo ou texte", "Aperçu sur WhatsApp si besoin"].map((t) => (
@@ -532,9 +532,9 @@ function Corporate() {
             <Building2 className="size-6" />
           </span>
           <div>
-            <h2 className="text-xl font-bold md:text-2xl">Cadeaux d'entreprise</h2>
+            <h2 className="text-xl font-bold md:text-2xl">Cadeaux d&apos;entreprise</h2>
             <p className="mt-1 max-w-xl text-sm text-primary-foreground/75 md:text-base">
-              Fin d'année, séminaires, clients, équipes : coffrets à votre image, devis selon vos quantités et livraison à chaque destinataire.
+              Fin d&apos;année, séminaires, clients, équipes : coffrets à votre image, devis selon vos quantités et livraison à chaque destinataire.
             </p>
           </div>
         </div>

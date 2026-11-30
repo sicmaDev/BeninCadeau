@@ -43,9 +43,31 @@ import { useAuth, useRouter } from "@/lib/context";
 import { formatPrice } from "@/components/ProductCard";
 import RepayButton from "@/components/RepayButton";
 import CopyOrderNumberButton from "@/components/CopyOrderNumberButton";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 type AuthTab = "login" | "register";
+
+// Commande telle que renvoyée par /api/orders (seuls les champs affichés ici sont typés).
+type OrderItemView = {
+  quantity: number;
+  price: number;
+  color?: string | null;
+  customizationMessage?: string | null;
+  packagingName?: string | null;
+  packagingPrice?: number | null;
+  product?: { name: string; images?: unknown } | null;
+};
+type OrderView = {
+  id: number;
+  orderNumber: string;
+  status: string;
+  totalAmount: number;
+  createdAt: string;
+  invoiceNumber?: string | null;
+  shippingAddress?: string | null;
+  shippingZone?: { name: string } | null;
+  orderItems?: OrderItemView[];
+};
 
 const STATUS_CONFIG: Record<string, { label: string; className: string; icon: typeof Package; dot: string }> = {
   EN_ATTENTE:     { label: "En attente de paiement", className: "border-sun bg-sun/20 text-ink", icon: Hourglass, dot: "bg-sun" },
@@ -204,10 +226,10 @@ export default function OrdersHistoryPage() {
   const [loadingOtp, setLoadingOtp] = useState(false);
   const [otpError, setOtpError] = useState("");
   const [guestVerified, setGuestVerified] = useState(false);
-  const [guestOrders, setGuestOrders] = useState<any[]>([]);
+  const [guestOrders, setGuestOrders] = useState<OrderView[]>([]);
 
   // Authenticated user orders state
-  const [orders, setOrders] = useState<any[]>([]);
+  const [orders, setOrders] = useState<OrderView[]>([]);
   const [loadingOrders, setLoadingOrders] = useState(false);
   const [expandedOrder, setExpandedOrder] = useState<number | null>(null);
 
@@ -677,7 +699,7 @@ export default function OrdersHistoryPage() {
     if (!query) return true;
     return (
       o.orderNumber.toLowerCase().includes(query) ||
-      (o.orderItems || []).some((it: any) => it.product?.name?.toLowerCase().includes(query))
+      (o.orderItems || []).some((it) => it.product?.name?.toLowerCase().includes(query))
     );
   });
   const totalPages = Math.max(1, Math.ceil(filteredOrders.length / ITEMS_PER_PAGE));
@@ -785,10 +807,10 @@ export default function OrdersHistoryPage() {
                 const orderDate = new Date(order.createdAt).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
                 const isExpanded = expandedOrder === order.id;
                 const thumbs: string[] = (order.orderItems || [])
-                  .map((item: any) => firstImage(item.product?.images))
-                  .filter(Boolean)
+                  .map((item) => firstImage(item.product?.images))
+                  .filter((src): src is string => Boolean(src))
                   .slice(0, 3);
-                const itemTotal = (order.orderItems || []).reduce((s: number, it: any) => s + (it.quantity || 0), 0);
+                const itemTotal = (order.orderItems || []).reduce((s: number, it) => s + (it.quantity || 0), 0);
 
                 return (
                   <li key={order.id}>
@@ -828,7 +850,7 @@ export default function OrdersHistoryPage() {
                     {isExpanded && (
                       <div className="animate-rise border-t bg-muted/20 px-4 py-4 md:px-5">
                         <ul className="space-y-2.5">
-                          {order.orderItems.map((item: any, i: number) => {
+                          {(order.orderItems || []).map((item, i: number) => {
                             const img = firstImage(item.product?.images);
                             return (
                               <li key={i} className="flex items-center gap-3 text-sm">
@@ -840,7 +862,7 @@ export default function OrdersHistoryPage() {
                                   </span>
                                 )}
                                 <div className="min-w-0 flex-1">
-                                  <p className="line-clamp-1 font-medium">{item.product.name}</p>
+                                  <p className="line-clamp-1 font-medium">{item.product?.name}</p>
                                   {(item.color || item.packagingName) && (
                                     <p className="line-clamp-1 text-xs text-muted-foreground">
                                       {[item.color && `Couleur : ${item.color}`, item.packagingName].filter(Boolean).join(" · ")}

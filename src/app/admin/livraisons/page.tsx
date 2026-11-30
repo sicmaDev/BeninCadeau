@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Loader2 } from 'lucide-react';
-import { useAdminToast } from '@/app/admin/layout';
+import { useAdminToast } from '@/app/admin/toast-context';
 
 interface ShippingZone {
   id: number;

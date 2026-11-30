@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Check, ImagePlus, Loader2, X } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { Label } from "@/app/components/ui/label";
 import { cn } from "@/app/components/ui/utils";
 import { formatPrice } from "@/components/ProductCard";

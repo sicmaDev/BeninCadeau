@@ -6,7 +6,7 @@ import { Checkbox } from "@/app/components/ui/checkbox";
 import { formatPrice } from "@/components/ProductCard";
 import { Container, PageHeader } from "@/components/site";
 import { unitPrice, useRouter, useCart, useAuth } from "@/lib/context";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { Button } from "@/app/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/app/components/ui/card";
 import { Input } from "@/app/components/ui/input";

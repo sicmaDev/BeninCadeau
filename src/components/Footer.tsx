@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { MapPin, Phone, Mail, Send, Loader2, Check } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useRouter, type PageName } from "../lib/context";
 import { Separator } from "@/app/components/ui/separator";
 import InstallAppButton from "./InstallApp";

@@ -93,7 +93,7 @@ function IosSheet({ onClose }: { onClose: () => void }) {
             <img src="/icon-192.png" alt="" className="size-12" />
             <div>
               <p className="text-lg font-semibold">Installer Bénin Cadeau</p>
-              <p className="text-sm text-muted-foreground">Sur votre écran d'accueil, comme une appli.</p>
+              <p className="text-sm text-muted-foreground">Sur votre écran d&apos;accueil, comme une appli.</p>
             </div>
           </div>
           <button onClick={onClose} className="grid size-9 place-items-center rounded-full bg-muted" aria-label="Fermer">
@@ -107,7 +107,7 @@ function IosSheet({ onClose }: { onClose: () => void }) {
           </li>
           <li className="flex items-center gap-3 rounded-lg border p-3">
             <span className="grid size-9 shrink-0 place-items-center rounded-md bg-secondary text-primary"><SquarePlus size={18} /></span>
-            Choisissez <b>Sur l'écran d'accueil</b>
+            Choisissez <b>Sur l&apos;écran d&apos;accueil</b>
           </li>
         </ol>
       </div>
@@ -132,7 +132,7 @@ export default function InstallAppButton({ variant = "pill" }: { variant?: "pill
       )}
       {variant === "pill" && (
         <Button variant="outline" onClick={onClick}>
-          <Download /> Installer l'appli
+          <Download /> Installer l&apos;appli
         </Button>
       )}
       {variant === "card" && (
@@ -142,7 +142,7 @@ export default function InstallAppButton({ variant = "pill" }: { variant?: "pill
         >
           <img src="/icon-192.png" alt="" className="size-10 shrink-0" />
           <span className="flex-1">
-            <span className="block text-sm font-semibold text-white">Installer l'application</span>
+            <span className="block text-sm font-semibold text-white">Installer l&apos;application</span>
             <span className="block text-xs text-white/60">Sur votre téléphone, sans passer par un store</span>
           </span>
           <Download className="size-4 text-sun" />

@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { useAdminToast } from "@/app/admin/layout";
+import { useAdminToast } from "@/app/admin/toast-context";
 import { slugify } from "@/utils/catalogue";
 
 // Formulaire partagé par la création (/admin/blog/create) et la modification (/admin/blog/[id]).

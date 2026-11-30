@@ -3,7 +3,7 @@
 import React, { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { useAdminToast } from "@/app/admin/layout";
+import { useAdminToast } from "@/app/admin/toast-context";
 import { OCCASIONS, RECIPIENTS, toStringList } from "@/utils/catalogue";
 
 interface Category {

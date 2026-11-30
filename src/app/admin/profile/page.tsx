@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { useAdminToast } from "@/app/admin/layout";
+import { useAdminToast } from "@/app/admin/toast-context";
 import { User, Lock, Mail, Phone, MapPin, Save, Shield } from "lucide-react";
 
 export default function AdminProfilePage() {

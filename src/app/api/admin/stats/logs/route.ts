@@ -96,7 +96,7 @@ export async function GET() {
     });
 
     // Trier par ordre chronologique décroissant
-    logs.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+    logs.sort((a, b) => new Date(String(b.timestamp)).getTime() - new Date(String(a.timestamp)).getTime());
 
     // Prendre les 30 derniers événements
     const slicedLogs = logs.slice(0, 30);

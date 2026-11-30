@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Loader2, MessageSquareQuote, ImagePlus, X } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { Button } from "@/app/components/ui/button";
 import { Textarea } from "@/app/components/ui/textarea";
 import { Label } from "@/app/components/ui/label";

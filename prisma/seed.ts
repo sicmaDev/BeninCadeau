@@ -74,7 +74,7 @@ async function main() {
     { name: 'Pascaline Kpadonou', email: 'pascaline.k@gmail.com', phone: '+229 91 00 00 19', address: 'Porto-Novo' },
   ];
 
-  const customers = [];
+  const customers: Awaited<ReturnType<typeof prisma.user.create>>[] = [];
   for (const c of customersData) {
     const user = await prisma.user.create({
       data: {
@@ -373,7 +373,7 @@ async function main() {
       const zone = zones[orderCount % zones.length];
 
       // Choix du statut de la commande en fonction de sa date
-      let status = OrderStatus.LIVREE;
+      let status: OrderStatus = OrderStatus.LIVREE;
       if (config.y === currentYear && config.m === 5) {
         // Mois courant (Juin 2026) : variété de statuts actifs
         const activeStatuses = [OrderStatus.EN_ATTENTE, OrderStatus.PAYEE, OrderStatus.EN_PREPARATION, OrderStatus.EXPEDIEE, OrderStatus.LIVREE];
@@ -436,7 +436,7 @@ async function main() {
           shippingZoneId: zone.id,
           clientName: client.name,
           clientEmail: client.email,
-          clientPhone: client.phone,
+          clientPhone: client.phone || '',
           shippingAddress: client.address || 'Adresse Bénin',
           transactionId: status !== OrderStatus.EN_ATTENTE ? `FP-TX-${10000 + orderCount}` : null,
           promoCodeId: promo ? promo.id : null,

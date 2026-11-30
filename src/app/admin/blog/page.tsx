@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { useAdminToast } from '@/app/admin/layout';
+import { useAdminToast } from '@/app/admin/toast-context';
 
 interface BlogPostItem {
   id: number;

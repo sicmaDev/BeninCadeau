@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect, createContext, useContext } from "react";
+import React, { useState, useEffect } from "react";
+import { ToastContext } from "./toast-context";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -20,19 +21,7 @@ interface Toast {
   type: "success" | "error";
 }
 
-interface ToastContextType {
-  showToast: (message: string, type: "success" | "error") => void;
-}
-
-// Création du Contexte
 type AdminNotification = { id: number; title: string; message: string; isRead: boolean; createdAt: string };
-
-const ToastContext = createContext<ToastContextType>({
-  showToast: () => {},
-});
-
-// Hook personnalisé pour consommer le Toast
-export const useAdminToast = () => useContext(ToastContext);
 
 interface AdminLayoutProps {
   children: React.ReactNode;
@@ -74,7 +63,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
         const data = await res.json();
         const list = data.notifications || [];
         setNotifications(list);
-        setUnreadCount(list.filter((n) => !n.isRead).length);
+        setUnreadCount(list.filter((n: AdminNotification) => !n.isRead).length);
       }
     } catch (err) {
       console.error("Failed to load notifications", err);

@@ -46,6 +46,7 @@ export default function ClientLayout({
           <CookieConsent />
           <Trackers />
           <Toaster
+            visibleToasts={1}
             position="top-center"
             toastOptions={{
               classNames: {

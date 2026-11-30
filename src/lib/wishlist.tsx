@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useAuth, type Product } from "./context";
 
 // Liste d'envies : enregistrée sur le compte quand le client est connecté,

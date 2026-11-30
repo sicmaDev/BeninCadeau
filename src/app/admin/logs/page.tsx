@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { useAdminToast } from "@/app/admin/layout";
+import { useAdminToast } from "@/app/admin/toast-context";
 import { History, RefreshCw, ShoppingCart, UserPlus, Package, Filter, Clock } from "lucide-react";
 
 interface ActivityLog {

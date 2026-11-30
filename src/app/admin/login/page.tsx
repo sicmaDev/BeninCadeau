@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Mail, Lock } from "lucide-react";
-import { useAdminToast } from "@/app/admin/layout";
+import { useAdminToast } from "@/app/admin/toast-context";
 
 export default function AdminLoginPage() {
   const router = useRouter();

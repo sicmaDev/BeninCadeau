@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { useAdminToast } from '@/app/admin/layout';
+import { useAdminToast } from '@/app/admin/toast-context';
 
 type QuoteStatus = 'NOUVEAU' | 'EN_COURS' | 'TRAITE';
 

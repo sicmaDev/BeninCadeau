@@ -3,7 +3,7 @@
 import { createContext, useContext, useReducer, useState, useCallback, useEffect } from "react";
 import type { ReactNode } from "react";
 import { useRouter as useNextRouter, usePathname, useSearchParams } from "next/navigation";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 // ── Product Interface ──────────────────────────────────────────────────────────
 

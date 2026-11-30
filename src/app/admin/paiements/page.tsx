@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { useAdminToast } from "@/app/admin/layout";
+import { useAdminToast } from "@/app/admin/toast-context";
 import { CreditCard, ArrowUpRight, CheckCircle, Clock, XCircle, RefreshCw } from "lucide-react";
 
 interface Order {

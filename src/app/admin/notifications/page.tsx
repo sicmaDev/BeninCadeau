@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { Loader2, CheckSquare, Bell } from "lucide-react";
-import { useAdminToast } from "../layout";
+import { useAdminToast } from "@/app/admin/toast-context";
 
 export default function AdminNotificationsPage() {
   type AdminNotification = { id: number; title: string; message: string; isRead: boolean; createdAt: string };
