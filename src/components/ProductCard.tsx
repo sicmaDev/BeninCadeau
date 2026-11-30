@@ -33,9 +33,9 @@ export default function ProductCard({ product }: Props) {
         loading="lazy"
         className="absolute inset-0 size-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
       />
-      {/* Voile bleu (comme Big Soin) : très foncé en bas, plus léger au milieu, un peu foncé en haut,
-          pour que la catégorie et le nom restent lisibles même sur une photo très claire */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_top,rgb(26_43_109/0.85)_0%,rgb(26_43_109/0.55)_45%,rgb(26_43_109/0.12)_75%,rgb(26_43_109/0.25)_100%)]" />
+      {/* Voile bleu (comme Big Soin) pour que la catégorie et le nom restent lisibles même sur une photo claire.
+          Mobile : plus court et plus léger, le haut de la photo reste net. Tablette et ordinateur : sur toute la carte. */}
+      <div className="absolute inset-0 bg-[linear-gradient(to_top,rgb(26_43_109/0.72)_0%,rgb(26_43_109/0.42)_35%,rgb(26_43_109/0.08)_62%,transparent_100%)] sm:bg-[linear-gradient(to_top,rgb(26_43_109/0.85)_0%,rgb(26_43_109/0.55)_45%,rgb(26_43_109/0.12)_75%,rgb(26_43_109/0.25)_100%)]" />
 
       {/* translateZ : avec l'effet 3D, les boutons doivent rester « au-dessus » de la carte pour recevoir le clic */}
       <div className="absolute inset-x-2.5 top-2.5 z-10 flex items-start justify-between gap-2 [transform:translateZ(30px)] sm:inset-x-3 sm:top-3">
@@ -54,7 +54,7 @@ export default function ProductCard({ product }: Props) {
         <WishlistButton product={product} className="shrink-0" />
       </div>
 
-      <div className="absolute inset-x-0 bottom-0 z-10 p-3 text-white [transform:translateZ(30px)] sm:p-4">
+      <div className="absolute inset-x-0 bottom-0 z-10 p-3 text-white [text-shadow:0_1px_4px_rgb(10_18_60/0.85)] [transform:translateZ(30px)] sm:p-4">
         {product.categoryName && (
           <p className="mb-0.5 truncate text-[10px] font-semibold uppercase tracking-wider text-sun sm:text-[11px]">
             {product.categoryName}
