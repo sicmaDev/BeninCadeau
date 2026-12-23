@@ -2,11 +2,11 @@
 
 import React, { useEffect, useRef } from "react";
 import { useFestiveTheme } from "@/lib/festive-theme";
+import { FESTIVALS, type FestivalId, type ParticleStyle } from "@/utils/festive-theme";
 import { cn } from "@/app/components/ui/utils";
 
 /**
- * Chapeau de Père Noël vectoriel avec la pointe et le pompon tombant vers la GAUCHE,
- * et une bordure fourrure légèrement incurvée pour épouser le haut du logo rond.
+ * Chapeau de Père Noël vectoriel (pointe et pompon à gauche).
  */
 export function SantaHatSvg({ className }: { className?: string }) {
   return (
@@ -16,18 +16,15 @@ export function SantaHatSvg({ className }: { className?: string }) {
       aria-hidden="true"
       className={cn("pointer-events-none select-none drop-shadow-[0_2px_3px_rgba(0,0,0,0.22)]", className)}
     >
-      {/* Corps rouge du chapeau, pointe tombant à gauche */}
       <path
         d="M66 39 C62 18, 46 6, 28 9 C19 11, 12 18, 11 27 C17 24, 23 23, 29 26 C26 30, 24 34, 24 39 Z"
         fill="#E0352B"
       />
-      {/* Ombre douce sous le pli */}
       <path
         d="M66 39 C61 24, 48 13, 32 13 C25 13, 18 17, 13 24 C19 22, 26 22, 32 25 C42 28, 52 33, 60 39 Z"
         fill="#B91C1C"
         opacity="0.28"
       />
-      {/* Reflet lumineux sur le haut du bonnet */}
       <path
         d="M56 27 C51 17, 41 12, 31 13"
         stroke="#FF9A93"
@@ -35,7 +32,6 @@ export function SantaHatSvg({ className }: { className?: string }) {
         strokeLinecap="round"
         opacity="0.55"
       />
-      {/* Bordure fourrure blanche incurvée pour épouser le cercle du logo */}
       <path
         d="M19 37 C32 31, 53 31, 68 38 C71 39.5, 72 44, 68 46 C53 40, 33 40, 20 45 C16 46.5, 15 39, 19 37 Z"
         fill="#FFFFFF"
@@ -43,7 +39,6 @@ export function SantaHatSvg({ className }: { className?: string }) {
         strokeWidth="1.1"
         strokeLinejoin="round"
       />
-      {/* Pompon blanc à gauche */}
       <circle cx="10.5" cy="28" r="6.8" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1.1" />
       <circle cx="12.2" cy="26.2" r="2" fill="#F8FAFC" />
     </svg>
@@ -51,35 +46,139 @@ export function SantaHatSvg({ className }: { className?: string }) {
 }
 
 /**
- * Logo Bénin Cadeau avec chapeau de Noël posé directement sur le bord supérieur du cercle jaune.
- * Quand le mode Noël (ou l'option logoHat) est désactivé, rend exactement l'image d'origine.
+ * Décoration vectorielle posée sur le logo Bénin Cadeau selon la fête active.
+ */
+export function FestivalLogoOverlay({ festival }: { festival: FestivalId }) {
+  switch (festival) {
+    case "christmas":
+      return <SantaHatSvg className="absolute -top-[10%] left-0 w-[88%] -rotate-[8deg]" />;
+
+    case "new_year":
+      return (
+        <svg
+          viewBox="0 0 64 44"
+          fill="none"
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-[20%] left-[12%] w-[76%] -rotate-[6deg] select-none drop-shadow-[0_2px_3px_rgba(0,0,0,0.25)]"
+        >
+          <path
+            d="M8 34 L12 12 L24 23 L32 7 L40 23 L52 12 L56 34 Z"
+            fill="#F7BE14"
+            stroke="#B45309"
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+          <rect x="8" y="32" width="48" height="7" rx="3.5" fill="#FEF08A" stroke="#B45309" strokeWidth="1.6" />
+          <circle cx="32" cy="7" r="3.5" fill="#FFFFFF" />
+          <circle cx="12" cy="12" r="2.8" fill="#FFFFFF" />
+          <circle cx="52" cy="12" r="2.8" fill="#FFFFFF" />
+        </svg>
+      );
+
+    case "valentine":
+      return (
+        <svg
+          viewBox="0 0 48 44"
+          fill="none"
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-[10%] -top-[10%] w-[52%] -rotate-[16deg] select-none drop-shadow-[0_2px_3px_rgba(0,0,0,0.25)]"
+        >
+          <path
+            d="M24 39 C24 39 5 27 5 14.5 C5 8.5 9.8 4 15.5 4 C19.2 4 22.4 6 24 9 C25.6 6 28.8 4 32.5 4 C38.2 4 43 8.5 43 14.5 C43 27 24 39 24 39 Z"
+            fill="#E11D48"
+            stroke="#FFFFFF"
+            strokeWidth="2.5"
+          />
+          <path d="M12 14 C12 10.5 14.5 8.5 17.5 8.5" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" opacity="0.65" />
+        </svg>
+      );
+
+    case "labor_day":
+      return (
+        <svg
+          viewBox="0 0 56 50"
+          fill="none"
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-[12%] -top-[14%] w-[62%] -rotate-[12deg] select-none drop-shadow-[0_2px_3px_rgba(0,0,0,0.22)]"
+        >
+          <path d="M36 42 C24 34 15 22 14 8 C26 12 36 24 36 42 Z" fill="#16A34A" stroke="#14532D" strokeWidth="1.5" />
+          <path d="M36 42 C32 27 28 16 14 12" stroke="#22C55E" strokeWidth="2.4" strokeLinecap="round" />
+          <circle cx="16" cy="18" r="5" fill="#FFFFFF" stroke="#DCFCE7" strokeWidth="1.2" />
+          <circle cx="24" cy="24" r="4.6" fill="#FFFFFF" stroke="#DCFCE7" strokeWidth="1.2" />
+          <circle cx="29" cy="32" r="4.2" fill="#FFFFFF" stroke="#DCFCE7" strokeWidth="1.2" />
+        </svg>
+      );
+
+    case "fathers_day":
+      return (
+        <svg
+          viewBox="0 0 64 36"
+          fill="none"
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-[14%] left-[12%] w-[76%] -rotate-[8deg] select-none drop-shadow-[0_2px_3px_rgba(0,0,0,0.25)]"
+        >
+          <path d="M32 18 L8 6 C4 4 2 10 2 18 C2 26 4 32 8 30 L32 18 Z" fill="#1A2B6D" stroke="#F7BE14" strokeWidth="2" />
+          <path d="M32 18 L56 6 C60 4 62 10 62 18 C62 26 60 32 56 30 L32 18 Z" fill="#1A2B6D" stroke="#F7BE14" strokeWidth="2" />
+          <rect x="26" y="11" width="12" height="14" rx="4" fill="#F7BE14" stroke="#1A2B6D" strokeWidth="1.8" />
+        </svg>
+      );
+
+    case "mothers_day":
+      return (
+        <svg
+          viewBox="0 0 48 48"
+          fill="none"
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-[10%] -top-[12%] w-[56%] select-none drop-shadow-[0_2px_3px_rgba(0,0,0,0.22)]"
+        >
+          <g transform="translate(24, 24)">
+            <circle cx="0" cy="-11" r="9" fill="#EC4899" stroke="#FFFFFF" strokeWidth="1.4" />
+            <circle cx="10.5" cy="-3.4" r="9" fill="#F472B6" stroke="#FFFFFF" strokeWidth="1.4" />
+            <circle cx="6.5" cy="9" r="9" fill="#EC4899" stroke="#FFFFFF" strokeWidth="1.4" />
+            <circle cx="-6.5" cy="9" r="9" fill="#F472B6" stroke="#FFFFFF" strokeWidth="1.4" />
+            <circle cx="-10.5" cy="-3.4" r="9" fill="#EC4899" stroke="#FFFFFF" strokeWidth="1.4" />
+            <circle cx="0" cy="0" r="6.5" fill="#FDE047" />
+          </g>
+        </svg>
+      );
+  }
+}
+
+/**
+ * Logo Bénin Cadeau avec décoration adaptée à la fête active.
+ * Quand aucune fête n'est active (ou logoDecoration=false), rend exactement l'image d'origine.
  */
 export function BrandLogo({
   className = "size-11",
-  forceChristmas = false,
+  previewFestival,
 }: {
   className?: string;
-  forceChristmas?: boolean;
+  previewFestival?: FestivalId | null;
 }) {
-  const { isChristmas, theme } = useFestiveTheme();
-  const showHat = forceChristmas || (isChristmas && theme.logoHat);
+  const { activeFestival, theme } = useFestiveTheme();
+  const festivalToShow =
+    previewFestival !== undefined
+      ? previewFestival
+      : theme.logoDecoration
+      ? activeFestival
+      : null;
 
-  if (!showHat) {
+  if (!festivalToShow) {
     return <img src="/1-19.png" alt="" className={cn("object-contain", className)} />;
   }
 
   return (
     <span className={cn("relative inline-flex shrink-0 items-center justify-center", className)}>
       <img src="/1-19.png" alt="" className="size-full object-contain" />
-      <SantaHatSvg className="absolute -top-[10%] left-0 w-[88%] -rotate-[8deg]" />
+      <FestivalLogoOverlay festival={festivalToShow} />
     </span>
   );
 }
 
-interface Snowflake {
+interface Particle {
   x: number;
   y: number;
-  radius: number;
+  size: number;
   baseVy: number;
   vx: number;
   vy: number;
@@ -87,19 +186,44 @@ interface Snowflake {
   phase: number;
   driftSpeed: number;
   driftAmp: number;
+  angle: number;
+  spin: number;
+  color: string;
+}
+
+const PARTICLE_PALETTES: Record<ParticleStyle, string[]> = {
+  snow: ["#FFFFFF"],
+  confetti_gold: ["#F7BE14", "#FEF08A", "#FFFFFF", "#F59E0B"],
+  hearts: ["#E11D48", "#FB7185", "#FDA4AF", "#F7BE14"],
+  petals_white: ["#FFFFFF", "#DCFCE7", "#FEF08A"],
+  confetti_navy: ["#38BDF8", "#F7BE14", "#FFFFFF", "#60A5FA"],
+  petals_pink: ["#F472B6", "#FBCFE8", "#EC4899", "#FDE047"],
+};
+
+function drawHeart(ctx: CanvasRenderingContext2D, size: number) {
+  const s = size * 0.65;
+  ctx.beginPath();
+  ctx.moveTo(0, s * 0.65);
+  ctx.bezierCurveTo(-s * 1.2, -s * 0.1, -s * 0.9, -s * 1.1, 0, -s * 0.35);
+  ctx.bezierCurveTo(s * 0.9, -s * 1.1, s * 1.2, -s * 0.1, 0, s * 0.65);
+  ctx.closePath();
+  ctx.fill();
 }
 
 /**
- * Neige interactive sur Canvas HTML5 : les flocons tombent doucement et réagissent
- * de façon réaliste au passage du curseur (poussée + effet de souffle) sans jamais bloquer les clics.
+ * Effets de particules interactifs sur Canvas HTML5 (neige, confettis, cœurs, pétales) :
+ * réagissent au passage du curseur avec répulsion et souffle réaliste sans bloquer les clics.
  */
 export function ChristmasSnowfall() {
-  const { isChristmas, theme } = useFestiveTheme();
+  const { activeFestival, theme } = useFestiveTheme();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const enabled = isChristmas && theme.snowfall;
+  const enabled = Boolean(activeFestival && theme.particles);
+  const particleStyle: ParticleStyle | null = activeFestival
+    ? FESTIVALS[activeFestival].particleStyle
+    : null;
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || !particleStyle) return;
     if (typeof window === "undefined") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
@@ -122,27 +246,30 @@ export function ChristmasSnowfall() {
     };
     resize();
 
-    const count = width < 768 ? 28 : 48;
-    const flakes: Snowflake[] = Array.from({ length: count }, () => ({
+    const palette = PARTICLE_PALETTES[particleStyle];
+    const count = width < 768 ? 26 : 44;
+    const particles: Particle[] = Array.from({ length: count }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      radius: 1.8 + Math.random() * 3.2,
-      baseVy: 0.55 + Math.random() * 1.05,
+      size:
+        particleStyle === "snow"
+          ? 1.8 + Math.random() * 3.2
+          : particleStyle === "hearts"
+          ? 5 + Math.random() * 4.5
+          : 4 + Math.random() * 4,
+      baseVy: 0.55 + Math.random() * 1.0,
       vx: 0,
-      vy: 0.55 + Math.random() * 1.05,
-      opacity: 0.45 + Math.random() * 0.45,
+      vy: 0.55 + Math.random() * 1.0,
+      opacity: 0.5 + Math.random() * 0.4,
       phase: Math.random() * Math.PI * 2,
-      driftSpeed: 0.008 + Math.random() * 0.015,
+      driftSpeed: 0.008 + Math.random() * 0.016,
       driftAmp: 0.25 + Math.random() * 0.45,
+      angle: Math.random() * Math.PI * 2,
+      spin: (Math.random() - 0.5) * 0.04,
+      color: palette[Math.floor(Math.random() * palette.length)],
     }));
 
-    const pointer = {
-      x: -9999,
-      y: -9999,
-      vx: 0,
-      vy: 0,
-      active: false,
-    };
+    const pointer = { x: -9999, y: -9999, vx: 0, vy: 0, active: false };
 
     const onMouseMove = (e: MouseEvent) => {
       if (pointer.active) {
@@ -186,62 +313,77 @@ export function ChristmasSnowfall() {
     const tick = () => {
       ctx.clearRect(0, 0, width, height);
 
-      for (let i = 0; i < flakes.length; i++) {
-        const f = flakes[i];
-        f.phase += f.driftSpeed;
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.phase += p.driftSpeed;
+        p.angle += p.spin;
 
-        // Interaction réaliste avec le curseur (répulsion + impulsion directionnelle)
         if (pointer.active) {
-          const dx = f.x - pointer.x;
-          const dy = f.y - pointer.y;
+          const dx = p.x - pointer.x;
+          const dy = p.y - pointer.y;
           const distSq = dx * dx + dy * dy;
           if (distSq < INTERACTION_RADIUS * INTERACTION_RADIUS && distSq > 0.01) {
             const dist = Math.sqrt(distSq);
             const falloff = 1 - dist / INTERACTION_RADIUS;
             const push = falloff * falloff * 1.9;
-            f.vx += (dx / dist) * push + pointer.vx * falloff * 0.14;
-            f.vy += (dy / dist) * push + pointer.vy * falloff * 0.14;
+            p.vx += (dx / dist) * push + pointer.vx * falloff * 0.14;
+            p.vy += (dy / dist) * push + pointer.vy * falloff * 0.14;
           }
         }
 
-        // Amortissement doux vers la chute naturelle + balancement léger du vent
-        f.vx = f.vx * 0.94 + Math.sin(f.phase) * f.driftAmp * 0.06;
-        f.vy = f.vy * 0.95 + f.baseVy * 0.05;
+        p.vx = p.vx * 0.94 + Math.sin(p.phase) * p.driftAmp * 0.06;
+        p.vy = p.vy * 0.95 + p.baseVy * 0.05;
+        p.x += p.vx;
+        p.y += p.vy;
 
-        f.x += f.vx;
-        f.y += f.vy;
-
-        // Recyclage propre aux bords
-        if (f.y > height + f.radius * 2) {
-          f.y = -f.radius * 2;
-          f.x = Math.random() * width;
-          f.vx = 0;
-          f.vy = f.baseVy;
-        } else if (f.y < -f.radius * 4) {
-          f.y = height + f.radius;
+        if (p.y > height + p.size * 3) {
+          p.y = -p.size * 2;
+          p.x = Math.random() * width;
+          p.vx = 0;
+          p.vy = p.baseVy;
+        } else if (p.y < -p.size * 5) {
+          p.y = height + p.size;
         }
-        if (f.x > width + f.radius * 2) {
-          f.x = -f.radius * 2;
-        } else if (f.x < -f.radius * 2) {
-          f.x = width + f.radius * 2;
+        if (p.x > width + p.size * 3) p.x = -p.size * 2;
+        else if (p.x < -p.size * 3) p.x = width + p.size * 2;
+
+        ctx.save();
+        ctx.globalAlpha = p.opacity;
+
+        if (particleStyle === "snow") {
+          const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size * 1.45);
+          grad.addColorStop(0, "rgba(255,255,255,1)");
+          grad.addColorStop(0.65, "rgba(255,255,255,0.65)");
+          grad.addColorStop(1, "rgba(255,255,255,0)");
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * 1.45, 0, Math.PI * 2);
+          ctx.fillStyle = grad;
+          ctx.fill();
+        } else if (particleStyle === "hearts") {
+          ctx.translate(p.x, p.y);
+          ctx.rotate(Math.sin(p.phase) * 0.35);
+          ctx.fillStyle = p.color;
+          drawHeart(ctx, p.size);
+        } else if (particleStyle === "petals_white" || particleStyle === "petals_pink") {
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.angle);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.size * 0.72, p.size * 0.38, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // confetti_gold / confetti_navy
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.angle);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size * 0.55, -p.size * 0.25, p.size * 1.1, p.size * 0.5);
         }
 
-        // Dessin du flocon avec halo doux
-        const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.radius * 1.45);
-        grad.addColorStop(0, `rgba(255, 255, 255, ${f.opacity})`);
-        grad.addColorStop(0.65, `rgba(255, 255, 255, ${f.opacity * 0.65})`);
-        grad.addColorStop(1, "rgba(255, 255, 255, 0)");
-
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.radius * 1.45, 0, Math.PI * 2);
-        ctx.fillStyle = grad;
-        ctx.fill();
+        ctx.restore();
       }
 
-      // Décroissance progressive de la vitesse du pointeur entre deux mouvements
       pointer.vx *= 0.78;
       pointer.vy *= 0.78;
-
       rafId = window.requestAnimationFrame(tick);
     };
 
@@ -255,7 +397,7 @@ export function ChristmasSnowfall() {
       window.removeEventListener("touchmove", onTouchMove);
       window.removeEventListener("touchend", onMouseLeave);
     };
-  }, [enabled]);
+  }, [enabled, particleStyle]);
 
   if (!enabled) return null;
 
@@ -268,69 +410,54 @@ export function ChristmasSnowfall() {
   );
 }
 
-const GARLAND_BULBS = [
-  { x: 32, y: 12, color: "#E0352B", delay: "0s" },
-  { x: 92, y: 15, color: "#F7BE14", delay: "0.4s" },
-  { x: 152, y: 12, color: "#22C55E", delay: "0.8s" },
-  { x: 212, y: 15, color: "#FFF8DC", delay: "1.2s" },
-  { x: 272, y: 12, color: "#E0352B", delay: "0.2s" },
-  { x: 332, y: 15, color: "#F7BE14", delay: "0.6s" },
-  { x: 392, y: 12, color: "#22C55E", delay: "1.0s" },
-  { x: 452, y: 15, color: "#FFF8DC", delay: "1.4s" },
-  { x: 512, y: 12, color: "#E0352B", delay: "0.3s" },
-  { x: 572, y: 15, color: "#F7BE14", delay: "0.7s" },
-  { x: 632, y: 12, color: "#22C55E", delay: "1.1s" },
-  { x: 692, y: 15, color: "#FFF8DC", delay: "1.5s" },
-  { x: 752, y: 12, color: "#E0352B", delay: "0.1s" },
-  { x: 812, y: 15, color: "#F7BE14", delay: "0.5s" },
-  { x: 872, y: 12, color: "#22C55E", delay: "0.9s" },
-  { x: 932, y: 15, color: "#FFF8DC", delay: "1.3s" },
-  { x: 992, y: 12, color: "#E0352B", delay: "0.4s" },
-  { x: 1052, y: 15, color: "#F7BE14", delay: "0.8s" },
-  { x: 1112, y: 12, color: "#22C55E", delay: "1.2s" },
-  { x: 1172, y: 15, color: "#FFF8DC", delay: "0.2s" },
+const GARLAND_X = [
+  32, 92, 152, 212, 272, 332, 392, 452, 512, 572, 632, 692, 752, 812, 872, 932, 992, 1052, 1112,
+  1172,
 ];
 
 /**
- * Fine guirlande lumineuse suspendue sous la barre de navigation.
+ * Fine guirlande lumineuse aux couleurs de la fête active, suspendue sous le header.
  */
 export function ChristmasGarland() {
-  const { isChristmas, theme } = useFestiveTheme();
-  if (!isChristmas || !theme.garland) return null;
+  const { festivalMeta, theme } = useFestiveTheme();
+  if (!festivalMeta || !theme.garland) return null;
+
+  const colors = festivalMeta.garlandColors;
 
   return (
     <div
       aria-hidden="true"
       className="pointer-events-none absolute inset-x-0 top-full z-40 h-5 overflow-hidden"
     >
-      <svg
-        viewBox="0 0 1200 26"
-        preserveAspectRatio="none"
-        className="h-full w-full"
-      >
+      <svg viewBox="0 0 1200 26" preserveAspectRatio="none" className="h-full w-full">
         <path
           d="M0 3 Q 60 15, 120 3 T 240 3 T 360 3 T 480 3 T 600 3 T 720 3 T 840 3 T 960 3 T 1080 3 T 1200 3"
           fill="none"
-          stroke="#145A32"
+          stroke={festivalMeta.wireColor}
           strokeWidth="1.6"
           opacity="0.7"
         />
-        {GARLAND_BULBS.map((b, i) => (
-          <g key={i}>
-            <rect x={b.x - 1.5} y={b.y - 6} width="3" height="3.5" rx="0.8" fill="#145A32" />
-            <circle
-              cx={b.x}
-              cy={b.y}
-              r="3.4"
-              fill={b.color}
-              className="christmas-bulb"
-              style={{
-                animationDelay: b.delay,
-                filter: `drop-shadow(0 0 5px ${b.color})`,
-              }}
-            />
-          </g>
-        ))}
+        {GARLAND_X.map((x, i) => {
+          const y = i % 2 === 0 ? 12 : 15;
+          const color = colors[i % colors.length];
+          const delay = `${((i % 5) * 0.35).toFixed(2)}s`;
+          return (
+            <g key={i}>
+              <rect x={x - 1.5} y={y - 6} width="3" height="3.5" rx="0.8" fill={festivalMeta.wireColor} />
+              <circle
+                cx={x}
+                cy={y}
+                r="3.4"
+                fill={color}
+                className="christmas-bulb"
+                style={{
+                  animationDelay: delay,
+                  filter: `drop-shadow(0 0 5px ${color})`,
+                }}
+              />
+            </g>
+          );
+        })}
       </svg>
     </div>
   );

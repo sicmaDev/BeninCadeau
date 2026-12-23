@@ -1,23 +1,31 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
 import {
   DEFAULT_FESTIVE_THEME,
+  FESTIVALS,
   normalizeFestiveTheme,
+  resolveActiveFestival,
+  type FestivalId,
+  type FestivalMeta,
   type FestiveThemeConfig,
 } from "@/utils/festive-theme";
 
-export type { FestiveThemeConfig };
+export type { FestivalId, FestivalMeta, FestiveThemeConfig };
 
 interface FestiveThemeContextValue {
   theme: FestiveThemeConfig;
-  isChristmas: boolean;
+  activeFestival: FestivalId | null;
+  festivalMeta: FestivalMeta | null;
+  source: "manual" | "scheduled" | "none";
   loaded: boolean;
 }
 
 const FestiveThemeContext = createContext<FestiveThemeContextValue>({
   theme: DEFAULT_FESTIVE_THEME,
-  isChristmas: false,
+  activeFestival: null,
+  festivalMeta: null,
+  source: "none",
   loaded: false,
 });
 
@@ -37,7 +45,7 @@ export function FestiveThemeProvider({ children }: { children: React.ReactNode }
           setTheme(normalizeFestiveTheme(data.theme));
         }
       } catch {
-        // Fallback silencieux vers le thème normal
+        // Fallback silencieux vers la boutique normale
       } finally {
         if (active) setLoaded(true);
       }
@@ -53,14 +61,19 @@ export function FestiveThemeProvider({ children }: { children: React.ReactNode }
     };
   }, []);
 
+  const value = useMemo<FestiveThemeContextValue>(() => {
+    const { festival, source } = resolveActiveFestival(theme);
+    return {
+      theme,
+      activeFestival: festival,
+      festivalMeta: festival ? FESTIVALS[festival] : null,
+      source,
+      loaded,
+    };
+  }, [theme, loaded]);
+
   return (
-    <FestiveThemeContext.Provider
-      value={{
-        theme,
-        isChristmas: theme.christmasEnabled,
-        loaded,
-      }}
-    >
+    <FestiveThemeContext.Provider value={value}>
       {children}
     </FestiveThemeContext.Provider>
   );

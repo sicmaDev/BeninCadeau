@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" fill="none">
+  <defs>
+    <linearGradient id="ldLeaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#22C55E"/>
+      <stop offset="100%" stop-color="#14532D"/>
+    </linearGradient>
+    <linearGradient id="ldGreenBox" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#16A34A"/>
+      <stop offset="100%" stop-color="#14532D"/>
+    </linearGradient>
+    <linearGradient id="ldBase" x1="250" y1="400" x2="250" y2="465" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F0FDF4"/>
+      <stop offset="100%" stop-color="#DCFCE7"/>
+    </linearGradient>
+  </defs>
+
+  <ellipse cx="250" cy="434" rx="190" ry="34" fill="url(#ldBase)" opacity="0.94"/>
+
+  <!-- Lush lily-of-the-valley leaves -->
+  <path d="M235 370 C175 300 140 205 162 118 C196 156 232 248 250 370 Z" fill="url(#ldLeaf)"/>
+  <path d="M265 370 C325 300 360 205 338 118 C304 156 268 248 250 370 Z" fill="#15803D"/>
+
+  <!-- Arching lily-of-the-valley stem left -->
+  <path d="M242 356 C234 252 214 156 164 102" stroke="#16A34A" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <!-- Arching lily-of-the-valley stem right -->
+  <path d="M258 356 C268 242 292 148 346 98" stroke="#22C55E" stroke-width="5" stroke-linecap="round" fill="none"/>
+
+  <!-- White muguet bell blossoms -->
+  <g fill="#FFFFFF" stroke="#DCFCE7" stroke-width="1.5">
+    <path d="M172 114 C162 114 156 124 158 134 C164 136 178 136 184 134 C186 124 180 114 172 114 Z"/>
+    <path d="M196 146 C186 146 180 156 182 166 C188 168 202 168 208 166 C210 156 204 146 196 146 Z"/>
+    <path d="M214 184 C204 184 198 194 200 204 C206 206 220 206 226 204 C228 194 222 184 214 184 Z"/>
+    <path d="M336 112 C326 112 320 122 322 132 C328 134 342 134 348 132 C350 122 344 112 336 112 Z"/>
+    <path d="M312 146 C302 146 296 156 298 166 C304 168 318 168 324 166 C326 156 320 146 312 146 Z"/>
+    <path d="M292 186 C282 186 276 196 278 206 C284 208 298 208 304 206 C306 196 300 186 292 186 Z"/>
+  </g>
+
+  <!-- Corporate / Appreciation Gift Boxes -->
+  <g transform="translate(112, 326)">
+    <rect x="8" y="22" width="124" height="86" rx="12" fill="url(#ldGreenBox)"/>
+    <rect x="0" y="8" width="140" height="22" rx="7" fill="#22C55E"/>
+    <rect x="60" y="8" width="20" height="100" fill="#F7BE14"/>
+    <path d="M70 10 C48 -12 28 0 42 12 C52 18 64 12 70 10 Z" fill="#F7BE14"/>
+    <path d="M70 10 C92 -12 112 0 98 12 C88 18 76 12 70 10 Z" fill="#FDE047"/>
+  </g>
+
+  <g transform="translate(262, 344)">
+    <rect x="6" y="18" width="116" height="76" rx="11" fill="#1A2B6D"/>
+    <rect x="0" y="6" width="128" height="20" rx="6" fill="#2733A8"/>
+    <rect x="55" y="6" width="18" height="88" fill="#F7BE14"/>
+    <path d="M64 8 C46 -10 28 0 40 10 C49 15 59 10 64 8 Z" fill="#F7BE14"/>
+    <path d="M64 8 C82 -10 100 0 88 10 C79 15 69 10 64 8 Z" fill="#FEF08A"/>
+  </g>
+
+  <!-- Golden sparkles -->
+  <g fill="#F7BE14">
+    <path d="M250 76 L254 88 L266 92 L254 96 L250 108 L246 96 L234 92 L246 88 Z"/>
+    <circle cx="132" cy="242" r="4.5" fill="#FFFFFF"/>
+    <circle cx="372" cy="236" r="4.5" fill="#F7BE14"/>
+  </g>
+</svg>

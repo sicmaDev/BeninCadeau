@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Search, ShoppingCart, User, Truck, Phone, LogOut, Package, X, Heart } from "lucide-react";
+import { Search, ShoppingCart, User, Truck, Phone, LogOut, Package, X, Heart, Sparkles } from "lucide-react";
 import { useRouter, useCart, useAuth, type PageName } from "../lib/context";
 import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
@@ -35,8 +35,8 @@ export default function Navbar() {
   const { page: activePage, navigate } = useRouter();
   const { cartCount } = useCart();
   const { user, logout } = useAuth();
-  const { isChristmas, theme } = useFestiveTheme();
-  const showFestiveBanner = isChristmas && theme.announcementBanner;
+  const { festivalMeta, theme } = useFestiveTheme();
+  const showFestiveBanner = Boolean(festivalMeta && theme.announcementBanner);
   const [query, setQuery] = useState("");
   const [mobileSearch, setMobileSearch] = useState(false);
 
@@ -61,17 +61,15 @@ export default function Navbar() {
       <div
         className={cn(
           "hidden text-primary-foreground md:block",
-          showFestiveBanner
-            ? "bg-gradient-to-r from-[#8B1A1A] via-[#1A2B6D] to-[#145A32]"
-            : "bg-primary"
+          showFestiveBanner && festivalMeta ? festivalMeta.bannerGradient : "bg-primary"
         )}
       >
         <Container className="flex h-9 items-center justify-between text-xs">
           <p className="flex items-center gap-2">
-            {showFestiveBanner ? (
+            {showFestiveBanner && festivalMeta ? (
               <>
-                <span aria-hidden="true">🎄</span>
-                <span className="font-semibold text-sun">Joyeuses fêtes !</span>
+                <Sparkles className="size-3.5 text-sun" />
+                <span className="font-semibold text-sun">{festivalMeta.bannerGreeting}</span>
                 <span>Livraison en 24h à Cotonou, 48h partout au Bénin</span>
               </>
             ) : (

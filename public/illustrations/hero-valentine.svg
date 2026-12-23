@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" fill="none">
+  <defs>
+    <radialGradient id="valGlow" cx="250" cy="210" r="165" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FB7185" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#FB7185" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="valHeart" x1="250" y1="80" x2="250" y2="285" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FB7185"/>
+      <stop offset="50%" stop-color="#E11D48"/>
+      <stop offset="100%" stop-color="#9F1239"/>
+    </linearGradient>
+    <linearGradient id="valBox" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F43F5E"/>
+      <stop offset="100%" stop-color="#9F1239"/>
+    </linearGradient>
+    <linearGradient id="valBase" x1="250" y1="400" x2="250" y2="465" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF1F2"/>
+      <stop offset="100%" stop-color="#FECDD3"/>
+    </linearGradient>
+  </defs>
+
+  <ellipse cx="250" cy="434" rx="190" ry="34" fill="url(#valBase)" opacity="0.95"/>
+  <circle cx="250" cy="210" r="160" fill="url(#valGlow)"/>
+
+  <!-- Large hero heart -->
+  <path d="M250 284 C250 284 140 218 140 144 C140 105 170 80 204 80 C226 80 242 93 250 110 C258 93 274 80 296 80 C330 80 360 105 360 144 C360 218 250 284 250 284 Z" fill="url(#valHeart)" stroke="#FFE4E6" stroke-width="3"/>
+  <!-- Soft shine on heart -->
+  <path d="M168 140 C168 118 184 103 204 103" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" opacity="0.45"/>
+
+  <!-- Floating mini hearts -->
+  <path d="M126 232 C126 232 102 216 102 199 C102 190 109 184 117 184 C122 184 125 187 126 191 C127 187 130 184 135 184 C143 184 150 190 150 199 C150 216 126 232 126 232 Z" fill="#FDA4AF"/>
+  <path d="M382 192 C382 192 356 175 356 157 C356 147 364 140 372 140 C377 140 381 143 382 148 C383 143 387 140 392 140 C400 140 408 147 408 157 C408 175 382 192 382 192 Z" fill="#F43F5E"/>
+  <path d="M148 116 C148 116 132 105 132 94 C132 88 137 84 142 84 C145 84 147 86 148 89 C149 86 151 84 154 84 C159 84 164 88 164 94 C164 105 148 116 148 116 Z" fill="#F7BE14"/>
+
+  <!-- Main Valentine Gift Box -->
+  <g transform="translate(148, 300)">
+    <rect x="10" y="28" width="184" height="106" rx="14" fill="url(#valBox)"/>
+    <rect x="0" y="10" width="204" height="28" rx="9" fill="#FB7185"/>
+    <rect x="88" y="10" width="28" height="124" fill="#F7BE14"/>
+    <rect x="10" y="70" width="184" height="18" fill="#F7BE14"/>
+    <!-- Satin Bow -->
+    <path d="M102 12 C74 -16 44 -2 62 14 C74 22 92 16 102 12 Z" fill="#F7BE14"/>
+    <path d="M102 12 C130 -16 160 -2 142 14 C130 22 112 16 102 12 Z" fill="#FDE047"/>
+    <circle cx="102" cy="12" r="9" fill="#D97706"/>
+  </g>
+
+  <!-- Side small white & rose box -->
+  <g transform="translate(318, 360)">
+    <rect x="4" y="14" width="84" height="60" rx="9" fill="#FFFFFF" stroke="#FDA4AF" stroke-width="2.5"/>
+    <rect x="0" y="4" width="92" height="16" rx="5" fill="#FFE4E6"/>
+    <rect x="38" y="4" width="16" height="70" fill="#E11D48"/>
+  </g>
+
+  <!-- Gold sparkles -->
+  <g fill="#FDE047">
+    <path d="M356 266 L359 275 L368 278 L359 281 L356 290 L353 281 L344 278 L353 275 Z"/>
+    <path d="M118 286 L120.5 293 L128 295.5 L120.5 298 L118 305 L115.5 298 L108 295.5 L115.5 293 Z"/>
+  </g>
+</svg>

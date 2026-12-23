@@ -16,6 +16,7 @@ import {
   Search,
   ChevronLeft,
   ChevronRight,
+  Sparkles,
 } from "lucide-react";
 import type { Product } from "@/lib/context";
 import { useRouter } from "@/lib/context";
@@ -59,8 +60,8 @@ const HERO_IMAGE = "https://images.unsplash.com/photo-1513885535751-8b9238bd345a
 
 function Hero({ categories, products, totalProducts }: Props) {
   const { navigate } = useRouter();
-  const { isChristmas, theme } = useFestiveTheme();
-  const showChristmasHero = isChristmas && theme.heroChristmas;
+  const { festivalMeta, theme } = useFestiveTheme();
+  const activeHeroFestival = festivalMeta && theme.heroTheme ? festivalMeta : null;
   const [query, setQuery] = useState("");
   const featured = products.find((p) => p.images[0] && p.images[0] !== "/1-19.png");
 
@@ -81,14 +82,14 @@ function Hero({ categories, products, totalProducts }: Props) {
           <span
             className={cn(
               "inline-flex animate-rise items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium",
-              showChristmasHero
-                ? "border-sun/45 bg-[#E0352B]/25 text-white shadow-sm"
+              activeHeroFestival
+                ? activeHeroFestival.heroBadgeClass
                 : "border-white/20 bg-white/10"
             )}
           >
-            {showChristmasHero ? (
+            {activeHeroFestival ? (
               <>
-                <span aria-hidden="true">🎄</span> Spécial Noël · Cadeaux livrés partout au Bénin
+                <Sparkles className="size-3.5 text-sun" /> {activeHeroFestival.heroBadge}
               </>
             ) : (
               <>
@@ -157,10 +158,10 @@ function Hero({ categories, products, totalProducts }: Props) {
           <div className="absolute right-[2%] top-0 size-[76%] overflow-hidden rounded-[58%_42%_47%_53%/48%_44%_56%_52%] border-[6px] border-white/20 shadow-2xl">
             <img src={HERO_IMAGE} alt="Coffrets cadeaux emballés" className="size-full object-cover" />
           </div>
-          {showChristmasHero ? (
+          {activeHeroFestival ? (
             <img
-              src="/illustrations/hero-christmas.svg"
-              alt="Sapin de Noël décoré et coffrets cadeaux Bénin Cadeau"
+              src={activeHeroFestival.heroIllustration}
+              alt={activeHeroFestival.heroIllustrationAlt}
               className="absolute -bottom-5 -left-4 w-[58%] drop-shadow-2xl sm:-bottom-10 sm:-left-10 sm:w-[70%]"
             />
           ) : (

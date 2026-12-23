@@ -5,11 +5,11 @@ import {
   DEFAULT_FESTIVE_THEME,
   FESTIVE_THEME_SETTING_KEY,
   normalizeFestiveTheme,
+  resolveActiveFestival,
+  validateFestiveTheme,
 } from "@/utils/festive-theme";
 
 export const dynamic = "force-dynamic";
-
-const SETTING_KEY = FESTIVE_THEME_SETTING_KEY;
 
 async function checkAdminAuth() {
   const user = await getCurrentUser();
@@ -23,21 +23,25 @@ export async function GET() {
 
   try {
     const setting = await prisma.siteSetting.findUnique({
-      where: { key: SETTING_KEY },
+      where: { key: FESTIVE_THEME_SETTING_KEY },
     });
 
-    if (!setting) {
-      return NextResponse.json({ theme: DEFAULT_FESTIVE_THEME });
-    }
-
     let parsed: unknown = DEFAULT_FESTIVE_THEME;
-    try {
-      parsed = JSON.parse(setting.value);
-    } catch {
-      parsed = DEFAULT_FESTIVE_THEME;
+    if (setting) {
+      try {
+        parsed = JSON.parse(setting.value);
+      } catch {
+        parsed = DEFAULT_FESTIVE_THEME;
+      }
     }
 
-    return NextResponse.json({ theme: normalizeFestiveTheme(parsed) });
+    const theme = normalizeFestiveTheme(parsed);
+    const resolved = resolveActiveFestival(theme);
+    return NextResponse.json({
+      theme,
+      activeFestival: resolved.festival,
+      source: resolved.source,
+    });
   } catch (error) {
     console.error("Admin fetch festive theme error:", error);
     return NextResponse.json({ error: "Erreur interne" }, { status: 500 });
@@ -53,10 +57,15 @@ export async function PUT(req: Request) {
     const body = await req.json();
     const theme = normalizeFestiveTheme(body);
 
+    const validationError = validateFestiveTheme(theme);
+    if (validationError) {
+      return NextResponse.json({ error: validationError }, { status: 400 });
+    }
+
     await prisma.siteSetting.upsert({
-      where: { key: SETTING_KEY },
+      where: { key: FESTIVE_THEME_SETTING_KEY },
       create: {
-        key: SETTING_KEY,
+        key: FESTIVE_THEME_SETTING_KEY,
         value: JSON.stringify(theme),
       },
       update: {
@@ -64,7 +73,13 @@ export async function PUT(req: Request) {
       },
     });
 
-    return NextResponse.json({ success: true, theme });
+    const resolved = resolveActiveFestival(theme);
+    return NextResponse.json({
+      success: true,
+      theme,
+      activeFestival: resolved.festival,
+      source: resolved.source,
+    });
   } catch (error) {
     console.error("Admin update festive theme error:", error);
     return NextResponse.json(
