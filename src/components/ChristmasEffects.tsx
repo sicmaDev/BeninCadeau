@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef } from "react";
 import { useFestiveTheme } from "@/lib/festive-theme";
-import { FESTIVALS, type FestivalId, type ParticleStyle } from "@/utils/festive-theme";
+import { FESTIVALS, getNewYearNumber, type FestivalId, type ParticleStyle } from "@/utils/festive-theme";
 import { cn } from "@/app/components/ui/utils";
 
 /**
@@ -189,6 +189,20 @@ interface Particle {
   angle: number;
   spin: number;
   color: string;
+  /** Pour le Nouvel An : affiche l'année dynamique selon 4 styles variés */
+  isYearBadge?: boolean;
+  yearVariant?: 0 | 1 | 2 | 3;
+}
+
+interface FireworkSpark {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+  maxLife: number;
+  color: string;
+  size: number;
 }
 
 const PARTICLE_PALETTES: Record<ParticleStyle, string[]> = {
@@ -247,29 +261,97 @@ export function ChristmasSnowfall() {
     resize();
 
     const palette = PARTICLE_PALETTES[particleStyle];
-    const count = width < 768 ? 26 : 44;
-    const particles: Particle[] = Array.from({ length: count }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      size:
-        particleStyle === "snow"
+    const yearLabel = String(getNewYearNumber());
+    const isNewYear = particleStyle === "confetti_gold";
+
+    // Pour le Nouvel An : nombre mesuré (année en 4 designs + fines étincelles) pour rester aéré
+    const count = isNewYear ? (width < 768 ? 14 : 22) : width < 768 ? 26 : 44;
+    const yearCount = isNewYear ? (width < 768 ? 5 : 8) : 0;
+
+    const particles: Particle[] = Array.from({ length: count }, (_, idx) => {
+      const isYearBadge = isNewYear && idx < yearCount;
+      return {
+        x: Math.random() * width,
+        y: Math.random() * height,
+        size: isYearBadge
+          ? 13 + Math.random() * 7
+          : particleStyle === "snow"
           ? 1.8 + Math.random() * 3.2
           : particleStyle === "hearts"
           ? 5 + Math.random() * 4.5
-          : 4 + Math.random() * 4,
-      baseVy: 0.55 + Math.random() * 1.0,
-      vx: 0,
-      vy: 0.55 + Math.random() * 1.0,
-      opacity: 0.5 + Math.random() * 0.4,
-      phase: Math.random() * Math.PI * 2,
-      driftSpeed: 0.008 + Math.random() * 0.016,
-      driftAmp: 0.25 + Math.random() * 0.45,
-      angle: Math.random() * Math.PI * 2,
-      spin: (Math.random() - 0.5) * 0.04,
-      color: palette[Math.floor(Math.random() * palette.length)],
-    }));
+          : 3.5 + Math.random() * 3.5,
+        baseVy: isYearBadge ? 0.42 + Math.random() * 0.55 : 0.55 + Math.random() * 1.0,
+        vx: 0,
+        vy: isYearBadge ? 0.42 + Math.random() * 0.55 : 0.55 + Math.random() * 1.0,
+        opacity: isYearBadge ? 0.38 + Math.random() * 0.24 : 0.45 + Math.random() * 0.4,
+        phase: Math.random() * Math.PI * 2,
+        driftSpeed: 0.007 + Math.random() * 0.014,
+        driftAmp: 0.22 + Math.random() * 0.4,
+        angle: isYearBadge ? (Math.random() - 0.5) * 0.24 : Math.random() * Math.PI * 2,
+        spin: isYearBadge ? (Math.random() - 0.5) * 0.004 : (Math.random() - 0.5) * 0.04,
+        color: palette[Math.floor(Math.random() * palette.length)],
+        isYearBadge,
+        yearVariant: (idx % 4) as 0 | 1 | 2 | 3,
+      };
+    });
+
+    // Feux d'artifice subtils pour le Nouvel An (rares, dans la partie haute, opacité douce)
+    const sparks: FireworkSpark[] = [];
+    let nextFireworkAt = performance.now() + 900;
+
+    const spawnFirework = () => {
+      // Positionné dans la moitié haute, plutôt vers les côtés ou le centre haut
+      const cx = width * (0.12 + Math.random() * 0.76);
+      const cy = height * (0.12 + Math.random() * 0.28);
+      const sparkCount = width < 768 ? 12 : 16;
+      const fwColors = ["#F7BE14", "#FEF08A", "#FFFFFF", "#F59E0B"];
+      const baseColor = fwColors[Math.floor(Math.random() * fwColors.length)];
+
+      for (let k = 0; k < sparkCount; k++) {
+        const theta = (Math.PI * 2 * k) / sparkCount + (Math.random() - 0.5) * 0.18;
+        const speed = 1.1 + Math.random() * 1.65;
+        sparks.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(theta) * speed,
+          vy: Math.sin(theta) * speed,
+          life: 0,
+          maxLife: 48 + Math.random() * 24,
+          color: k % 3 === 0 ? "#FFFFFF" : baseColor,
+          size: 1.6 + Math.random() * 1.4,
+        });
+      }
+    };
 
     const pointer = { x: -9999, y: -9999, vx: 0, vy: 0, active: false };
+
+    // Zones à fond sombre (Hero, bannières bleu nuit, Footer, bandeau d'annonce)
+    // pour adapter automatiquement la couleur des flocons/particules sur fond blanc.
+    let darkRects: { top: number; bottom: number; left: number; right: number }[] = [];
+    const refreshDarkRects = () => {
+      const els = document.querySelectorAll<HTMLElement>(".text-primary-foreground");
+      const next: { top: number; bottom: number; left: number; right: number }[] = [];
+      els.forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.width > 120 && r.height > 24 && r.bottom > 0 && r.top < height) {
+          next.push({ top: r.top, bottom: r.bottom, left: r.left, right: r.right });
+        }
+      });
+      darkRects = next;
+    };
+    refreshDarkRects();
+
+    const isOverDark = (x: number, y: number): boolean => {
+      for (let i = 0; i < darkRects.length; i++) {
+        const r = darkRects[i];
+        if (y >= r.top && y <= r.bottom && x >= r.left && x <= r.right) {
+          return true;
+        }
+      }
+      return false;
+    };
+
+    const onScrollOrResize = () => refreshDarkRects();
 
     const onMouseMove = (e: MouseEvent) => {
       if (pointer.active) {
@@ -302,6 +384,8 @@ export function ChristmasSnowfall() {
     };
 
     window.addEventListener("resize", resize);
+    window.addEventListener("resize", onScrollOrResize, { passive: true });
+    window.addEventListener("scroll", onScrollOrResize, { passive: true });
     window.addEventListener("mousemove", onMouseMove, { passive: true });
     window.addEventListener("mouseleave", onMouseLeave, { passive: true });
     window.addEventListener("touchmove", onTouchMove, { passive: true });
@@ -309,9 +393,12 @@ export function ChristmasSnowfall() {
 
     const INTERACTION_RADIUS = 95;
     let rafId = 0;
+    let frameCount = 0;
 
     const tick = () => {
       ctx.clearRect(0, 0, width, height);
+      frameCount += 1;
+      if (frameCount % 30 === 0) refreshDarkRects();
 
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
@@ -348,13 +435,22 @@ export function ChristmasSnowfall() {
         else if (p.x < -p.size * 3) p.x = width + p.size * 2;
 
         ctx.save();
-        ctx.globalAlpha = p.opacity;
+        const overDark = isOverDark(p.x, p.y);
+        ctx.globalAlpha = overDark ? p.opacity : Math.min(0.92, p.opacity + 0.12);
 
         if (particleStyle === "snow") {
           const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size * 1.45);
-          grad.addColorStop(0, "rgba(255,255,255,1)");
-          grad.addColorStop(0.65, "rgba(255,255,255,0.65)");
-          grad.addColorStop(1, "rgba(255,255,255,0)");
+          if (overDark) {
+            // Blanc pur lumineux sur les zones sombres (Hero, Footer, bandeau)
+            grad.addColorStop(0, "rgba(255,255,255,1)");
+            grad.addColorStop(0.65, "rgba(255,255,255,0.65)");
+            grad.addColorStop(1, "rgba(255,255,255,0)");
+          } else {
+            // Bleu glacier élégant et bien visible sur les fonds blancs
+            grad.addColorStop(0, "rgba(59,130,246,0.92)");
+            grad.addColorStop(0.6, "rgba(96,165,250,0.62)");
+            grad.addColorStop(1, "rgba(147,197,253,0)");
+          }
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.size * 1.45, 0, Math.PI * 2);
           ctx.fillStyle = grad;
@@ -367,19 +463,109 @@ export function ChristmasSnowfall() {
         } else if (particleStyle === "petals_white" || particleStyle === "petals_pink") {
           ctx.translate(p.x, p.y);
           ctx.rotate(p.angle);
-          ctx.fillStyle = p.color;
+          // Pétales blancs adaptés en vert émeraude / doré doux sur fond blanc
+          if (particleStyle === "petals_white" && !overDark) {
+            ctx.fillStyle = p.color === "#FFFFFF" ? "#16A34A" : "#D97706";
+          } else {
+            ctx.fillStyle = p.color;
+          }
           ctx.beginPath();
           ctx.ellipse(0, 0, p.size * 0.72, p.size * 0.38, 0, 0, Math.PI * 2);
           ctx.fill();
+        } else if (p.isYearBadge) {
+          ctx.translate(p.x, p.y);
+          ctx.rotate(Math.sin(p.phase) * 0.12 + p.angle);
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+
+          if (p.yearVariant === 0) {
+            // Design 1 : Or lumineux sur fond sombre / Or ambré soutenu sur fond blanc
+            ctx.font = `800 ${Math.round(p.size)}px Georgia, "Times New Roman", serif`;
+            ctx.shadowColor = overDark ? "rgba(247, 190, 20, 0.55)" : "rgba(180, 83, 9, 0.2)";
+            ctx.shadowBlur = overDark ? 8 : 3;
+            ctx.fillStyle = overDark ? "#F7BE14" : "#B45309";
+            ctx.fillText(yearLabel, 0, 0);
+          } else if (p.yearVariant === 1) {
+            // Design 2 : Contour champagne sur fond sombre / Bleu nuit sur fond blanc
+            ctx.font = `800 ${Math.round(p.size + 1)}px Figtree, system-ui, sans-serif`;
+            ctx.lineWidth = 1.3;
+            ctx.strokeStyle = overDark ? "#FEF08A" : "#1A2B6D";
+            ctx.strokeText(yearLabel, 0, 0);
+          } else if (p.yearVariant === 2) {
+            // Design 3 : Pastille bordée d'or
+            const fs = Math.round(p.size * 0.78);
+            ctx.font = `700 ${fs}px Figtree, system-ui, sans-serif`;
+            const tw = ctx.measureText(yearLabel).width;
+            const pw = tw + 14;
+            const ph = fs + 8;
+            ctx.fillStyle = overDark ? "rgba(26, 43, 109, 0.35)" : "rgba(26, 43, 109, 0.1)";
+            ctx.strokeStyle = overDark ? "rgba(247, 190, 20, 0.8)" : "rgba(26, 43, 109, 0.55)";
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.roundRect(-pw / 2, -ph / 2, pw, ph, ph / 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = overDark ? "#FEF08A" : "#1A2B6D";
+            ctx.fillText(yearLabel, 0, 0.5);
+          } else {
+            // Design 4 : Italique ivoire sur fond sombre / Bleu roi sur fond blanc
+            ctx.font = `italic 700 ${Math.round(p.size)}px Georgia, serif`;
+            ctx.shadowColor = overDark ? "rgba(255, 255, 255, 0.5)" : "rgba(26, 43, 109, 0.18)";
+            ctx.shadowBlur = overDark ? 6 : 3;
+            ctx.fillStyle = overDark ? "#FFFBEB" : "#1A2B6D";
+            ctx.fillText(yearLabel, 0, 0);
+          }
         } else {
-          // confetti_gold / confetti_navy
+          // confetti_gold / confetti_navy : remplacer le blanc pur par doré/bleu sur fond clair
           ctx.translate(p.x, p.y);
           ctx.rotate(p.angle);
-          ctx.fillStyle = p.color;
+          if (!overDark && (p.color === "#FFFFFF" || p.color === "#FEF08A")) {
+            ctx.fillStyle = particleStyle === "confetti_navy" ? "#1A2B6D" : "#D97706";
+          } else {
+            ctx.fillStyle = p.color;
+          }
           ctx.fillRect(-p.size * 0.55, -p.size * 0.25, p.size * 1.1, p.size * 0.5);
         }
 
         ctx.restore();
+      }
+
+      // Feux d'artifice doux et espacés (Nouvel An uniquement)
+      if (isNewYear) {
+        const nowTs = performance.now();
+        if (nowTs >= nextFireworkAt && sparks.length < 28) {
+          spawnFirework();
+          nextFireworkAt = nowTs + 2600 + Math.random() * 2000;
+        }
+        for (let s = sparks.length - 1; s >= 0; s--) {
+          const sp = sparks[s];
+          sp.life += 1;
+          if (sp.life >= sp.maxLife) {
+            sparks.splice(s, 1);
+            continue;
+          }
+          sp.vx *= 0.965;
+          sp.vy = sp.vy * 0.965 + 0.025;
+          sp.x += sp.vx;
+          sp.y += sp.vy;
+          const progress = sp.life / sp.maxLife;
+          const sparkOverDark = isOverDark(sp.x, sp.y);
+          const alpha = (1 - progress) * (sparkOverDark ? 0.58 : 0.65);
+
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.strokeStyle =
+            !sparkOverDark && (sp.color === "#FFFFFF" || sp.color === "#FEF08A")
+              ? "#D97706"
+              : sp.color;
+          ctx.lineWidth = sp.size * (1 - progress * 0.4);
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(sp.x, sp.y);
+          ctx.lineTo(sp.x - sp.vx * 3.2, sp.y - sp.vy * 3.2);
+          ctx.stroke();
+          ctx.restore();
+        }
       }
 
       pointer.vx *= 0.78;
@@ -392,6 +578,8 @@ export function ChristmasSnowfall() {
     return () => {
       window.cancelAnimationFrame(rafId);
       window.removeEventListener("resize", resize);
+      window.removeEventListener("resize", onScrollOrResize);
+      window.removeEventListener("scroll", onScrollOrResize);
       window.removeEventListener("mousemove", onMouseMove);
       window.removeEventListener("mouseleave", onMouseLeave);
       window.removeEventListener("touchmove", onTouchMove);

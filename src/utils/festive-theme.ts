@@ -62,6 +62,19 @@ export const FESTIVAL_IDS: FestivalId[] = [
   "mothers_day",
 ];
 
+/**
+ * Retourne l'année du Nouvel An célébré :
+ * en novembre/décembre -> année suivante (ex. déc. 2026 => 2027),
+ * de janvier à octobre -> année en cours (ex. janv. 2027 => 2027).
+ */
+export function getNewYearNumber(now = new Date()): number {
+  const month = now.getMonth(); // 0 = janv., 10 = nov., 11 = déc.
+  const year = now.getFullYear();
+  return month >= 10 ? year + 1 : year;
+}
+
+const UPCOMING_NEW_YEAR = getNewYearNumber();
+
 export const FESTIVALS: Record<FestivalId, FestivalMeta> = {
   christmas: {
     id: "christmas",
@@ -86,15 +99,15 @@ export const FESTIVALS: Record<FestivalId, FestivalMeta> = {
     id: "new_year",
     name: "Nouvel An",
     shortPeriod: "Fin décembre / Janvier",
-    description: "Couronne dorée sur le logo, confettis dorés interactifs, guirlande champagne et feux d'artifice.",
+    description: `Couronne dorée sur le logo, chute dynamique de « ${UPCOMING_NEW_YEAR} » en plusieurs styles, feux d'artifice discrets et coffrets festifs.`,
     logoLabel: "Couronne dorée de fête",
-    particlesLabel: "Confettis dorés & étincelles",
-    bannerGreeting: "Bonne et heureuse année !",
+    particlesLabel: `Année ${UPCOMING_NEW_YEAR} multi-styles & feux d'artifice doux`,
+    bannerGreeting: `Bonne et heureuse année ${UPCOMING_NEW_YEAR} !`,
     bannerGradient: "bg-gradient-to-r from-[#131B52] via-[#92400E] to-[#1A2B6D]",
-    heroBadge: "Spécial Nouvel An · Commencez l'année en beauté",
+    heroBadge: `Spécial Nouvel An ${UPCOMING_NEW_YEAR} · Commencez l'année en beauté`,
     heroBadgeClass: "border-sun/60 bg-sun/20 text-white shadow-sm",
     heroIllustration: "/illustrations/hero-new-year.svg",
-    heroIllustrationAlt: "Feux d'artifice dorés et coffrets cadeaux du Nouvel An",
+    heroIllustrationAlt: `Feux d'artifice dorés et coffrets cadeaux du Nouvel An ${UPCOMING_NEW_YEAR}`,
     accentColor: "#D97706",
     wireColor: "#92400E",
     garlandColors: ["#F7BE14", "#FEF08A", "#FFFFFF", "#F59E0B"],
