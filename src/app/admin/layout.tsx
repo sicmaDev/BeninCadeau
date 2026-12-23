@@ -198,6 +198,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
     { name: "Demandes de devis", path: "/admin/devis", iconClass: "ti ti-briefcase" },
     { name: "FAQ", path: "/admin/faq", iconClass: "ti ti-help-circle" },
     { name: "Blog", path: "/admin/blog", iconClass: "ti ti-news" },
+    { name: "Apparence & Fêtes", path: "/admin/apparence", iconClass: "ti ti-sparkles" },
     { name: "Notifications", path: "/admin/notifications", iconClass: "ti ti-bell animate-bounce-slow" },
     { name: "Log des activités", path: "/admin/logs", iconClass: "ti ti-history" },
   ];

@@ -19,6 +19,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/app/components/ui/avatar"
 import InstallAppButton from "./InstallApp";
 import { Container } from "./site";
 import { PHONE_DISPLAY } from "./brand";
+import { BrandLogo, ChristmasGarland } from "./ChristmasEffects";
+import { useFestiveTheme } from "@/lib/festive-theme";
 
 const LINKS: { label: string; page: PageName; match: PageName[] }[] = [
   { label: "Accueil", page: "home", match: ["home"] },
@@ -33,6 +35,8 @@ export default function Navbar() {
   const { page: activePage, navigate } = useRouter();
   const { cartCount } = useCart();
   const { user, logout } = useAuth();
+  const { isChristmas, theme } = useFestiveTheme();
+  const showFestiveBanner = isChristmas && theme.announcementBanner;
   const [query, setQuery] = useState("");
   const [mobileSearch, setMobileSearch] = useState(false);
 
@@ -54,10 +58,27 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur [--header-h:72px] md:[--header-h:108px]">
       {/* Bandeau d'infos */}
-      <div className="hidden bg-primary text-primary-foreground md:block">
+      <div
+        className={cn(
+          "hidden text-primary-foreground md:block",
+          showFestiveBanner
+            ? "bg-gradient-to-r from-[#8B1A1A] via-[#1A2B6D] to-[#145A32]"
+            : "bg-primary"
+        )}
+      >
         <Container className="flex h-9 items-center justify-between text-xs">
           <p className="flex items-center gap-2">
-            <Truck className="size-3.5 text-sun" /> Livraison en 24h à Cotonou, 48h partout au Bénin
+            {showFestiveBanner ? (
+              <>
+                <span aria-hidden="true">🎄</span>
+                <span className="font-semibold text-sun">Joyeuses fêtes !</span>
+                <span>Livraison en 24h à Cotonou, 48h partout au Bénin</span>
+              </>
+            ) : (
+              <>
+                <Truck className="size-3.5 text-sun" /> Livraison en 24h à Cotonou, 48h partout au Bénin
+              </>
+            )}
           </p>
           <a href="tel:+2290163904000" className="flex items-center gap-2 hover:text-sun">
             <Phone className="size-3.5 text-sun" /> {PHONE_DISPLAY}
@@ -67,7 +88,7 @@ export default function Navbar() {
 
       <Container className="flex h-[72px] items-center gap-4">
         <button onClick={() => navigate("home")} className="flex shrink-0 items-center gap-2" aria-label="Bénin Cadeau, accueil">
-          <img src="/1-19.png" alt="" className="size-11 object-contain" />
+          <BrandLogo className="size-11" />
           <span className="text-lg font-bold tracking-tight text-primary lg:hidden xl:inline">Bénin Cadeau</span>
         </button>
 
@@ -187,6 +208,7 @@ export default function Navbar() {
           </div>
         </>
       )}
+      <ChristmasGarland />
     </header>
   );
 }

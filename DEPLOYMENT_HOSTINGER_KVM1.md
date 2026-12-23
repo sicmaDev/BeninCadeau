@@ -144,6 +144,41 @@ pm2 restart benin-cadeau --update-env
 
 Ne jamais utiliser `git pull` ou `npm ci` avec un fichier `.env` versionné. Conserver une sauvegarde de la base avant chaque migration.
 
+## 10. Déploiement automatisé avec GitHub Actions
+
+Le workflow `.github/workflows/deploy.yml` vérifie TypeScript + Prisma puis déploie automatiquement sur le VPS à chaque `push` sur la branche `prod` (ou manuellement depuis l'onglet **Actions** de GitHub).
+
+### 10.1 Créer une clé SSH dédiée sur le VPS
+
+Connectez-vous au VPS Hostinger en SSH et exécutez :
+
+```bash
+ssh-keygen -t ed25519 -C "github-actions-benin-cadeau" -f ~/.ssh/github_actions_deploy -N ""
+cat ~/.ssh/github_actions_deploy.pub >> ~/.ssh/authorized_keys
+chmod 600 ~/.ssh/authorized_keys
+cat ~/.ssh/github_actions_deploy
+```
+
+Copiez l'intégralité de la **clé privée** affichée (de `-----BEGIN OPENSSH PRIVATE KEY-----` jusqu'à `-----END OPENSSH PRIVATE KEY-----`).
+
+### 10.2 Ajouter les secrets dans GitHub
+
+Dans votre dépôt GitHub : **Settings → Secrets and variables → Actions → New repository secret**, créez :
+
+| Nom du secret | Valeur | Obligatoire |
+| --- | --- | --- |
+| `VPS_HOST` | Adresse IPv4 (ou domaine) du VPS Hostinger | Oui |
+| `VPS_USER` | Utilisateur SSH du VPS (ex. `root` ou votre utilisateur sudo) | Oui |
+| `VPS_SSH_KEY` | La clé privée générée à l'étape 10.1 | Oui |
+| `VPS_PORT` | Port SSH (par défaut `22` si non renseigné) | Non |
+| `VPS_APP_DIR` | Chemin du projet sur le VPS (par défaut `/var/www/benin-cadeau`) | Non |
+
+> Si le dépôt GitHub est privé, configurez également une **Deploy Key** (lecture seule) sur le VPS afin que `git pull` fonctionne sans mot de passe.
+
+### 10.3 Tester le déploiement
+
+Poussez un commit sur `prod` ou cliquez sur **Actions → Déploiement Hostinger VPS (prod) → Run workflow**.
+
 ## Références Hostinger
 
 - https://www.hostinger.com/support/9553137-how-to-set-up-a-node-js-application-using-hostinger-cloudpanel/

@@ -29,6 +29,7 @@ import { Card, CardContent } from "@/app/components/ui/card";
 import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from "@/app/components/ui/carousel";
 import { Container, SectionHeader } from "@/components/site";
 import { getCategoryIcon, getCategoryImage, whatsappLink } from "@/components/brand";
+import { useFestiveTheme } from "@/lib/festive-theme";
 
 interface Category {
   id: string;
@@ -58,6 +59,8 @@ const HERO_IMAGE = "https://images.unsplash.com/photo-1513885535751-8b9238bd345a
 
 function Hero({ categories, products, totalProducts }: Props) {
   const { navigate } = useRouter();
+  const { isChristmas, theme } = useFestiveTheme();
+  const showChristmasHero = isChristmas && theme.heroChristmas;
   const [query, setQuery] = useState("");
   const featured = products.find((p) => p.images[0] && p.images[0] !== "/1-19.png");
 
@@ -75,8 +78,23 @@ function Hero({ categories, products, totalProducts }: Props) {
 
       <Container className="relative grid items-center gap-10 pb-20 pt-10 md:pb-28 md:pt-14 lg:grid-cols-[1.05fr_1fr] lg:gap-6">
         <div>
-          <span className="inline-flex animate-rise items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium">
-            <Gift className="size-3.5 text-sun" /> Cadeaux livrés partout au Bénin
+          <span
+            className={cn(
+              "inline-flex animate-rise items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium",
+              showChristmasHero
+                ? "border-sun/45 bg-[#E0352B]/25 text-white shadow-sm"
+                : "border-white/20 bg-white/10"
+            )}
+          >
+            {showChristmasHero ? (
+              <>
+                <span aria-hidden="true">🎄</span> Spécial Noël · Cadeaux livrés partout au Bénin
+              </>
+            ) : (
+              <>
+                <Gift className="size-3.5 text-sun" /> Cadeaux livrés partout au Bénin
+              </>
+            )}
           </span>
           <h1 className="mt-5 animate-rise text-4xl font-extrabold [animation-delay:80ms] leading-[1.08] tracking-tight sm:text-5xl lg:text-[56px]">
             Offrez un cadeau qui{" "}
@@ -139,7 +157,19 @@ function Hero({ categories, products, totalProducts }: Props) {
           <div className="absolute right-[2%] top-0 size-[76%] overflow-hidden rounded-[58%_42%_47%_53%/48%_44%_56%_52%] border-[6px] border-white/20 shadow-2xl">
             <img src={HERO_IMAGE} alt="Coffrets cadeaux emballés" className="size-full object-cover" />
           </div>
-          <img src="/illustrations/hero-gift.svg" alt="Une personne émerveillée en recevant un cadeau" className="absolute -bottom-4 -left-3 w-[58%] drop-shadow-2xl sm:-bottom-10 sm:-left-10 sm:w-[74%]" />
+          {showChristmasHero ? (
+            <img
+              src="/illustrations/hero-christmas.svg"
+              alt="Sapin de Noël décoré et coffrets cadeaux Bénin Cadeau"
+              className="absolute -bottom-5 -left-4 w-[58%] drop-shadow-2xl sm:-bottom-10 sm:-left-10 sm:w-[70%]"
+            />
+          ) : (
+            <img
+              src="/illustrations/hero-gift.svg"
+              alt="Une personne émerveillée en recevant un cadeau"
+              className="absolute -bottom-4 -left-3 w-[58%] drop-shadow-2xl sm:-bottom-10 sm:-left-10 sm:w-[74%]"
+            />
+          )}
 
           {featured && (
             <button

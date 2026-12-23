@@ -238,3 +238,45 @@
 
 }
 
+/* ── Effets festifs de Noël (chargés uniquement si le mode Noël est actif) ── */
+@keyframes christmas-snowfall {
+  0% {
+    transform: translate3d(0, -10px, 0);
+  }
+  50% {
+    transform: translate3d(22px, 50vh, 0);
+  }
+  100% {
+    transform: translate3d(-16px, 105vh, 0);
+  }
+}
+
+@keyframes christmas-twinkle {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.42;
+  }
+}
+
+.christmas-snowflake {
+  animation-name: christmas-snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+.christmas-bulb {
+  animation: christmas-twinkle 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-snow-layer {
+    display: none;
+  }
+  .christmas-bulb {
+    animation: none;
+  }
+}
+

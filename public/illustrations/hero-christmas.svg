@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" fill="none">
+  <defs>
+    <linearGradient id="treeTop" x1="250" y1="68" x2="250" y2="215" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#229954"/>
+      <stop offset="100%" stop-color="#145A32"/>
+    </linearGradient>
+    <linearGradient id="treeMid" x1="250" y1="155" x2="250" y2="305" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E8449"/>
+      <stop offset="100%" stop-color="#114D2B"/>
+    </linearGradient>
+    <linearGradient id="treeBot" x1="250" y1="245" x2="250" y2="388" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#196F3D"/>
+      <stop offset="100%" stop-color="#0D3D22"/>
+    </linearGradient>
+    <linearGradient id="goldStar" x1="250" y1="26" x2="250" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFE680"/>
+      <stop offset="55%" stop-color="#F7BE14"/>
+      <stop offset="100%" stop-color="#D98E04"/>
+    </linearGradient>
+    <radialGradient id="starGlow" cx="250" cy="62" r="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F7BE14" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#F7BE14" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="redGift" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F04438"/>
+      <stop offset="100%" stop-color="#B91C1C"/>
+    </linearGradient>
+    <linearGradient id="navyGift" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2733A8"/>
+      <stop offset="100%" stop-color="#131B52"/>
+    </linearGradient>
+    <linearGradient id="goldGift" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="100%" stop-color="#E5A600"/>
+    </linearGradient>
+    <linearGradient id="snowGround" x1="250" y1="395" x2="250" y2="465" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#DCE8FF"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Soft snow base -->
+  <ellipse cx="250" cy="432" rx="195" ry="38" fill="url(#snowGround)" opacity="0.96"/>
+  <ellipse cx="250" cy="438" rx="165" ry="22" fill="#C7D7F7" opacity="0.45"/>
+
+  <!-- Tree trunk -->
+  <rect x="228" y="362" width="44" height="58" rx="8" fill="#6E3B1D"/>
+  <rect x="248" y="362" width="24" height="58" rx="6" fill="#522B14" opacity="0.55"/>
+
+  <!-- Bottom pine tier -->
+  <path d="M250 220 C215 268 158 326 108 370 C102 375 106 385 114 385 C150 385 178 378 205 384 C232 390 268 390 295 384 C322 378 350 385 386 385 C394 385 398 375 392 370 C342 326 285 268 250 220 Z" fill="url(#treeBot)"/>
+  <!-- Snow caps on bottom tier -->
+  <path d="M114 373 C128 362 146 376 164 369 C180 362 194 374 206 372" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" opacity="0.9"/>
+  <path d="M294 372 C310 374 324 362 340 369 C356 375 372 364 386 373" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" opacity="0.9"/>
+
+  <!-- Middle pine tier -->
+  <path d="M250 144 C220 188 175 242 135 288 C129 294 134 303 142 303 C174 303 198 296 222 301 C242 305 258 305 278 301 C302 296 326 303 358 303 C366 303 371 294 365 288 C325 242 280 188 250 144 Z" fill="url(#treeMid)"/>
+  <!-- Snow caps on mid tier -->
+  <path d="M142 293 C156 284 170 296 186 290" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity="0.9"/>
+  <path d="M314 290 C330 296 344 284 358 293" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity="0.9"/>
+
+  <!-- Top pine tier -->
+  <path d="M250 72 C226 112 196 158 166 202 C161 209 166 218 174 218 C198 218 220 212 250 216 C280 212 302 218 326 218 C334 218 339 209 334 202 C304 158 274 112 250 72 Z" fill="url(#treeTop)"/>
+  <!-- Snow cap on top tier -->
+  <path d="M174 209 C190 202 204 212 218 207" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" opacity="0.88"/>
+  <path d="M282 207 C296 212 310 202 326 209" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" opacity="0.88"/>
+
+  <!-- Golden draped garlands -->
+  <path d="M192 178 Q250 206 308 178" stroke="#F7BE14" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="1 0"/>
+  <path d="M162 260 Q250 296 338 260" stroke="#F7BE14" stroke-width="5" stroke-linecap="round"/>
+  <path d="M138 342 Q250 384 362 342" stroke="#F7BE14" stroke-width="5.5" stroke-linecap="round"/>
+
+  <!-- Glowing star topper -->
+  <circle cx="250" cy="62" r="52" fill="url(#starGlow)"/>
+  <path d="M250 26 L260 50 L286 52 L266 69 L272 94 L250 80 L228 94 L234 69 L214 52 L240 50 Z" fill="url(#goldStar)" stroke="#FFF8DC" stroke-width="2" stroke-linejoin="round"/>
+
+  <!-- Christmas ornaments (baubles) -->
+  <!-- Red baubles -->
+  <g>
+    <circle cx="222" cy="176" r="11" fill="#E0352B"/>
+    <circle cx="218" cy="172" r="3.5" fill="#FFFFFF" opacity="0.5"/>
+    <circle cx="288" cy="236" r="12" fill="#E0352B"/>
+    <circle cx="284" cy="232" r="4" fill="#FFFFFF" opacity="0.5"/>
+    <circle cx="192" cy="322" r="13" fill="#E0352B"/>
+    <circle cx="188" cy="318" r="4" fill="#FFFFFF" opacity="0.5"/>
+    <circle cx="316" cy="336" r="12" fill="#E0352B"/>
+    <circle cx="312" cy="332" r="3.5" fill="#FFFFFF" opacity="0.5"/>
+  </g>
+  <!-- Gold baubles -->
+  <g>
+    <circle cx="272" cy="164" r="9.5" fill="#F7BE14"/>
+    <circle cx="269" cy="161" r="3" fill="#FFFFFF" opacity="0.65"/>
+    <circle cx="206" cy="248" r="11" fill="#F7BE14"/>
+    <circle cx="202" cy="244" r="3.5" fill="#FFFFFF" opacity="0.65"/>
+    <circle cx="256" cy="306" r="12" fill="#F7BE14"/>
+    <circle cx="252" cy="302" r="4" fill="#FFFFFF" opacity="0.65"/>
+  </g>
+  <!-- Navy & white accent baubles -->
+  <g>
+    <circle cx="246" cy="212" r="8.5" fill="#FFF8DC"/>
+    <circle cx="318" cy="276" r="9" fill="#FFF8DC"/>
+    <circle cx="164" cy="348" r="9" fill="#FFF8DC"/>
+    <circle cx="230" cy="352" r="10" fill="#2733A8"/>
+    <circle cx="227" cy="349" r="3" fill="#FFFFFF" opacity="0.55"/>
+  </g>
+
+  <!-- Gift box 1 (Left - Red with Gold ribbon) -->
+  <g transform="translate(106, 356)">
+    <rect x="6" y="18" width="96" height="68" rx="10" fill="url(#redGift)"/>
+    <rect x="0" y="6" width="108" height="20" rx="6" fill="#EF4444"/>
+    <rect x="46" y="6" width="16" height="80" fill="#F7BE14"/>
+    <rect x="6" y="44" width="96" height="14" fill="#F7BE14"/>
+    <!-- Bow -->
+    <path d="M54 8 C36 -10 20 0 32 10 C40 15 50 10 54 8 Z" fill="#F7BE14"/>
+    <path d="M54 8 C72 -10 88 0 76 10 C68 15 58 10 54 8 Z" fill="#FDE047"/>
+    <circle cx="54" cy="8" r="6" fill="#E5A600"/>
+  </g>
+
+  <!-- Gift box 2 (Right - Navy with Gold ribbon) -->
+  <g transform="translate(284, 366)">
+    <rect x="6" y="16" width="92" height="62" rx="10" fill="url(#navyGift)"/>
+    <rect x="0" y="6" width="104" height="18" rx="6" fill="#1A2B6D"/>
+    <rect x="44" y="6" width="16" height="72" fill="#F7BE14"/>
+    <!-- Bow -->
+    <path d="M52 8 C36 -8 22 2 34 10 C40 14 48 10 52 8 Z" fill="#F7BE14"/>
+    <path d="M52 8 C68 -8 82 2 70 10 C64 14 56 10 52 8 Z" fill="#FDE047"/>
+    <circle cx="52" cy="8" r="5.5" fill="#E5A600"/>
+  </g>
+
+  <!-- Gift box 3 (Front Center - Gold with Red ribbon) -->
+  <g transform="translate(202, 384)">
+    <rect x="4" y="14" width="84" height="54" rx="9" fill="url(#goldGift)"/>
+    <rect x="0" y="4" width="92" height="16" rx="5" fill="#FDE047"/>
+    <rect x="39" y="4" width="14" height="64" fill="#E0352B"/>
+    <rect x="4" y="34" width="84" height="11" fill="#E0352B"/>
+    <!-- Bow -->
+    <path d="M46 6 C32 -10 18 -1 29 8 C35 12 43 8 46 6 Z" fill="#E0352B"/>
+    <path d="M46 6 C60 -10 74 -1 63 8 C57 12 49 8 46 6 Z" fill="#F04438"/>
+    <circle cx="46" cy="6" r="5" fill="#B91C1C"/>
+  </g>
+
+  <!-- Floating sparkles & snowflakes -->
+  <g fill="#FFFFFF" opacity="0.9">
+    <circle cx="118" cy="158" r="4"/>
+    <circle cx="384" cy="146" r="4.5"/>
+    <circle cx="136" cy="236" r="3"/>
+    <circle cx="394" cy="252" r="3.5"/>
+    <circle cx="96" cy="296" r="3.5"/>
+    <circle cx="412" cy="316" r="3"/>
+  </g>
+  <g fill="#F7BE14">
+    <path d="M150 112 L153 121 L162 124 L153 127 L150 136 L147 127 L138 124 L147 121 Z"/>
+    <path d="M356 104 L358.5 111.5 L366 114 L358.5 116.5 L356 124 L353.5 116.5 L346 114 L353.5 111.5 Z"/>
+    <path d="M398 198 L400 204 L406 206 L400 208 L398 214 L396 208 L390 206 L396 204 Z" opacity="0.85"/>
+  </g>
+</svg>

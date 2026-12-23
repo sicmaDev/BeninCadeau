@@ -12,6 +12,7 @@ import { Container } from "./site";
 import { BlueBackdrop } from "./decor";
 import { openCookieSettings } from "./CookieConsent";
 import { ADDRESS, CONTACT_EMAIL, PHONE_DISPLAY, whatsappLink } from "./brand";
+import { BrandLogo } from "./ChristmasEffects";
 
 const SHOP_LINKS: { label: string; page: PageName }[] = [
   { label: "Catalogue", page: "catalogue" },
@@ -131,7 +132,7 @@ export default function Footer() {
       <Container className="relative grid gap-10 pb-12 pt-20 sm:grid-cols-2 md:pt-24 lg:grid-cols-[1.4fr_1fr_1fr_1.4fr]">
         <div>
           <div className="flex items-center gap-2">
-            <img src="/1-19.png" alt="" className="size-12 object-contain" />
+            <BrandLogo className="size-12" />
             <span className="text-xl font-bold">Bénin Cadeau</span>
           </div>
           <p className="mt-3 max-w-xs text-[15px] leading-relaxed text-primary-foreground/75">

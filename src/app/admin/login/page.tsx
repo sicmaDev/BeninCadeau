@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Mail, Lock } from "lucide-react";
+import { Mail, Lock, ArrowLeft } from "lucide-react";
 import { useAdminToast } from "@/app/admin/toast-context";
 
 export default function AdminLoginPage() {
@@ -129,8 +129,12 @@ export default function AdminLoginPage() {
           </form>
 
           <div className="text-center mt-4">
-            <Link href="/" className="link-primary text-decoration-none small fw-semibold">
-              ← Retour à la boutique
+            <Link
+              href="/"
+              className="link-primary text-decoration-none small fw-semibold d-inline-flex align-items-center gap-1"
+            >
+              <ArrowLeft size={16} aria-hidden="true" />
+              <span>Retour à la boutique</span>
             </Link>
           </div>
         </div>

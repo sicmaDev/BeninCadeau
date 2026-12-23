@@ -2,6 +2,8 @@
 
 import { AppProvider } from "@/lib/context";
 import { WishlistProvider } from "@/lib/wishlist";
+import { FestiveThemeProvider } from "@/lib/festive-theme";
+import { ChristmasSnowfall } from "@/components/ChristmasEffects";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import MobileBottomNav from "@/components/MobileBottomNav";
@@ -31,8 +33,10 @@ export default function ClientLayout({
     }>
       <AppProvider>
         <WishlistProvider>
+        <FestiveThemeProvider>
         <PwaRegister />
         <NavigationLoader />
+        <ChristmasSnowfall />
         <div className="relative isolate flex min-h-screen flex-col bg-background font-body text-foreground">
           <PageBackdrop />
           {!isLoginPage && <Navbar />}
@@ -59,6 +63,7 @@ export default function ClientLayout({
             }}
           />
         </div>
+        </FestiveThemeProvider>
         </WishlistProvider>
       </AppProvider>
     </Suspense>
